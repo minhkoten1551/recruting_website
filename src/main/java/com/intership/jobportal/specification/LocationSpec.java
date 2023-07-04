@@ -27,15 +27,15 @@ public class LocationSpec {
                 predicate.add(criteriaBuilder.equal(root.get("salary"), salary));
             }
 
-//            if (minSalary != null && maxSalary != null){
-//                predicate.add(criteriaBuilder.between(root.get("salary"), minSalary, maxSalary));
-//            }
-//            else if (minSalary != null) {
-//                predicate.add(criteriaBuilder.greaterThanOrEqualTo(root.get("salary"), minSalary));
-//                predicate.add(criteriaBuilder.lessThanOrEqualTo(root.get("salary"), maxSalary));
-//            } else if (maxSalary != null) {
-//                predicate.add(criteriaBuilder.lessThanOrEqualTo(root.get("salary"), maxSalary));
-//            }
+           if (minSalary != null && maxSalary != null){
+               predicate.add(criteriaBuilder.between(root.get("salary"), minSalary, maxSalary));
+           }
+           else if (minSalary != null) {
+               predicate.add(criteriaBuilder.greaterThanOrEqualTo(root.get("salary"), minSalary));
+               predicate.add(criteriaBuilder.lessThanOrEqualTo(root.get("salary"), maxSalary));
+           } else if (maxSalary != null) {
+               predicate.add(criteriaBuilder.lessThanOrEqualTo(root.get("salary"), maxSalary));
+           }
 
             return criteriaBuilder.and(predicate.toArray(new Predicate[0]));
         });
