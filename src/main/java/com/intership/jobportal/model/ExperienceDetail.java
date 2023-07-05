@@ -35,6 +35,6 @@ public class ExperienceDetail{
 
     @JsonIgnore
     @ManyToOne
-    @JoinColumn(name = "Experience Details")
+    @JoinColumn(name = "CandidateProfile")
     private ExperienceDetail experienceDetails;
 }
