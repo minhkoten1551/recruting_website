@@ -1,0 +1,33 @@
+import com.fasterxml.jackson.annotation.JsonIgnore;
+import jakarta.persistence.*;
+import lombok.*;
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+
+@Entity
+@Data
+@NoArgsConstructor
+@AllArgsConstructor
+@Builder
+@Table(name = "Resume")
+
+public class Resume {
+    // primary key
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+
+    //Foreign key
+    private String candidateProfileID;
+    private String fileName;
+    private String fileUrl;
+    private String fileFormat;
+    private LocalDateTime createdDate;
+    private LocalDateTime updatedDate;
+
+    //relationship Resume - CandidateProfile
+    @JsonIgnore
+    @ManyToOne
+    @JoinColumn(name = "candidateProfileID")
+    private Resume resume;
+}
