@@ -19,7 +19,12 @@ public class CandidateSkill {
 
     @JsonIgnore
     @ManyToOne
-    @JoinColumn(name = "CandidateSkill")
+    @JoinColumn(name = "Skill")
+    private CandidateSkill Skill;
+
+    @JsonIgnore
+    @ManyToOne
+    @JoinColumn(name = "CandidateProfile")
     private CandidateSkill candidateSkill;
 
 }
