@@ -26,6 +26,7 @@ public class ExperienceDetail{
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private String companyName;
 
+    private String candidateProfileID;
     private LocalDate startDate;
     private LocalDate endDate;
     private String jobLocationCity;
