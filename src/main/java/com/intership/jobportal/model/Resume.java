@@ -30,4 +30,10 @@ public class Resume {
     @ManyToOne
     @JoinColumn(name = "candidateProfileID")
     private Resume resume;
+
+    //relationship Resume - Application
+    @JsonIgnore
+    @ManyToOne
+    @JoinColumn(name = "Application")
+    private Resume resume;
 }
