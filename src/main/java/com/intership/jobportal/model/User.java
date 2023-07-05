@@ -18,7 +18,7 @@ import java.util.List;
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder
-@Table(name="user_account")
+@Table(name="account")
 public class User implements UserDetails {
     @Id
     @GeneratedValue(strategy=GenerationType.SEQUENCE)

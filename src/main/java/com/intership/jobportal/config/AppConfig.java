@@ -1,6 +1,6 @@
 package com.intership.jobportal.config;
 
-import com.learning.springsecurity.greeting.repository.UserRepository;
+import com.intership.jobportal.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;

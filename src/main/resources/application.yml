@@ -3,9 +3,9 @@ server:
 
 spring:
   datasource:
-    url:
-    username:
-    password:
+    url: jdbc:postgresql://localhost:3001/jwt_security
+    username: postgres
+    password: thanh1102
     driver-class-name: org.postgresql.Driver
   jpa:
     hibernate:

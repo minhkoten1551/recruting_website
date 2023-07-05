@@ -12,6 +12,7 @@ import lombok.NoArgsConstructor;
 @AllArgsConstructor
 public class Token {
     @Id
+    @GeneratedValue
     private Long id;
     private String token;
     @Enumerated(EnumType.STRING)

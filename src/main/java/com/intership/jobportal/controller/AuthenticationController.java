@@ -1,9 +1,9 @@
 package com.intership.jobportal.controller;
 
-import com.learning.springsecurity.greeting.auth.AuthenticationRequest;
-import com.learning.springsecurity.greeting.auth.AuthenticationResponse;
-import com.learning.springsecurity.greeting.auth.AuthenticationService;
-import com.learning.springsecurity.greeting.auth.RegisterRequest;
+import com.intership.jobportal.auth.AuthenticationRequest;
+import com.intership.jobportal.auth.AuthenticationResponse;
+import com.intership.jobportal.auth.AuthenticationService;
+import com.intership.jobportal.auth.RegisterRequest;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.ResponseEntity;

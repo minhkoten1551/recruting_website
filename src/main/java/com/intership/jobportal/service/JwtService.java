@@ -1,4 +1,4 @@
-package com.intership.jobportal.utils;
+package com.intership.jobportal.service;
 
 import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.Jwts;
