@@ -19,6 +19,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 @RestController
+@CrossOrigin(origins = "http://localhost:3306")
 public class MeetingController {
     @Autowired
     private MeetingRepository meetingRepository;
