@@ -32,7 +32,6 @@ public class LocationSpec {
            }
            else if (minSalary != null) {
                predicate.add(criteriaBuilder.greaterThanOrEqualTo(root.get("salary"), minSalary));
-               predicate.add(criteriaBuilder.lessThanOrEqualTo(root.get("salary"), maxSalary));
            } else if (maxSalary != null) {
                predicate.add(criteriaBuilder.lessThanOrEqualTo(root.get("salary"), maxSalary));
            }
