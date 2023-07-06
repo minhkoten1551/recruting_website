@@ -1,0 +1,76 @@
+package com.intership.jobportal.controller;
+
+import com.intership.jobportal.dto.post.JobPostRequestDto;
+import com.intership.jobportal.dto.post.JobPostResponseDto;
+import com.intership.jobportal.service.JobPostService;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
+
+@RestController
+@RequestMapping("/api/v1/job-posts")
+public class JobPostController {
+
+    private final JobPostService jobPostService;
+
+    @Autowired
+    public JobPostController(JobPostService jobPostService) {
+        this.jobPostService = jobPostService;
+    }
+
+    @GetMapping
+    public ResponseEntity<List<JobPostResponseDto>> getJobPosts(
+        @RequestParam(defaultValue = "0") int page,
+        @RequestParam(defaultValue = "10") int size
+    ) {
+        List<JobPostResponseDto> jobPostResponseDtos = jobPostService.getJobPosts(page, size);
+
+        return ResponseEntity.ok(jobPostResponseDtos);
+    }
+
+    @GetMapping("/{id}")
+    public ResponseEntity<JobPostResponseDto> getJobPostById(@PathVariable Long id) {
+        JobPostResponseDto jobPostResponseDto = jobPostService.getJobPostById(id);
+        if (jobPostResponseDto != null) {
+            return ResponseEntity.ok(jobPostResponseDto);
+        } else {
+            return ResponseEntity.notFound().build();
+        }
+    }
+
+    @PostMapping
+    public ResponseEntity<JobPostResponseDto> createJobPost(
+        @RequestBody JobPostRequestDto requestDto,
+        @RequestParam List<Long> tagIds
+    ) {
+        JobPostResponseDto jobPostResponseDto = jobPostService.createJobPost(requestDto, tagIds);
+        return ResponseEntity.status(HttpStatus.CREATED).body(jobPostResponseDto);
+    }
+
+    @PutMapping("/{id}")
+    public ResponseEntity<JobPostResponseDto> updateJobPost(
+        @PathVariable Long id,
+        @RequestBody JobPostRequestDto requestDto,
+        @RequestParam List<Long> tagIds
+    ) {
+        JobPostResponseDto updatedJobPost = jobPostService.updateJobPost(id, requestDto, tagIds);
+        if (updatedJobPost != null) {
+            return ResponseEntity.ok(updatedJobPost);
+        } else {
+            return ResponseEntity.notFound().build();
+        }
+    }
+
+    @DeleteMapping("/{id}")
+    public ResponseEntity<Void> deleteJobPost(@PathVariable Long id) {
+        boolean deleted = jobPostService.deleteJobPost(id);
+        if (deleted) {
+            return ResponseEntity.noContent().build();
+        } else {
+            return ResponseEntity.notFound().build();
+        }
+    }
+}
