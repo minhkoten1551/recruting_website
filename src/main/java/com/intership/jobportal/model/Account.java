@@ -1,5 +1,6 @@
 package com.intership.jobportal.model;
 
+import com.intership.jobportal.model.post.JobPost;
 import jakarta.persistence.*;
 import lombok.*;
 
@@ -13,15 +14,15 @@ import java.util.List;
 @AllArgsConstructor
 @Getter
 @Setter
-@ToString()
 public class Account implements Serializable {
+
     @Id
     @SequenceGenerator(
-            name = "account_id_seq",
-            sequenceName = "account_id_seq",
-            allocationSize = 1
+        name = "account_id_seq",
+        sequenceName = "account_id_seq",
+        allocationSize = 1
     )
-    @GeneratedValue(strategy = GenerationType.SEQUENCE, generator = "account_id_seq")
+    @GeneratedValue(strategy = GenerationType.AUTO, generator = "account_id_seq")
     private Long id;
 
     @Column(name = "username", nullable = false, unique = true)

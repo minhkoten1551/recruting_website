@@ -1,9 +1,7 @@
 package com.intership.jobportal.controller;
 
 import com.intership.jobportal.dto.TagDto;
-import com.intership.jobportal.model.Tag;
 import com.intership.jobportal.service.TagService;
-import lombok.extern.slf4j.Slf4j;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -16,6 +14,7 @@ import java.util.List;
 @RestController
 @RequestMapping("/api/v1/tags")
 public class TagController {
+
     private final TagService tagService;
     private static Logger logger = LoggerFactory.getLogger(TagController.class);
 

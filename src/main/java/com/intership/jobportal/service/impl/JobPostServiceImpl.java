@@ -1,16 +1,22 @@
 package com.intership.jobportal.service.impl;
 
-import com.intership.jobportal.dto.JobPostDto;
+import com.intership.jobportal.dto.post.JobPostRequestDto;
+import com.intership.jobportal.dto.post.JobPostResponseDto;
 import com.intership.jobportal.exception.ResourceNotFound;
 import com.intership.jobportal.mapper.JobPostMapper;
-import com.intership.jobportal.model.JobPost;
+import com.intership.jobportal.model.Account;
+import com.intership.jobportal.model.post.JobPost;
 import com.intership.jobportal.model.Tag;
+import com.intership.jobportal.repository.AccountRepository;
 import com.intership.jobportal.repository.JobPostRepository;
 import com.intership.jobportal.repository.TagRepository;
 import com.intership.jobportal.service.JobPostService;
+import java.time.LocalDate;
+import java.util.Optional;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.elasticsearch.ResourceNotFoundException;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -22,42 +28,92 @@ public class JobPostServiceImpl implements JobPostService {
     private final JobPostRepository jobPostRepository;
     private final TagRepository tagRepository;
     private final JobPostMapper jobPostMapper;
+    private final AccountRepository accountRepository;
 
     @Autowired
-    public JobPostServiceImpl(JobPostRepository jobPostRepository, TagRepository tagRepository, JobPostMapper jobPostMapper) {
+    public JobPostServiceImpl(
+        JobPostRepository jobPostRepository, TagRepository tagRepository,
+        JobPostMapper jobPostMapper, AccountRepository accountRepository
+    ) {
         this.jobPostRepository = jobPostRepository;
         this.tagRepository = tagRepository;
         this.jobPostMapper = jobPostMapper;
+        this.accountRepository = accountRepository;
     }
 
-    public List<JobPostDto> getJobPosts(int page, int size) {
+    public List<JobPostResponseDto> getJobPosts(int page, int size) {
         Pageable pageable = Pageable.ofSize(size).withPage(page);
         Page<JobPost> jobPostPage = jobPostRepository.findAll(pageable);
 
-        List<JobPostDto> jobPostDtos = jobPostPage.getContent()
-                .stream()
-                .map(jobPost -> JobPostMapper.INSTANCE.jobPostToDto(jobPost))
-                .collect(Collectors.toList());
-
-        return jobPostDtos;
+        return jobPostPage.getContent()
+            .stream()
+            .map(jobPost -> JobPostMapper.INSTANCE.jobPostToResponseDto(jobPost))
+            .collect(Collectors.toList());
     }
 
 
     @Override
-    public JobPostDto getJobPostById(Long id) {
+    public JobPostResponseDto getJobPostById(Long id) {
         JobPost jobPost = jobPostRepository.findById(id)
-                .orElseThrow(() -> new ResourceNotFound(
-                        "Job Post not found with id: %s".formatted(id)
-                ));
-        return  jobPostMapper.jobPostToDto(jobPost);
+            .orElseThrow(() -> new ResourceNotFound(
+                "Job Post not found with id: %s".formatted(id)
+            ));
+        return jobPostMapper.jobPostToResponseDto(jobPost);
     }
 
     @Override
-    public JobPostDto createJobPost(JobPost jobPost, List<Long> tagIds) {
+    public JobPostResponseDto createJobPost(
+        JobPostRequestDto jobPostRequestDto,
+        List<Long> tagIds
+    ) {
         List<Tag> tags = tagRepository.findAllById(tagIds);
+        JobPost jobPost = jobPostMapper.toJobPostEntity(jobPostRequestDto);
+        // TODO: Retrieve account information from the authenticated user's session and set it to the job post
+        // Get a user for testing
+        Optional<Account> account = accountRepository.findById(1L);
+
+        jobPost.setPostedBy(account.get());
+        LocalDate now = LocalDate.now();
+        jobPost.setCreatedAt(now);
+        jobPost.setUpdatedAt(now);
         jobPost.setTags(tags);
+
         JobPost savedJobPost = jobPostRepository.save(jobPost);
 
-        return jobPostMapper.jobPostToDto(savedJobPost);
+        return jobPostMapper.jobPostToResponseDto(savedJobPost);
+    }
+
+    @Override
+    public JobPostResponseDto updateJobPost(Long id, JobPostRequestDto jobPostRequestDto,
+        List<Long> tagIds) {
+        JobPost jobPost = jobPostRepository.findById(id)
+            .orElseThrow(() -> new ResourceNotFoundException(
+                "Job Post not found with id: %s".formatted(id)
+            ));
+
+        List<Tag> tags = tagRepository.findAllById(tagIds);
+        jobPost.setJobTitle(jobPostRequestDto.getJobTitle());
+        jobPost.setJobDescription(jobPostRequestDto.getJobDescription());
+        jobPost.setOfficeLocation(
+            jobPostMapper.toOfficeLocationEntity(jobPostRequestDto.getOfficeLocation())
+        );
+        jobPost.setStartDate(jobPostRequestDto.getStartDate());
+        jobPost.setEndDate(jobPostRequestDto.getEndDate());
+        jobPost.setExpectedSalary(jobPostRequestDto.getExpectedSalary());
+        jobPost.setApplicationLimit(jobPostRequestDto.getApplicationLimit());
+        jobPost.setEmploymentType(jobPostRequestDto.getEmploymentType());
+        jobPost.setTags(tags);
+
+        JobPost updatedJobPost = jobPostRepository.save(jobPost);
+        return jobPostMapper.jobPostToResponseDto(updatedJobPost);
+    }
+
+    @Override
+    public boolean deleteJobPost(Long id) {
+        if (jobPostRepository.existsById(id)) {
+            jobPostRepository.deleteById(id);
+            return true;
+        }
+        return false;
     }
 }

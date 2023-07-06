@@ -1,10 +1,8 @@
 package com.intership.jobportal.controller;
 
-import com.intership.jobportal.dto.JobPostDto;
-import com.intership.jobportal.model.JobPost;
-import com.intership.jobportal.model.Tag;
+import com.intership.jobportal.dto.post.JobPostRequestDto;
+import com.intership.jobportal.dto.post.JobPostResponseDto;
 import com.intership.jobportal.service.JobPostService;
-import com.intership.jobportal.service.TagService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -15,6 +13,7 @@ import java.util.List;
 @RestController
 @RequestMapping("/api/v1/job-posts")
 public class JobPostController {
+
     private final JobPostService jobPostService;
 
     @Autowired
@@ -23,31 +22,55 @@ public class JobPostController {
     }
 
     @GetMapping
-    public ResponseEntity<List<JobPostDto>> getJobPosts(
-            @RequestParam(defaultValue = "0") int page,
-            @RequestParam(defaultValue = "10") int size
+    public ResponseEntity<List<JobPostResponseDto>> getJobPosts(
+        @RequestParam(defaultValue = "0") int page,
+        @RequestParam(defaultValue = "10") int size
     ) {
-        List<JobPostDto> jobPosts = jobPostService.getJobPosts(page, size);
+        List<JobPostResponseDto> jobPostResponseDtos = jobPostService.getJobPosts(page, size);
 
-        return ResponseEntity.ok(jobPosts);
+        return ResponseEntity.ok(jobPostResponseDtos);
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<JobPostDto> getJobPostById(@PathVariable Long id) {
-        JobPostDto jobPost = jobPostService.getJobPostById(id);
-        if (jobPost != null) {
-            return ResponseEntity.ok(jobPost);
+    public ResponseEntity<JobPostResponseDto> getJobPostById(@PathVariable Long id) {
+        JobPostResponseDto jobPostResponseDto = jobPostService.getJobPostById(id);
+        if (jobPostResponseDto != null) {
+            return ResponseEntity.ok(jobPostResponseDto);
         } else {
             return ResponseEntity.notFound().build();
         }
     }
 
     @PostMapping
-    public ResponseEntity<JobPostDto> createJobPost(
-            @RequestBody JobPost jobPost,
-            @RequestParam List<Long> tagIds
+    public ResponseEntity<JobPostResponseDto> createJobPost(
+        @RequestBody JobPostRequestDto requestDto,
+        @RequestParam List<Long> tagIds
     ) {
-        JobPostDto createdJobPost = jobPostService.createJobPost(jobPost, tagIds);
-        return ResponseEntity.status(HttpStatus.CREATED).body(createdJobPost);
+        JobPostResponseDto jobPostResponseDto = jobPostService.createJobPost(requestDto, tagIds);
+        return ResponseEntity.status(HttpStatus.CREATED).body(jobPostResponseDto);
+    }
+
+    @PutMapping("/{id}")
+    public ResponseEntity<JobPostResponseDto> updateJobPost(
+        @PathVariable Long id,
+        @RequestBody JobPostRequestDto requestDto,
+        @RequestParam List<Long> tagIds
+    ) {
+        JobPostResponseDto updatedJobPost = jobPostService.updateJobPost(id, requestDto, tagIds);
+        if (updatedJobPost != null) {
+            return ResponseEntity.ok(updatedJobPost);
+        } else {
+            return ResponseEntity.notFound().build();
+        }
+    }
+
+    @DeleteMapping("/{id}")
+    public ResponseEntity<Void> deleteJobPost(@PathVariable Long id) {
+        boolean deleted = jobPostService.deleteJobPost(id);
+        if (deleted) {
+            return ResponseEntity.noContent().build();
+        } else {
+            return ResponseEntity.notFound().build();
+        }
     }
 }
