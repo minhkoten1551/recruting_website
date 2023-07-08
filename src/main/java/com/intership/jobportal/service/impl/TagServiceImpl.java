@@ -1,7 +1,7 @@
 package com.intership.jobportal.service.impl;
 
 import com.intership.jobportal.dto.TagDto;
-import com.intership.jobportal.exception.ResourceNotFound;
+import com.intership.jobportal.exception.ResourceNotFoundException;
 import com.intership.jobportal.mapper.JobPostMapper;
 import com.intership.jobportal.mapper.TagMapper;
 import com.intership.jobportal.model.Tag;
@@ -31,14 +31,14 @@ public class TagServiceImpl implements TagService {
     public List<TagDto> getTags() {
         List<TagDto> all = tagRepository.findAll()
             .stream()
-            .map(tag -> TagMapper.INSTANCE.toDto(tag))
+            .map(TagMapper.INSTANCE::toDto)
             .collect(Collectors.toList());
         return all;
     }
 
     public TagDto getTagById(Long id) {
         Tag tag = tagRepository.findById(id)
-            .orElseThrow(() -> new ResourceNotFound(
+            .orElseThrow(() -> new ResourceNotFoundException(
                 "Tag not found with id: %s".formatted(id)
             ));
         return tagMapper.INSTANCE.toDto(tag);

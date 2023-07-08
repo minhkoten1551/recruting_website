@@ -2,7 +2,7 @@ package com.intership.jobportal.service.impl;
 
 import com.intership.jobportal.dto.post.JobPostRequestDto;
 import com.intership.jobportal.dto.post.JobPostResponseDto;
-import com.intership.jobportal.exception.ResourceNotFound;
+import com.intership.jobportal.exception.ResourceNotFoundException;
 import com.intership.jobportal.mapper.JobPostMapper;
 import com.intership.jobportal.model.Account;
 import com.intership.jobportal.model.post.JobPost;
@@ -16,7 +16,6 @@ import java.util.Optional;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
-import org.springframework.data.elasticsearch.ResourceNotFoundException;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -47,7 +46,7 @@ public class JobPostServiceImpl implements JobPostService {
 
         return jobPostPage.getContent()
             .stream()
-            .map(jobPost -> JobPostMapper.INSTANCE.jobPostToResponseDto(jobPost))
+            .map(JobPostMapper.INSTANCE::jobPostToResponseDto)
             .collect(Collectors.toList());
     }
 
@@ -55,7 +54,7 @@ public class JobPostServiceImpl implements JobPostService {
     @Override
     public JobPostResponseDto getJobPostById(Long id) {
         JobPost jobPost = jobPostRepository.findById(id)
-            .orElseThrow(() -> new ResourceNotFound(
+            .orElseThrow(() -> new ResourceNotFoundException(
                 "Job Post not found with id: %s".formatted(id)
             ));
         return jobPostMapper.jobPostToResponseDto(jobPost);
