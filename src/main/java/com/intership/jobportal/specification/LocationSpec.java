@@ -1,4 +1,4 @@
-package com.internship.jobportalfilterapi.specification;
+package com.intership.jobportal.specification;
 
 import com.internship.jobportalfilterapi.entity.Location;
 import jakarta.persistence.criteria.Predicate;

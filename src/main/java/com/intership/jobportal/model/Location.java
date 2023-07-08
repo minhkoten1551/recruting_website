@@ -1,4 +1,4 @@
-package com.internship.jobportalfilterapi.entity;
+package com.intership.jobportal.model;
 
 import jakarta.persistence.*;
 import lombok.*;
