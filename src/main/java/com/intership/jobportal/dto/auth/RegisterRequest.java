@@ -1,6 +1,6 @@
 package com.intership.jobportal.dto.auth;
 
-import com.intership.jobportal.model.contansts.Gender;
+import com.intership.jobportal.model.contanst.Gender;
 import com.intership.jobportal.validator.ValidEnum;
 import jakarta.validation.constraints.*;
 import lombok.*;

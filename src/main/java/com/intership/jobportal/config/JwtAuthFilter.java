@@ -41,12 +41,12 @@ public class JwtAuthFilter extends OncePerRequestFilter {
             filterChain.doFilter(request, response);
             return;
         }
-        token = authHeader.substring(7);
-        userEmail = jwtService.extractUsername(token); // TODO to be implemented
+        token = authHeader.substring("Bearer ".length());
+        userEmail = jwtService.extractUsername(token);
         if(userEmail != null && SecurityContextHolder.getContext().getAuthentication() == null) {
             UserDetails userDetails = userDetailsService.loadUserByUsername(userEmail);
             boolean isTokenValid = tokenRepository.findByToken(token)
-                .map(t -> t.isExpired() == false || t.isRevoked() == false)
+                .map(t -> !t.isExpired() || !t.isRevoked())
                 .orElse(false);
             if (jwtService.isTokenValid(userDetails, token) && isTokenValid) {
                 UsernamePasswordAuthenticationToken authToken = new UsernamePasswordAuthenticationToken(

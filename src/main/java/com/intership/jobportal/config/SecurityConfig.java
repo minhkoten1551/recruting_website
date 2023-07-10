@@ -1,10 +1,8 @@
 package com.intership.jobportal.config;
 
 import lombok.RequiredArgsConstructor;
-import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
-import org.springframework.context.annotation.Profile;
 import org.springframework.security.authentication.AuthenticationProvider;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
@@ -24,8 +22,7 @@ public class SecurityConfig {
     private final JwtAuthFilter jwtAuthFilter;
     private final AuthenticationProvider authenticationProvider;
     private final LogoutHandler logoutHandler;
-    @Qualifier("delegatedAuthenticationEntryPoint")
-    private final DelegatedAuthenticationEntryPoint delegatedAuthenticationEntryPoint;
+
     @Bean
     public SecurityFilterChain securityFilter(HttpSecurity http) throws Exception {
         http.csrf(AbstractHttpConfigurer::disable)
@@ -47,9 +44,6 @@ public class SecurityConfig {
                                     SecurityContextHolder.clearContext();
                                 })
                 );
-//                .exceptionHandling((entry) ->
-//                        entry.authenticationEntryPoint(delegatedAuthenticationEntryPoint)
-//                );
         return http.build();
     }
 }

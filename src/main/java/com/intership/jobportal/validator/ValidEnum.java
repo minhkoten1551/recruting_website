@@ -1,6 +1,6 @@
 package com.intership.jobportal.validator;
 
-import com.intership.jobportal.model.contansts.Gender;
+import com.intership.jobportal.model.contanst.Gender;
 import jakarta.validation.Constraint;
 import jakarta.validation.Payload;
 
