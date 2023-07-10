@@ -61,6 +61,18 @@ public class JobPostServiceImpl implements JobPostService {
     }
 
     @Override
+    public JobPostResponseDto postGetPostBySalary(Integer expectedSalary) {
+        JobPost jobPost = jobPostRepository.getPostBySalary(expectedSalary);
+        return jobPostMapper.jobPostToResponseDto(jobPost);
+    }
+
+    @Override
+    public List<JobPostResponseDto> getPostBySalaryRange(Integer minSalary, Integer maxSalary) {
+        List<JobPost> jobPostList = jobPostRepository.getPostBySalaryRange(minSalary, maxSalary);
+        return jobPostMapper.jobPostToResponseDtoList(jobPostList);
+    }
+
+    @Override
     public JobPostResponseDto createJobPost(
         JobPostRequestDto jobPostRequestDto,
         List<Long> tagIds
