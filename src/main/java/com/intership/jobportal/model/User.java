@@ -96,6 +96,8 @@ public class User implements UserDetails {
     )
     private Set<Role> roles;
 
+    @OneToMany(mappedBy = "user")
+    List<UserMeeting> userMeetingStatus;
 
     // UserDetails implementations--------------------------------------------------------------
     @Override
@@ -129,4 +131,9 @@ public class User implements UserDetails {
     public boolean isEnabled() {
         return true;
     }
+    @Override
+    public String toString(){
+        return String.format("User [id = %s, username = %s]", id, username);
+    }
+
 }
