@@ -19,7 +19,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 @RestController
-@CrossOrigin(origins = "http://localhost:3306")
+@RequestMapping("/api/v1/meetings")
 public class MeetingController {
     @Autowired
     private MeetingRepository meetingRepository;
@@ -30,15 +30,15 @@ public class MeetingController {
     @Autowired
     private UserMeetingRepository userMeetingRepository;
 
-    @PostMapping(path = "{username}/meetings")
-    private ResponseEntity<Meeting> addMeeting(@PathVariable String username, @RequestBody Meeting meeting){
+    @PostMapping(path = "/")
+    private ResponseEntity<Meeting> addMeeting(@RequestBody Meeting meeting){
         Meeting newlyAddedMeeting = meetingRepository.save(meeting);
         saveNewUserMeeting(meeting, newlyAddedMeeting);
         URI uri = ServletUriComponentsBuilder.fromCurrentRequest().path("/{uri}").buildAndExpand(newlyAddedMeeting.getId()).toUri();
         return ResponseEntity.created(uri).build();
     }
 
-    @GetMapping(path="meetings/{id}")
+    @GetMapping(path="/{id}")
     public Meeting getMeetings(@PathVariable long id){
         return meetingRepository.findById(id).get();
     }
@@ -54,17 +54,17 @@ public class MeetingController {
         }
     }
 
-    @GetMapping(path = "{username}/meetings/pending")
+    @GetMapping(path = "/{username}/pending")
     public List<Meeting> getPendingMeetings(@PathVariable String username){
         return getMeetings(username, UserMeeting.STATUS_INVITED);
     }
 
-    @GetMapping(path = "{username}/meetings/accepted")
+    @GetMapping(path = "/{username}/accepted")
     public List<Meeting> getAcceptedMeetings(@PathVariable String username){
         return getMeetings(username, UserMeeting.STATUS_ACCEPTED);
     }
 
-    @PutMapping(path = "{username}/meetings/change-status")
+    @PutMapping(path = "/{username}/meetings/change-status")
     public ResponseEntity<UserMeeting> updateMeeting(@PathVariable String username,
             /*
              * @PathVariable long id,
@@ -92,17 +92,17 @@ public class MeetingController {
         return res;
     }
 
-    @GetMapping(path = "meetings/{meetingid}/stats/users/accept")
+    @GetMapping(path = "/{meetingid}/stats/users/accept")
     public List<String> getUsernamesOfUsersWhoAccepted(@PathVariable long meetingid ){
         return this.getUsernamesForGivenMeetingStatus(meetingid, UserMeeting.STATUS_ACCEPTED );
     }
 
-    @GetMapping(path = "meetings/{meetingid}/stats/users/decline")
+    @GetMapping(path = "/{meetingid}/stats/users/decline")
     public List<String> getUsernamesOfUsersWhoDeclined(@PathVariable long meetingid ){
         return this.getUsernamesForGivenMeetingStatus(meetingid, UserMeeting.STATUS_REJECTED );
     }
 
-    @GetMapping(path = "meetings/{meetingid}/stats/users/pend")
+    @GetMapping(path = "/{meetingid}/stats/users/pend")
     public List<String> getUsernamesOfUsersWhoPended(@PathVariable long meetingid ){
         return this.getUsernamesForGivenMeetingStatus(meetingid, UserMeeting.STATUS_INVITED );
     }

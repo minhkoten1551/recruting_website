@@ -1,4 +1,4 @@
-package com.intership.jobportal.Controller;
+package com.intership.jobportal.controller;
 
 import com.intership.jobportal.model.Application;
 import com.intership.jobportal.service.ApplicationService;
