@@ -7,6 +7,7 @@ import static com.intership.jobportal.utils.UniqueFileNameGenerator.getOriginalF
 import com.google.cloud.storage.BlobId;
 import com.google.cloud.storage.BlobInfo;
 import com.google.cloud.storage.Storage;
+import com.google.cloud.storage.StorageException;
 import com.intership.jobportal.dto.candidate.ResumeDto;
 import com.intership.jobportal.exception.FileFormatException;
 import com.intership.jobportal.exception.FileSizeLimitExceededException;
@@ -144,7 +145,7 @@ public class ResumeServiceImpl implements ResumeService {
         BlobInfo blob = firebaseStorage.get(blobId);
 
         if (blob == null) {
-            throw new ResourceNotFoundException("Resume file in cloud not found for id: " + id);
+            throw new ResourceNotFoundException("Resume file not found in cloud for id: " + id);
         }
 
         byte[] fileContent = firebaseStorage.readAllBytes(blobId);
@@ -160,18 +161,23 @@ public class ResumeServiceImpl implements ResumeService {
     @Override
     public boolean deleteResumeById(Long id) {
         Optional<Resume> optionalResume = resumeRepository.findById(id);
-        if (optionalResume.isPresent()) {
-            Resume resume = optionalResume.get();
-            String firebasePath = resume.getFileUrl();
-            // Delete the file from Firebase Cloud Storage
-            BlobId blobId = BlobId.of(bucketName, firebasePath);
-            firebaseStorage.delete(blobId);
-
-            resumeRepository.delete(resume);
-            return true;
-        } else {
-            return false;
+        if (optionalResume.isEmpty()) {
+            throw new ResourceNotFoundException("Resume not found with id: %s".formatted(id));
         }
+
+        Resume resume = optionalResume.get();
+        String firebasePath = resume.getFileUrl();
+        // Delete the file from Firebase Cloud Storage
+        BlobId blobId = BlobId.of(bucketName, firebasePath);
+        try {
+            firebaseStorage.delete(blobId);
+        } catch (StorageException e) {
+            throw new ResourceNotFoundException(
+                "Resume file not found in cloud for id: " + id);
+        }
+
+        resumeRepository.delete(resume);
+        return true;
     }
 
     private boolean isSupportedFileFormat(String fileFormat) {

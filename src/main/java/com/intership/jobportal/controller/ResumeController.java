@@ -109,10 +109,10 @@ public class ResumeController {
         boolean isDeleted = resumeServiceImpl.deleteResumeById(id);
 
         if (isDeleted) {
-            String successMessage = "Resource deleted successfully";
+            String successMessage = "Resume deleted successfully";
             return ResponseEntity.ok(successMessage);
         } else {
-            String errorMessage = "The resume with id " + id + " does not exist";
+            String errorMessage = "Resume could not be deleted with id: %s".formatted(id);
             return ResponseEntity.status(HttpStatus.NOT_FOUND).body(errorMessage);
         }
     }
