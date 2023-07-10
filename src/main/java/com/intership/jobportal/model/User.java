@@ -1,47 +1,105 @@
 package com.intership.jobportal.model;
 
+import com.intership.jobportal.model.auth.Role;
+import com.intership.jobportal.model.auth.Token;
+import com.intership.jobportal.model.contansts.Gender;
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
-import org.hibernate.annotations.ColumnDefault;
+import org.hibernate.annotations.CreationTimestamp;
+import org.hibernate.annotations.UpdateTimestamp;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.userdetails.UserDetails;
 
+import java.time.LocalDate;
+import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
+import java.util.Set;
+import java.util.stream.Collectors;
 
 @Entity
 @Data
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder
-@Table(name="account")
+@Table(name = "account")
 public class User implements UserDetails {
     @Id
-    @GeneratedValue(strategy=GenerationType.SEQUENCE)
+    @GeneratedValue(strategy = GenerationType.SEQUENCE)
     private Long id;
-    @Column(name="first_name", nullable=false)
-    private String firstName;
-    @Column(name="last_name", nullable=false)
-    private String lastName;
-    @Column(nullable=false)
-    private String email;
-    @Column(nullable=false)
-    private String password;
-    @Column(name="is_active")
-    @ColumnDefault("true")
-    private Boolean isActive;
-    @Enumerated(EnumType.STRING)
-    private Role role;
 
-    @OneToMany(mappedBy="user")
-    private List<Token> tokens;
+    @Column(nullable = false, unique = true)
+    private String username;
+
+    @Column(nullable = false)
+    private String password;
+
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false)
+    private Gender gender;
+
+    @Column(name = "phone_number")
+    private String phoneNumber;
+
+    @Column(nullable = false, unique = true)
+    private String email;
+
+    @Column(name = "first_name", nullable = false)
+    private String firstName;
+
+    @Column(name = "last_name", nullable = false)
+    private String lastName;
+
+
+    // Optional fields----------------------------------------------------------------
+    @Column(name = "email_notfi_enabled")
+    private boolean emailNotiEnabled = false;
+
+    private String street;
+
+    private String district;
+
+    private String city;
+
+    @CreationTimestamp
+    private LocalDate createdDate;
+
+    @UpdateTimestamp
+    private LocalDate lastAccess;
+
+    private boolean enabled = true;
+
+    @Lob
+    private byte[] avatar;
+
+
+    // Authentication of the account---------------------------------------------------------
+    @OneToMany(mappedBy = "user")
+    private List<Token> tokens = new ArrayList<>();
+
+
+    // Authorization information of the account---------------------------------------------
+    @ManyToMany(
+            fetch = FetchType.EAGER,
+            cascade = CascadeType.ALL)
+    @JoinTable(
+            name = "users_roles",
+            joinColumns = @JoinColumn(name = "_user", referencedColumnName = "id"),
+            inverseJoinColumns = @JoinColumn(name = "_role", referencedColumnName = "id")
+    )
+    private Set<Role> roles;
+
+
+    // UserDetails implementations--------------------------------------------------------------
     @Override
     public Collection<? extends GrantedAuthority> getAuthorities() {
-        return List.of(new SimpleGrantedAuthority(role.name()));
+        return roles.stream()
+                .map(role -> new SimpleGrantedAuthority(role.getName()))
+                .collect(Collectors.toList());
     }
 
     @Override

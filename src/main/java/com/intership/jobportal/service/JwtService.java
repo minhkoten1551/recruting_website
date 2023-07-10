@@ -1,11 +1,17 @@
 package com.intership.jobportal.service;
 
+import com.intership.jobportal.model.User;
+import com.intership.jobportal.repository.UserRepository;
 import io.jsonwebtoken.Claims;
+import io.jsonwebtoken.ExpiredJwtException;
 import io.jsonwebtoken.Jwts;
 import io.jsonwebtoken.SignatureAlgorithm;
 import io.jsonwebtoken.io.Decoders;
 import io.jsonwebtoken.security.Keys;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.context.annotation.Profile;
+import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.stereotype.Service;
 
@@ -23,16 +29,21 @@ public class JwtService {
     private Long jwtExpiration;
     @Value("${application.security.jwt.refresh-token.expiration}")
     private Long refreshExpiration;
+    @Autowired
+    private UserRepository userRepository;
+
     // Retrieve username from token
-    public String extractUsername(String token){
+    public String extractUsername(String token) {
         return extractClaim(token, Claims::getSubject);
     }
+
     // Extract a certain claim --- Generic function
     public <T> T extractClaim(String token, Function<Claims, T> claimResolver) {
         final Claims claims = extractAllClaims(token);
         return claimResolver.apply(claims);
     }
-    private Claims extractAllClaims(String token){
+
+    private Claims extractAllClaims(String token) {
         return Jwts
                 .parserBuilder()
                 .setSigningKey(getSignInKey()) // Sign in key is the private key used to sign the token
@@ -47,12 +58,14 @@ public class JwtService {
     }
 
     // Generate new token without extraClaims
-    public String generateToken(UserDetails userDetails){
+    public String generateToken(UserDetails userDetails) {
         return generateToken(userDetails, jwtExpiration);
     }
+
     public String generateRefreshToken(UserDetails userDetails) {
         return generateToken(userDetails, refreshExpiration);
     }
+
     public String generateToken(UserDetails userDetails, Long expiration) {
         return generateToken(new HashMap<String, Object>(), userDetails, expiration);
     }
@@ -62,7 +75,7 @@ public class JwtService {
             Map<String, Object> extraClaims,
             UserDetails userDetails,
             Long expiration
-    ){
+    ) {
         return Jwts
                 .builder()
                 .setClaims(extraClaims)
@@ -74,9 +87,15 @@ public class JwtService {
     }
 
     // Authenticate a registered user with the given Jwt token
-    public boolean isTokenValid(UserDetails userDetails, String token) {
+    public boolean isTokenValid(UserDetails userDetails, String token)
+            throws BadCredentialsException, ExpiredJwtException {
         final String username = extractUsername(token);
-        return (username.equals(userDetails.getUsername())) && !isExpiredToken(token);
+        User user = userRepository.findByEmailOrUsername(username, username)
+                .orElseThrow(() -> new BadCredentialsException("Cannot find an user identified with " + username));
+        if (isExpiredToken(token)) {
+            throw new ExpiredJwtException(null, null, "Token has expired");
+        }
+        return (user.getEmail().equals(userDetails.getUsername()));
     }
 
     private boolean isExpiredToken(String token) {

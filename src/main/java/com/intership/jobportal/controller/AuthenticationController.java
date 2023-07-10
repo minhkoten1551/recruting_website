@@ -1,12 +1,17 @@
 package com.intership.jobportal.controller;
 
-import com.intership.jobportal.auth.AuthenticationRequest;
-import com.intership.jobportal.auth.AuthenticationResponse;
-import com.intership.jobportal.auth.AuthenticationService;
-import com.intership.jobportal.auth.RegisterRequest;
+import com.intership.jobportal.dto.auth.AuthenticationRequest;
+import com.intership.jobportal.dto.auth.AuthenticationResponse;
+import com.intership.jobportal.dto.auth.RegisterRequest;
+import com.intership.jobportal.exception.InvalidTokenException;
+import com.intership.jobportal.service.AuthenticationService;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.context.annotation.Profile;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -19,29 +24,30 @@ import java.io.IOException;
 @RequestMapping("api/v1/auth")
 @RequiredArgsConstructor
 @Slf4j
+@Profile("production")
 public class AuthenticationController {
     private final AuthenticationService service;
+
     @PostMapping("/register")
     public ResponseEntity<AuthenticationResponse> register(
-            @RequestBody RegisterRequest request
-    ){
+            @Valid @RequestBody RegisterRequest request
+    ) {
         return ResponseEntity.ok(service.register(request));
     }
-    @PostMapping("/authenticate")
+
+    @PostMapping("/login")
     public ResponseEntity<AuthenticationResponse> authenticate(
-            @RequestBody AuthenticationRequest request
-    ){
-        log.info(request.toString());
+            @Valid @RequestBody AuthenticationRequest request
+    ) {
         return ResponseEntity.ok(service.authenticate(request));
     }
 
     @PostMapping("/refresh")
     public ResponseEntity<AuthenticationResponse> refreshToken(WebRequest request
-    ) throws IOException
-    {
-        var accessToken = service.refreshToken(request)
-                .orElseThrow(); // TODO throw cannot get new token here
+    ) throws IOException {
+        var accessToken = service.refreshToken(request).orElseThrow(
+                () -> new BadCredentialsException("Token is invalid")
+        );
         return ResponseEntity.ok(accessToken);
-
     }
 }

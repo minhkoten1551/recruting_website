@@ -1,5 +1,6 @@
 package com.intership.jobportal.config;
 
+
 import com.intership.jobportal.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.context.annotation.Bean;
@@ -16,16 +17,19 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 @Configuration
 @RequiredArgsConstructor
 public class AppConfig {
+
     private final UserRepository userRepository;
 
+//    @Value("${application.security.default-user.admin}")
+//    private String defaultAdmin;
     @Bean
-    public UserDetailsService userDetailsService(){
-        return (email) -> userRepository.findByEmail(email)
+    public UserDetailsService userDetailsService() {
+        return (email) -> userRepository.findByEmailOrUsername(email, email)
                 .orElseThrow(() -> new UsernameNotFoundException("User not found"));
     }
 
     @Bean
-    public AuthenticationProvider authenticationProvider(){
+    public AuthenticationProvider authenticationProvider() {
         DaoAuthenticationProvider authProvider = new DaoAuthenticationProvider();
         authProvider.setUserDetailsService(userDetailsService());
         authProvider.setPasswordEncoder(passwordEncoder());
@@ -33,11 +37,24 @@ public class AppConfig {
     }
 
     @Bean
-    public AuthenticationManager authenticationManager(AuthenticationConfiguration config) throws Exception{
+    public AuthenticationManager authenticationManager(AuthenticationConfiguration config)
+            throws Exception {
         return config.getAuthenticationManager(); // use default one from the Spring security
     }
+
     @Bean
     public PasswordEncoder passwordEncoder() {
         return new BCryptPasswordEncoder();
     }
+
+//    @Bean
+//    public CommandLineRunner defaultAccounts(
+//            AuthenticationService authService
+//    ) {
+//        return args -> {
+//            ObjectMapper objectMapper = new ObjectMapper();
+//            RegisterRequest registerRequest = objectMapper.readValue(defaultAdmin, RegisterRequest.class);
+//            System.out.println("Candidate: " + authService.register(registerRequest).getToken());
+//        };
+//    }
 }

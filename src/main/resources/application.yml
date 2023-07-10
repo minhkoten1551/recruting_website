@@ -1,12 +1,28 @@
+spring:
+  config:
+    import: application-credentials.yml
+  application:
+    name: Online Job Portal
+  profiles:
+    active: @profileActive@
+  datasource:
+    url: ${application.database.connection-string}
+    username: ${application.database.username}
+    password: ${application.database.password}
+    driver-class-name: org.postgresql.Driver
+  jpa:
+    database: postgresql
+    database-platform: org.hibernate.dialect.PostgreSQLDialect
 server:
   port: 3000
 
+
+# Development configuration
+---
 spring:
-  datasource:
-    url: jdbc:postgresql://localhost:3001/jwt_security
-    username: postgres
-    password: thanh1102
-    driver-class-name: org.postgresql.Driver
+  config:
+    active:
+      on-profile: development
   jpa:
     hibernate:
       ddl-auto: create-drop
@@ -14,13 +30,18 @@ spring:
     properties:
       hibernate:
         format_sql: true
-    database: postgresql
-    database-platform: org.hibernate.dialect.PostgreSQLDialect
 
-application:
-  security:
-    jwt:
-      secret-key: 404E635266556A586E3272357538782F413F4428472B4B6250645367566B5970
-      expiration: 86400000 # one day
-      refresh-token:
-        expiration: 604800000 # one week
+
+# Prod configuration
+---
+spring:
+  config:
+    active:
+      on-profile: production
+  jpa:
+    hibernate:
+      ddl-auto: create
+    show-sql: false
+    properties:
+      hibernate:
+        format_sql: false

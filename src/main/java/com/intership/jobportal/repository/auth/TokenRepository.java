@@ -1,6 +1,6 @@
-package com.intership.jobportal.repository;
+package com.intership.jobportal.repository.auth;
 
-import com.intership.jobportal.model.Token;
+import com.intership.jobportal.model.auth.Token;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 

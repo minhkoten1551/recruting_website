@@ -1,5 +1,7 @@
-package com.intership.jobportal.model;
+package com.intership.jobportal.model.auth;
 
+import com.intership.jobportal.model.User;
+import com.intership.jobportal.model.contansts.TokenType;
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
