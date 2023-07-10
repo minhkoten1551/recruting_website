@@ -9,7 +9,7 @@
 		<relativePath/> <!-- lookup parent from repository -->
 	</parent>
 	<groupId>com.learning.springSecurity</groupId>
-	<artifactId>greeting</artifactId>
+	<artifactId>jobPortal</artifactId>
 	<version>0.0.1-SNAPSHOT</version>
 	<name>greeting</name>
 	<description>greeting</description>
