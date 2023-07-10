@@ -4,10 +4,10 @@ import com.intership.jobportal.dto.post.JobPostRequestDto;
 import com.intership.jobportal.dto.post.JobPostResponseDto;
 import com.intership.jobportal.exception.ResourceNotFoundException;
 import com.intership.jobportal.mapper.JobPostMapper;
-import com.intership.jobportal.model.Account;
+import com.intership.jobportal.model.User;
 import com.intership.jobportal.model.post.JobPost;
 import com.intership.jobportal.model.Tag;
-import com.intership.jobportal.repository.AccountRepository;
+import com.intership.jobportal.repository.UserRepository;
 import com.intership.jobportal.repository.JobPostRepository;
 import com.intership.jobportal.repository.TagRepository;
 import com.intership.jobportal.service.JobPostService;
@@ -27,17 +27,17 @@ public class JobPostServiceImpl implements JobPostService {
     private final JobPostRepository jobPostRepository;
     private final TagRepository tagRepository;
     private final JobPostMapper jobPostMapper;
-    private final AccountRepository accountRepository;
+    private final UserRepository userRepository;
 
     @Autowired
     public JobPostServiceImpl(
         JobPostRepository jobPostRepository, TagRepository tagRepository,
-        JobPostMapper jobPostMapper, AccountRepository accountRepository
+        JobPostMapper jobPostMapper, UserRepository userRepository
     ) {
         this.jobPostRepository = jobPostRepository;
         this.tagRepository = tagRepository;
         this.jobPostMapper = jobPostMapper;
-        this.accountRepository = accountRepository;
+        this.userRepository = userRepository;
     }
 
     public List<JobPostResponseDto> getJobPosts(int page, int size) {
@@ -81,7 +81,7 @@ public class JobPostServiceImpl implements JobPostService {
         JobPost jobPost = jobPostMapper.toJobPostEntity(jobPostRequestDto);
         // TODO: Retrieve account information from the authenticated user's session and set it to the job post
         // Get a user for testing
-        Optional<Account> account = accountRepository.findById(1L);
+        Optional<User> account = userRepository.findById(1L);
 
         jobPost.setPostedBy(account.get());
         LocalDate now = LocalDate.now();

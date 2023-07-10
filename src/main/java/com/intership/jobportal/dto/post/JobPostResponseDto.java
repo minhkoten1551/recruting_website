@@ -1,6 +1,6 @@
 package com.intership.jobportal.dto.post;
 
-import com.intership.jobportal.dto.AccountDto;
+import com.intership.jobportal.dto.UserDto;
 import com.intership.jobportal.dto.TagDto;
 import java.io.Serializable;
 import java.time.LocalDate;
@@ -25,7 +25,7 @@ public class JobPostResponseDto implements Serializable {
     private int applicationLimit;
     private int expectedSalary;
     private String employmentType;
-    private AccountDto postedBy;
+    private UserDto postedBy;
     private LocalDate createdAt;
     private LocalDate updatedAt;
     private List<TagDto> tags;

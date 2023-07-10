@@ -1,11 +1,11 @@
 package com.intership.jobportal.mapper;
 
-import com.intership.jobportal.dto.AccountDto;
+import com.intership.jobportal.dto.UserDto;
 import com.intership.jobportal.dto.post.JobPostRequestDto;
 import com.intership.jobportal.dto.post.JobPostResponseDto;
 import com.intership.jobportal.dto.post.OfficeLocationDto;
 import com.intership.jobportal.dto.TagDto;
-import com.intership.jobportal.model.Account;
+import com.intership.jobportal.model.User;
 import com.intership.jobportal.model.post.JobPost;
 import com.intership.jobportal.model.post.OfficeLocation;
 import com.intership.jobportal.model.Tag;
@@ -30,7 +30,7 @@ public interface JobPostMapper {
 
     OfficeLocation toOfficeLocationEntity(OfficeLocationDto officeLocationDto);
 
-    AccountDto toDto(Account accountDto);
+    UserDto toDto(User user);
 
     TagDto toDto(Tag tag);
 }

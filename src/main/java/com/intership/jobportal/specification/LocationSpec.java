@@ -1,13 +1,12 @@
 package com.intership.jobportal.specification;
 
-import com.internship.jobportalfilterapi.entity.Location;
+import com.intership.jobportal.model.Location;
 import jakarta.persistence.criteria.Predicate;
 import org.springframework.data.jpa.domain.Specification;
 
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Objects;
 
 public class LocationSpec {
     public static Specification<Location> getSpec(Integer locationID, String name, LocalDateTime timeCreate, Float salary, Float minSalary, Float maxSalary){

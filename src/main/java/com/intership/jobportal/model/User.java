@@ -3,6 +3,7 @@ package com.intership.jobportal.model;
 import com.intership.jobportal.model.auth.Role;
 import com.intership.jobportal.model.auth.Token;
 import com.intership.jobportal.model.contanst.Gender;
+import com.intership.jobportal.model.post.JobPost;
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -76,6 +77,8 @@ public class User implements UserDetails {
     @Lob
     private byte[] avatar;
 
+    @OneToMany(mappedBy = "postedBy")
+    private List<JobPost> jobPosts;
 
     // Authentication of the account---------------------------------------------------------
     @OneToMany(mappedBy = "user")
