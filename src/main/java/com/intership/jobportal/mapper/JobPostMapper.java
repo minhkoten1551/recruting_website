@@ -19,15 +19,15 @@ public interface JobPostMapper {
 
     JobPost toJobPostEntity(JobPostRequestDto requestDto);
 
-    JobPostRequestDto jobPostToRequestDto(JobPost jobPost);
+    JobPostRequestDto toJobPostToRequestDto(JobPost jobPost);
 
     JobPostResponseDto jobPostToResponseDto(JobPost jobPost);
 
-    OfficeLocationDto toDto(OfficeLocation officeLocation);
+    OfficeLocationDto toOfficeLocationDto(OfficeLocation officeLocation);
 
     OfficeLocation toOfficeLocationEntity(OfficeLocationDto officeLocationDto);
 
-    AccountDto toDto(Account accountDto);
+    AccountDto toAccountDto(Account accountDto);
 
-    TagDto toDto(Tag tag);
+    TagDto toTagDto(Tag tag);
 }

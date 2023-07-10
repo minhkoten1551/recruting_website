@@ -31,7 +31,7 @@ public class TagServiceImpl implements TagService {
     public List<TagDto> getTags() {
         List<TagDto> all = tagRepository.findAll()
             .stream()
-            .map(TagMapper.INSTANCE::toDto)
+            .map(TagMapper.INSTANCE::toTagDto)
             .collect(Collectors.toList());
         return all;
     }
@@ -41,14 +41,14 @@ public class TagServiceImpl implements TagService {
             .orElseThrow(() -> new ResourceNotFoundException(
                 "Tag not found with id: %s".formatted(id)
             ));
-        return tagMapper.INSTANCE.toDto(tag);
+        return tagMapper.INSTANCE.toTagDto(tag);
     }
 
     @Override
     public List<TagDto> getTagsByIds(List<Long> ids) {
         return tagRepository.findAllById(ids)
             .stream()
-            .map(tagMapper::toDto)
+            .map(tagMapper::toTagDto)
             .toList();
     }
 
@@ -56,7 +56,7 @@ public class TagServiceImpl implements TagService {
     public List<TagDto> getTagsByName(String name) {
         return tagRepository.findByName(name)
             .stream()
-            .map(jobPostMapper::toDto)
+            .map(jobPostMapper::toTagDto)
             .collect(Collectors.toList());
     }
 

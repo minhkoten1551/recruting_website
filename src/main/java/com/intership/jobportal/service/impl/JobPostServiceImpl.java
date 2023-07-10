@@ -12,10 +12,13 @@ import com.intership.jobportal.repository.JobPostRepository;
 import com.intership.jobportal.repository.TagRepository;
 import com.intership.jobportal.service.JobPostService;
 import java.time.LocalDate;
+import java.util.Arrays;
 import java.util.Optional;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -41,7 +44,8 @@ public class JobPostServiceImpl implements JobPostService {
     }
 
     public List<JobPostResponseDto> getJobPosts(int page, int size) {
-        Pageable pageable = Pageable.ofSize(size).withPage(page);
+        Sort sortByCreatedDate = Sort.by(Sort.Direction.DESC, "createdDate");
+        Pageable pageable = PageRequest.of(page, size, sortByCreatedDate);;
         Page<JobPost> jobPostPage = jobPostRepository.findAll(pageable);
 
         return jobPostPage.getContent()

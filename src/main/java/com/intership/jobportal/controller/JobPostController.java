@@ -44,7 +44,7 @@ public class JobPostController {
     @PostMapping
     public ResponseEntity<JobPostResponseDto> createJobPost(
         @RequestBody JobPostRequestDto requestDto,
-        @RequestParam List<Long> tagIds
+        @RequestParam(name = "tag_ids") List<Long> tagIds
     ) {
         JobPostResponseDto jobPostResponseDto = jobPostService.createJobPost(requestDto, tagIds);
         return ResponseEntity.status(HttpStatus.CREATED).body(jobPostResponseDto);
@@ -54,7 +54,7 @@ public class JobPostController {
     public ResponseEntity<JobPostResponseDto> updateJobPost(
         @PathVariable Long id,
         @RequestBody JobPostRequestDto requestDto,
-        @RequestParam List<Long> tagIds
+        @RequestParam(name = "tag_ids") List<Long> tagIds
     ) {
         JobPostResponseDto updatedJobPost = jobPostService.updateJobPost(id, requestDto, tagIds);
         if (updatedJobPost != null) {
