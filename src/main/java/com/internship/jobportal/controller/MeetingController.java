@@ -1,4 +1,4 @@
-package com.intership.jobportal.controller;
+package com.internship.jobportal.controller;
 
 
 import com.internship.jobportal.model.meeting.Meeting;
@@ -6,15 +6,14 @@ import com.internship.jobportal.model.meeting.UserMeeting;
 import com.internship.jobportal.model.meeting.UserMeetingKey;
 import com.internship.jobportal.repository.MeetingRepository;
 import com.internship.jobportal.repository.UserMeetingRepository;
-import com.internship.jobportal.model.User;
 import com.internship.jobportal.repository.auth.UserRepository;
+import com.internship.jobportal.service.MeetingService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.*;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 
 import java.net.URI;
-import java.util.ArrayList;
 import java.util.List;
 
 @RestController
@@ -32,7 +31,7 @@ public class MeetingController {
     @PostMapping(path = "/")
     private ResponseEntity<Meeting> addMeeting(@RequestBody Meeting meeting){
         Meeting newlyAddedMeeting = meetingRepository.save(meeting);
-        saveNewUserMeeting(meeting, newlyAddedMeeting);
+        meetingService.saveNewUserMeeting(meeting, newlyAddedMeeting);
         URI uri = ServletUriComponentsBuilder.fromCurrentRequest().path("/{uri}").buildAndExpand(newlyAddedMeeting.getId()).toUri();
         return ResponseEntity.created(uri).build();
     }

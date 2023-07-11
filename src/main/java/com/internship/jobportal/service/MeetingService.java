@@ -1,4 +1,4 @@
-package com.intership.jobportal.service;
+package com.internship.jobportal.service;
 
 import com.internship.jobportal.model.User;
 import com.internship.jobportal.model.meeting.Meeting;
