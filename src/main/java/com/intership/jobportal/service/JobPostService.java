@@ -19,6 +19,8 @@ public interface JobPostService {
 
     List<JobPostResponseDto> getPostByLocationName(String officeName);
 
+    List<JobPostResponseDto> getPostByCreatedDate(LocalDate createdAt);
+
     JobPostResponseDto createJobPost(JobPostRequestDto requestDto, List<Long> tagIds);
 
     JobPostResponseDto updateJobPost(Long id, JobPostRequestDto requestDto, List<Long> tagIds);
