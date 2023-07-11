@@ -67,18 +67,36 @@ public class JobPostServiceImpl implements JobPostService {
     @Override
     public JobPostResponseDto postGetPostBySalary(Integer expectedSalary) {
         JobPost jobPost = jobPostRepository.getPostBySalary(expectedSalary);
+        if (jobPost == null) {
+            throw new ResourceNotFoundException("No Job Post Found with Salary: " + expectedSalary);
+        }
         return jobPostMapper.jobPostToResponseDto(jobPost);
     }
 
     @Override
     public List<JobPostResponseDto> getPostBySalaryRange(Integer minSalary, Integer maxSalary) {
         List<JobPost> jobPostList = jobPostRepository.getPostBySalaryRange(minSalary, maxSalary);
+        if (jobPostList.isEmpty()) {
+            throw new ResourceNotFoundException("No Job Post Found within Salary Range!");
+        }
         return jobPostMapper.jobPostToResponseDtoList(jobPostList);
     }
 
     @Override
     public List<JobPostResponseDto> getPostByLocationName(String officeName) {
         List<JobPost> jobPostList = jobPostRepository.getPostByLocationName(officeName);
+        if (jobPostList.isEmpty()) {
+            throw new ResourceNotFoundException("No Job Post Found with Location of: " + officeName);
+        }
+        return jobPostMapper.jobPostToResponseDtoList(jobPostList);
+    }
+
+    @Override
+    public List<JobPostResponseDto> getPostByCreatedDate(LocalDate createdAt) {
+        List<JobPost> jobPostList = jobPostRepository.getPostByCreatedTime(createdAt);
+        if (jobPostList.isEmpty()) {
+            throw new ResourceNotFoundException("No Job Post Found after: " + createdAt);
+        }
         return jobPostMapper.jobPostToResponseDtoList(jobPostList);
     }
 
