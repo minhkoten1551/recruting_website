@@ -41,6 +41,19 @@ public class JobPostController {
         }
     }
 
+    @GetMapping("/salary/{salary}")
+    public ResponseEntity<JobPostResponseDto> getPostBySalary(@PathVariable Integer salary) {
+        JobPostResponseDto jobPostResponseDto = jobPostService.postGetPostBySalary(salary);
+        return ResponseEntity.ok(jobPostResponseDto);
+    }
+
+    @GetMapping("/salary/range")
+    public ResponseEntity<List<JobPostResponseDto>> getPostBySalaryRange(@RequestParam(value = "minsalary", required = false) Integer minsalary,
+                                                                @RequestParam(value = "maxsalary", required = false) Integer maxsalary) {
+        List<JobPostResponseDto> jobPostResponseDtoList = jobPostService.getPostBySalaryRange(minsalary, maxsalary);
+        return ResponseEntity.ok(jobPostResponseDtoList);
+    }
+
     @PostMapping
     public ResponseEntity<JobPostResponseDto> createJobPost(
         @RequestBody JobPostRequestDto requestDto,

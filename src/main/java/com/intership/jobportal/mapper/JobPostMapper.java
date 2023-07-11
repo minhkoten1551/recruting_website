@@ -9,6 +9,7 @@ import com.intership.jobportal.model.Account;
 import com.intership.jobportal.model.post.JobPost;
 import com.intership.jobportal.model.post.OfficeLocation;
 import com.intership.jobportal.model.Tag;
+import java.util.List;
 import org.mapstruct.Mapper;
 import org.mapstruct.factory.Mappers;
 
@@ -24,6 +25,8 @@ public interface JobPostMapper {
     JobPostResponseDto jobPostToResponseDto(JobPost jobPost);
 
     OfficeLocationDto toOfficeLocationDto(OfficeLocation officeLocation);
+
+    List<JobPostResponseDto> jobPostToResponseDtoList(List<JobPost> jobPostList);
 
     OfficeLocation toOfficeLocationEntity(OfficeLocationDto officeLocationDto);
 

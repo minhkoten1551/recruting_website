@@ -13,6 +13,10 @@ public interface JobPostService {
 
     JobPostResponseDto getJobPostById(Long id);
 
+    JobPostResponseDto postGetPostBySalary(Integer expectedSalary);
+
+    List<JobPostResponseDto> getPostBySalaryRange(Integer minSalary, Integer maxSalary);
+
     JobPostResponseDto createJobPost(JobPostRequestDto requestDto, List<Long> tagIds);
 
     JobPostResponseDto updateJobPost(Long id, JobPostRequestDto requestDto, List<Long> tagIds);
