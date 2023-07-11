@@ -20,4 +20,7 @@ public interface JobPostRepository extends JpaRepository<JobPost, Long> {
     
     @Query(value = "SELECT jp FROM JobPost jp JOIN jp.officeLocation ol WHERE ol.officeName ILIKE %:officeName%")
     public List<JobPost> getPostByLocationName(@Param("officeName") String officeName);
+
+    @Query(value = "SELECT jp FROM JobPost jp WHERE jp.createdAt >= :createdAt")
+    public List<JobPost> getPostByCreatedTime(@Param("createdAt") LocalDate createdAt);
 }
