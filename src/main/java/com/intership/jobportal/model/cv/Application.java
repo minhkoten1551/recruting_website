@@ -1,7 +1,8 @@
-package com.intership.jobportal.model;
+package com.intership.jobportal.model.cv;
 
+import com.intership.jobportal.model.cv.CV;
 import jakarta.persistence.*;
-
+import com.intership.jobportal.model.post.JobPost;
 @Entity
 @Table(name = "application")
 public class Application {

@@ -1,6 +1,6 @@
 package com.intership.jobportal.specification;
 
-import com.intership.jobportal.model.Location;
+import com.intership.jobportal.model.meeting.Location;
 import jakarta.persistence.criteria.Predicate;
 import org.springframework.data.jpa.domain.Specification;
 

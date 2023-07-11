@@ -3,10 +3,15 @@ package com.intership.jobportal.repository.auth;
 import com.intership.jobportal.model.User;
 import org.springframework.data.jpa.repository.JpaRepository;
 
+import java.util.List;
 import java.util.Optional;
 
 public interface UserRepository extends JpaRepository<User, Long> {
     Optional<User> findByEmail(String email);
     Optional<User> findByEmailOrUsername(String email, String username);
     Optional<User> findByUsername(String username);
+
+//    List<User> findAll(String aUsername);
+    List<User> findAllByUsername(String username);
+
 }

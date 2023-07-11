@@ -1,6 +1,6 @@
 package com.intership.jobportal.repository;
 
-import com.intership.jobportal.model.Application;
+import com.intership.jobportal.model.cv.Application;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;
 

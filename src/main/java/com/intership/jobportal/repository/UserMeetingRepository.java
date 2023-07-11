@@ -1,8 +1,8 @@
 package com.intership.jobportal.repository;
 
-import com.intership.jobportal.model.Meeting;
-import com.intership.jobportal.model.UserMeeting;
-import com.intership.jobportal.model.UserMeetingKey;
+import com.intership.jobportal.model.meeting.Meeting;
+import com.intership.jobportal.model.meeting.UserMeeting;
+import com.intership.jobportal.model.meeting.UserMeetingKey;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;
 

@@ -1,6 +1,6 @@
 package com.intership.jobportal.service;
 
-import com.intership.jobportal.model.Application;
+import com.intership.jobportal.model.cv.Application;
 import com.intership.jobportal.repository.ApplicationRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;

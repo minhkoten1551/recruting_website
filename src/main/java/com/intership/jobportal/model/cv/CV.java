@@ -1,4 +1,4 @@
-package com.intership.jobportal.model;
+package com.intership.jobportal.model.cv;
 
 import jakarta.persistence.*;
 

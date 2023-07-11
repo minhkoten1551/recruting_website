@@ -1,4 +1,4 @@
-package com.intership.jobportal.model;
+package com.intership.jobportal.model.meeting;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Embeddable;

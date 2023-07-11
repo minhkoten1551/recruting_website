@@ -9,9 +9,9 @@ import com.intership.jobportal.model.auth.Token;
 import com.intership.jobportal.model.contanst.TokenType;
 import com.intership.jobportal.model.User;
 import com.intership.jobportal.repository.auth.TokenRepository;
-import com.intership.jobportal.repository.auth.UserRepository;
 import java.util.List;
 
+import com.intership.jobportal.repository.auth.UserRepository;
 import io.jsonwebtoken.ExpiredJwtException;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.authentication.AuthenticationManager;

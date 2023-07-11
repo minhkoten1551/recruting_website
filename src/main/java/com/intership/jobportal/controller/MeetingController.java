@@ -1,15 +1,14 @@
 package com.intership.jobportal.controller;
 
 
-import com.intership.jobportal.model.Meeting;
+import com.intership.jobportal.model.meeting.Meeting;
 import com.intership.jobportal.model.User;
-import com.intership.jobportal.model.UserMeeting;
-import com.intership.jobportal.model.UserMeetingKey;
+import com.intership.jobportal.model.meeting.UserMeeting;
+import com.intership.jobportal.model.meeting.UserMeetingKey;
 import com.intership.jobportal.repository.MeetingRepository;
 import com.intership.jobportal.repository.UserMeetingRepository;
-import com.intership.jobportal.repository.UserRepository;
-import org.apache.http.protocol.ResponseDate;
-import org.springframework.beans.factory.annotation.Autowired;
+import com.intership.jobportal.repository.auth.UserRepository;
+import lombok.RequiredArgsConstructor;
 import org.springframework.http.*;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
@@ -20,15 +19,13 @@ import java.util.List;
 
 @RestController
 @RequestMapping("/api/v1/meetings")
+@RequiredArgsConstructor
 public class MeetingController {
-    @Autowired
-    private MeetingRepository meetingRepository;
+    private final MeetingRepository meetingRepository;
 
-    @Autowired
-    private UserRepository userRepository;
+    private final UserRepository userRepository;
 
-    @Autowired
-    private UserMeetingRepository userMeetingRepository;
+    private final UserMeetingRepository userMeetingRepository;
 
     @PostMapping(path = "/")
     private ResponseEntity<Meeting> addMeeting(@RequestBody Meeting meeting){
@@ -79,7 +76,7 @@ public class MeetingController {
     }
 
     private List<Meeting> getMeetings(String aUsername, int aMeetingStatus){
-        List<User> users = userRepository.findByUsername(aUsername);
+        List<User> users = userRepository.findAllByUsername(aUsername);
         User relevantUser = users.get(0);
         List<Meeting> res = new ArrayList<>();
         List<UserMeeting> pendingUserMeetings = userMeetingRepository.findByMeetingStatus(aMeetingStatus);

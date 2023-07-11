@@ -3,6 +3,7 @@ package com.intership.jobportal.model;
 import com.intership.jobportal.model.auth.Role;
 import com.intership.jobportal.model.auth.Token;
 import com.intership.jobportal.model.contanst.Gender;
+import com.intership.jobportal.model.meeting.UserMeeting;
 import com.intership.jobportal.model.post.JobPost;
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;

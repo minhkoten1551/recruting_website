@@ -30,7 +30,8 @@ spring:
     properties:
       hibernate:
         format_sql: true
-
+log4j:
+  rootLogger: DEBUG, console
 
 # Prod configuration
 ---

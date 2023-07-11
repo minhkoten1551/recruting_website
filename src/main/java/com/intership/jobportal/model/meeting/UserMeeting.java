@@ -1,5 +1,6 @@
-package com.intership.jobportal.model;
+package com.intership.jobportal.model.meeting;
 
+import com.intership.jobportal.model.User;
 import jakarta.persistence.*;
 
 @Entity
