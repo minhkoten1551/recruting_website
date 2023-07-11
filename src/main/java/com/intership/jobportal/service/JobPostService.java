@@ -17,6 +17,8 @@ public interface JobPostService {
 
     List<JobPostResponseDto> getPostBySalaryRange(Integer minSalary, Integer maxSalary);
 
+    List<JobPostResponseDto> getPostByLocationName(String officeName);
+
     JobPostResponseDto createJobPost(JobPostRequestDto requestDto, List<Long> tagIds);
 
     JobPostResponseDto updateJobPost(Long id, JobPostRequestDto requestDto, List<Long> tagIds);
