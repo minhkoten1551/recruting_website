@@ -17,6 +17,8 @@ server:
   port: 3000
 
 
+
+
 # Development configuration
 ---
 spring:
