@@ -54,6 +54,12 @@ public class JobPostController {
         return ResponseEntity.ok(jobPostResponseDtoList);
     }
 
+    @GetMapping("/location")
+    public ResponseEntity<List<JobPostResponseDto>> getPostByLocationName(@RequestParam(value = "officename", required = false) String officename) {
+        List<JobPostResponseDto> jobPostResponseDtoList = jobPostService.getPostByLocationName(officename);
+        return ResponseEntity.ok(jobPostResponseDtoList);
+    }
+
     @PostMapping
     public ResponseEntity<JobPostResponseDto> createJobPost(
         @RequestBody JobPostRequestDto requestDto,
