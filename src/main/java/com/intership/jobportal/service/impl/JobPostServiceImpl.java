@@ -77,6 +77,12 @@ public class JobPostServiceImpl implements JobPostService {
     }
 
     @Override
+    public List<JobPostResponseDto> getPostByLocationName(String officeName) {
+        List<JobPost> jobPostList = jobPostRepository.getPostByLocationName(officeName);
+        return jobPostMapper.jobPostToResponseDtoList(jobPostList);
+    }
+
+    @Override
     public JobPostResponseDto createJobPost(
         JobPostRequestDto jobPostRequestDto,
         List<Long> tagIds
