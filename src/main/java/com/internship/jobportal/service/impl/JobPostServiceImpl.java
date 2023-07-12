@@ -4,11 +4,11 @@ import com.internship.jobportal.dto.post.JobPostRequest;
 import com.internship.jobportal.dto.post.JobPostResponse;
 import com.internship.jobportal.exception.ResourceNotFoundException;
 import com.internship.jobportal.mapper.JobPostMapper;
-import com.internship.jobportal.model.Account;
 import com.internship.jobportal.model.Tag;
-import com.internship.jobportal.repository.AccountRepository;
+import com.internship.jobportal.model.User;
 import com.internship.jobportal.repository.JobPostRepository;
 import com.internship.jobportal.repository.TagRepository;
+import com.internship.jobportal.repository.auth.UserRepository;
 import com.internship.jobportal.service.JobPostService;
 import com.internship.jobportal.model.post.JobPost;
 import java.time.LocalDate;
@@ -29,21 +29,21 @@ public class JobPostServiceImpl implements JobPostService {
     private final JobPostRepository jobPostRepository;
     private final TagRepository tagRepository;
     private final JobPostMapper jobPostMapper;
-    private final AccountRepository accountRepository;
+    private final UserRepository userRepository;
 
     @Autowired
     public JobPostServiceImpl(
         JobPostRepository jobPostRepository, TagRepository tagRepository,
-        JobPostMapper jobPostMapper, AccountRepository accountRepository
+        JobPostMapper jobPostMapper, UserRepository userRepository
     ) {
         this.jobPostRepository = jobPostRepository;
         this.tagRepository = tagRepository;
         this.jobPostMapper = jobPostMapper;
-        this.accountRepository = accountRepository;
+        this.userRepository = userRepository;
     }
 
     public List<JobPostResponse> getJobPosts(int page, int size) {
-        Sort sortByCreatedDate = Sort.by(Sort.Direction.DESC, "createdDate");
+        Sort sortByCreatedDate = Sort.by(Sort.Direction.DESC, "createdAt");
         Pageable pageable = PageRequest.of(page, size, sortByCreatedDate);;
         Page<JobPost> jobPostPage = jobPostRepository.findAll(pageable);
 
@@ -108,9 +108,9 @@ public class JobPostServiceImpl implements JobPostService {
         JobPost jobPost = jobPostMapper.toJobPostEntity(jobPostRequest);
         // TODO: Retrieve account information from the authenticated user's session and set it to the job post
         // Get a user for testing
-        Optional<Account> account = accountRepository.findById(1L);
+        Optional<User> user = userRepository.findById(1L);
 
-        jobPost.setPostedBy(account.get());
+        jobPost.setPostedBy(user.get());
         LocalDate now = LocalDate.now();
         jobPost.setCreatedAt(now);
         jobPost.setUpdatedAt(now);

@@ -115,15 +115,6 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
         );
         return ResponseEntity.badRequest()
                 .body(errorDetailsList);
-        ErrorDetailsList errorDetailsList = new ErrorDetailsList(
-            LocalDateTime.now(),
-            HttpStatus.BAD_REQUEST,
-            errors,
-            request.getDescription(false),
-            "INVALID_REGISTRATION_FORM"
-        );
-        return ResponseEntity.badRequest()
-            .body(errorDetailsList);
     }
 
     @ExceptionHandler(DuplicateResourceException.class)
@@ -143,7 +134,6 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
     }
 
     @ExceptionHandler(ResourceNotFoundException.class)
-    @ResponseStatus(HttpStatus.NOT_FOUND)
     public ResponseEntity<ErrorDetail> handleResourceNotFoundException(
         ResourceNotFoundException exception,
         WebRequest request
