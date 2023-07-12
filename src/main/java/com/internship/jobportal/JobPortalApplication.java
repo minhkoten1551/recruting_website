@@ -9,11 +9,11 @@ import org.springframework.context.annotation.FilterType;
 
 @SpringBootApplication
 @OpenAPIDefinition(
-        info = @Info(
-                title = "Job Portal REST API Documentation",
-                description = "API documentation for backend group 1",
-                version = "v1.0"
-        )
+    info = @Info(
+        title = "Job Portal REST API Documentation",
+        description = "API documentation for backend group 1",
+        version = "v1.0"
+    )
 )
 public class JobPortalApplication {
 
