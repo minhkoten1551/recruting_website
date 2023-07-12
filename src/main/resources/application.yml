@@ -4,7 +4,7 @@ spring:
   application:
     name: Online Job Portal
   profiles:
-    active: @profileActive@
+    active: '@profileActive@'
   datasource:
     url: ${application.database.connection-string}
     username: ${application.database.username}
@@ -14,7 +14,7 @@ spring:
     database: postgresql
     database-platform: org.hibernate.dialect.PostgreSQLDialect
 server:
-  port: 3000
+  port: 8080
 
 
 
