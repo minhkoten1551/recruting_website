@@ -63,8 +63,12 @@ public class JobPostController {
 
     @GetMapping("/date")
     public ResponseEntity<List<JobPostResponseDto>> getPostByCreatedDate(@RequestParam(value = "created", required = false)
-                                                                        LocalDate created) {
-        List<JobPostResponseDto> jobPostResponseDtoList = jobPostService.getPostByCreatedDate(created);
+                                                                        String created) {
+        LocalDate createdAt = null;
+        if (created != null) {
+            createdAt = LocalDate.parse(created);
+        }
+        List<JobPostResponseDto> jobPostResponseDtoList = jobPostService.getPostByCreatedDate(createdAt);
         return ResponseEntity.ok(jobPostResponseDtoList);
     }
 
