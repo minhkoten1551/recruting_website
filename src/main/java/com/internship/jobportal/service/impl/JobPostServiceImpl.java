@@ -1,6 +1,7 @@
 package com.internship.jobportal.service.impl;
 
-import com.internship.jobportal.dto.post.JobPostRequestDto;
+import com.internship.jobportal.dto.post.JobPostRequest;
+import com.internship.jobportal.dto.post.JobPostResponse;
 import com.internship.jobportal.exception.ResourceNotFoundException;
 import com.internship.jobportal.mapper.JobPostMapper;
 import com.internship.jobportal.model.Account;
@@ -9,7 +10,6 @@ import com.internship.jobportal.repository.AccountRepository;
 import com.internship.jobportal.repository.JobPostRepository;
 import com.internship.jobportal.repository.TagRepository;
 import com.internship.jobportal.service.JobPostService;
-import com.internship.jobportal.dto.post.JobPostResponseDto;
 import com.internship.jobportal.model.post.JobPost;
 import java.time.LocalDate;
 import java.util.Optional;
@@ -42,7 +42,7 @@ public class JobPostServiceImpl implements JobPostService {
         this.accountRepository = accountRepository;
     }
 
-    public List<JobPostResponseDto> getJobPosts(int page, int size) {
+    public List<JobPostResponse> getJobPosts(int page, int size) {
         Sort sortByCreatedDate = Sort.by(Sort.Direction.DESC, "createdDate");
         Pageable pageable = PageRequest.of(page, size, sortByCreatedDate);;
         Page<JobPost> jobPostPage = jobPostRepository.findAll(pageable);
@@ -55,7 +55,7 @@ public class JobPostServiceImpl implements JobPostService {
 
 
     @Override
-    public JobPostResponseDto getJobPostById(Long id) {
+    public JobPostResponse getJobPostById(Long id) {
         JobPost jobPost = jobPostRepository.findById(id)
             .orElseThrow(() -> new ResourceNotFoundException(
                 "Job Post not found with id: %s".formatted(id)
@@ -64,7 +64,7 @@ public class JobPostServiceImpl implements JobPostService {
     }
 
     @Override
-    public JobPostResponseDto postGetPostBySalary(Integer expectedSalary) {
+    public JobPostResponse postGetPostBySalary(Integer expectedSalary) {
         JobPost jobPost = jobPostRepository.getPostBySalary(expectedSalary);
         if (jobPost == null) {
             throw new ResourceNotFoundException("No Job Post Found with Salary: " + expectedSalary);
@@ -73,7 +73,7 @@ public class JobPostServiceImpl implements JobPostService {
     }
 
     @Override
-    public List<JobPostResponseDto> getPostBySalaryRange(Integer minSalary, Integer maxSalary) {
+    public List<JobPostResponse> getPostBySalaryRange(Integer minSalary, Integer maxSalary) {
         List<JobPost> jobPostList = jobPostRepository.getPostBySalaryRange(minSalary, maxSalary);
         if (jobPostList.isEmpty()) {
             throw new ResourceNotFoundException("No Job Post Found within Salary Range!");
@@ -82,7 +82,7 @@ public class JobPostServiceImpl implements JobPostService {
     }
 
     @Override
-    public List<JobPostResponseDto> getPostByLocationName(String officeName) {
+    public List<JobPostResponse> getPostByLocationName(String officeName) {
         List<JobPost> jobPostList = jobPostRepository.getPostByLocationName(officeName);
         if (jobPostList.isEmpty()) {
             throw new ResourceNotFoundException("No Job Post Found with Location of: " + officeName);
@@ -91,7 +91,7 @@ public class JobPostServiceImpl implements JobPostService {
     }
 
     @Override
-    public List<JobPostResponseDto> getPostByCreatedDate(LocalDate createdAt) {
+    public List<JobPostResponse> getPostByCreatedDate(LocalDate createdAt) {
         List<JobPost> jobPostList = jobPostRepository.getPostByCreatedTime(createdAt);
         if (jobPostList.isEmpty()) {
             throw new ResourceNotFoundException("No Job Post Found after: " + createdAt);
@@ -100,12 +100,12 @@ public class JobPostServiceImpl implements JobPostService {
     }
 
     @Override
-    public JobPostResponseDto createJobPost(
-        JobPostRequestDto jobPostRequestDto,
+    public JobPostResponse createJobPost(
+        JobPostRequest jobPostRequest,
         List<Long> tagIds
     ) {
         List<Tag> tags = tagRepository.findAllById(tagIds);
-        JobPost jobPost = jobPostMapper.toJobPostEntity(jobPostRequestDto);
+        JobPost jobPost = jobPostMapper.toJobPostEntity(jobPostRequest);
         // TODO: Retrieve account information from the authenticated user's session and set it to the job post
         // Get a user for testing
         Optional<Account> account = accountRepository.findById(1L);
@@ -122,7 +122,7 @@ public class JobPostServiceImpl implements JobPostService {
     }
 
     @Override
-    public JobPostResponseDto updateJobPost(Long id, JobPostRequestDto jobPostRequestDto,
+    public JobPostResponse updateJobPost(Long id, JobPostRequest jobPostRequest,
         List<Long> tagIds) {
         JobPost jobPost = jobPostRepository.findById(id)
             .orElseThrow(() -> new ResourceNotFoundException(
@@ -130,16 +130,16 @@ public class JobPostServiceImpl implements JobPostService {
             ));
 
         List<Tag> tags = tagRepository.findAllById(tagIds);
-        jobPost.setJobTitle(jobPostRequestDto.getJobTitle());
-        jobPost.setJobDescription(jobPostRequestDto.getJobDescription());
+        jobPost.setJobTitle(jobPostRequest.getJobTitle());
+        jobPost.setJobDescription(jobPostRequest.getJobDescription());
         jobPost.setOfficeLocation(
-            jobPostMapper.toOfficeLocationEntity(jobPostRequestDto.getOfficeLocation())
+            jobPostMapper.toOfficeLocationEntity(jobPostRequest.getOfficeLocation())
         );
-        jobPost.setStartDate(jobPostRequestDto.getStartDate());
-        jobPost.setEndDate(jobPostRequestDto.getEndDate());
-        jobPost.setExpectedSalary(jobPostRequestDto.getExpectedSalary());
-        jobPost.setApplicationLimit(jobPostRequestDto.getApplicationLimit());
-        jobPost.setEmploymentType(jobPostRequestDto.getEmploymentType());
+        jobPost.setStartDate(jobPostRequest.getStartDate());
+        jobPost.setEndDate(jobPostRequest.getEndDate());
+        jobPost.setExpectedSalary(jobPostRequest.getExpectedSalary());
+        jobPost.setApplicationLimit(jobPostRequest.getApplicationLimit());
+        jobPost.setEmploymentType(jobPostRequest.getEmploymentType());
         jobPost.setTags(tags);
 
         JobPost updatedJobPost = jobPostRepository.save(jobPost);

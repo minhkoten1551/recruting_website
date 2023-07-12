@@ -3,13 +3,13 @@ package com.internship.jobportal.controller;
 import com.internship.jobportal.dto.post.JobPostRequestDto;
 import com.internship.jobportal.dto.post.JobPostResponseDto;
 import com.internship.jobportal.service.JobPostService;
+import java.time.LocalDate;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
-import java.time.LocalDate;
 
 @RestController
 @RequestMapping("/api/v1/job-posts")
@@ -63,12 +63,8 @@ public class JobPostController {
 
     @GetMapping("/date")
     public ResponseEntity<List<JobPostResponseDto>> getPostByCreatedDate(@RequestParam(value = "created", required = false)
-                                                                        String created) {
-        LocalDate createdAt = null;
-        if (created != null) {
-            createdAt = LocalDate.parse(created);
-        }
-        List<JobPostResponseDto> jobPostResponseDtoList = jobPostService.getPostByCreatedDate(createdAt);
+    LocalDate created) {
+        List<JobPostResponseDto> jobPostResponseDtoList = jobPostService.getPostByCreatedDate(created);
         return ResponseEntity.ok(jobPostResponseDtoList);
     }
 

@@ -1,8 +1,8 @@
 package com.internship.jobportal.mapper;
 
-import com.internship.jobportal.dto.post.JobPostRequestDto;
+import com.internship.jobportal.dto.post.JobPostRequest;
 import com.internship.jobportal.dto.AccountDto;
-import com.internship.jobportal.dto.post.JobPostResponseDto;
+import com.internship.jobportal.dto.post.JobPostResponse;
 import com.internship.jobportal.dto.post.OfficeLocationDto;
 import com.internship.jobportal.dto.TagDto;
 import com.internship.jobportal.model.Account;
@@ -18,15 +18,15 @@ public interface JobPostMapper {
 
     JobPostMapper INSTANCE = Mappers.getMapper(JobPostMapper.class);
 
-    JobPost toJobPostEntity(JobPostRequestDto requestDto);
+    JobPost toJobPostEntity(JobPostRequest requestDto);
 
-    JobPostRequestDto toJobPostToRequestDto(JobPost jobPost);
+    JobPostRequest toJobPostToRequestDto(JobPost jobPost);
 
-    JobPostResponseDto jobPostToResponseDto(JobPost jobPost);
+    JobPostResponse jobPostToResponseDto(JobPost jobPost);
 
     OfficeLocationDto toOfficeLocationDto(OfficeLocation officeLocation);
 
-    List<JobPostResponseDto> jobPostToResponseDtoList(List<JobPost> jobPostList);
+    List<JobPostResponse> jobPostToResponseDtoList(List<JobPost> jobPostList);
 
     OfficeLocation toOfficeLocationEntity(OfficeLocationDto officeLocationDto);
 
