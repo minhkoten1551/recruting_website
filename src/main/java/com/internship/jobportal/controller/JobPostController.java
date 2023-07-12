@@ -9,6 +9,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
+import java.time.LocalDate;
 
 @RestController
 @RequestMapping("/api/v1/job-posts")
@@ -62,8 +63,12 @@ public class JobPostController {
 
     @GetMapping("/date")
     public ResponseEntity<List<JobPostResponseDto>> getPostByCreatedDate(@RequestParam(value = "created", required = false)
-                                                                        LocalDate created) {
-        List<JobPostResponseDto> jobPostResponseDtoList = jobPostService.getPostByCreatedDate(created);
+                                                                        String created) {
+        LocalDate createdAt = null;
+        if (created != null) {
+            createdAt = LocalDate.parse(created);
+        }
+        List<JobPostResponseDto> jobPostResponseDtoList = jobPostService.getPostByCreatedDate(createdAt);
         return ResponseEntity.ok(jobPostResponseDtoList);
     }
 
