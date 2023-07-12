@@ -1,7 +1,7 @@
 package com.internship.jobportal.controller;
 
-import com.internship.jobportal.dto.TagDto;
 import com.internship.jobportal.service.TagService;
+import com.internship.jobportal.dto.TagDto;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;

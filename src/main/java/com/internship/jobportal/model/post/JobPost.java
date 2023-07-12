@@ -1,12 +1,14 @@
 package com.internship.jobportal.model.post;
 
-import com.internship.jobportal.model.Account;
 import com.internship.jobportal.model.Tag;
+import com.internship.jobportal.model.User;
 import jakarta.persistence.*;
 import java.io.Serializable;
 import lombok.*;
+import org.hibernate.annotations.CreationTimestamp;
 import org.hibernate.annotations.OnDelete;
 import org.hibernate.annotations.OnDeleteAction;
+import org.hibernate.annotations.UpdateTimestamp;
 
 import java.time.LocalDate;
 import java.util.ArrayList;
@@ -58,12 +60,14 @@ public class JobPost implements Serializable {
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "posted_by_recruiter_id", referencedColumnName = "id")
-    private Account postedBy;
+    private User postedBy;
 
-    @Column(name = "created_at", nullable = false)
+    @Column(name = "created_at")
+    @CreationTimestamp
     private LocalDate createdAt;
 
-    @Column(name = "updated_at", nullable = false)
+    @Column(name = "updated_at")
+    @UpdateTimestamp
     private LocalDate updatedAt;
 
     @ManyToMany(fetch = FetchType.LAZY)
