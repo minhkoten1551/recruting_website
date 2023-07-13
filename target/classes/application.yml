@@ -1,0 +1,50 @@
+spring:
+  config:
+    import: application-credentials.yml
+  application:
+    name: Online Job Portal
+  profiles:
+    active: development
+  datasource:
+    url: ${application.database.connection-string}
+    username: ${application.database.username}
+    password: ${application.database.password}
+    driver-class-name: org.postgresql.Driver
+  jpa:
+    database: postgresql
+    database-platform: org.hibernate.dialect.PostgreSQLDialect
+server:
+  port: 3000
+
+
+
+
+# Development configuration
+---
+spring:
+  config:
+    active:
+      on-profile: development
+  jpa:
+    hibernate:
+      ddl-auto: create-drop
+    show-sql: true
+    properties:
+      hibernate:
+        format_sql: true
+log4j:
+  rootLogger: DEBUG, console
+
+# Prod configuration
+---
+spring:
+  config:
+    active:
+      on-profile: production
+  jpa:
+    hibernate:
+      ddl-auto: create
+    show-sql: false
+    properties:
+      hibernate:
+        format_sql: false
