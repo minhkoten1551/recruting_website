@@ -1,10 +1,10 @@
 package com.internship.jobportal.service.impl;
 
-import com.internship.jobportal.model.Tag;
 import com.internship.jobportal.dto.TagDto;
 import com.internship.jobportal.exception.ResourceNotFoundException;
 import com.internship.jobportal.mapper.JobPostMapper;
 import com.internship.jobportal.mapper.TagMapper;
+import com.internship.jobportal.model.Tag;
 import com.internship.jobportal.repository.TagRepository;
 import com.internship.jobportal.service.TagService;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -16,22 +16,21 @@ import java.util.stream.Collectors;
 @Service
 public class TagServiceImpl implements TagService {
 
-    TagRepository tagRepository;
-    TagMapper tagMapper;
-    private final JobPostMapper jobPostMapper;
+    private final TagRepository tagRepository;
+    private final TagMapper tagMapper;
 
     @Autowired
     public TagServiceImpl(TagRepository tagRepository,
-        JobPostMapper jobPostMapper
+        TagMapper tagMapper, JobPostMapper jobPostMapper
     ) {
         this.tagRepository = tagRepository;
-        this.jobPostMapper = jobPostMapper;
+        this.tagMapper = tagMapper;
     }
 
     public List<TagDto> getTags() {
         List<TagDto> all = tagRepository.findAll()
             .stream()
-            .map(TagMapper.INSTANCE::toDto)
+            .map(tagMapper::toTagDto)
             .collect(Collectors.toList());
         return all;
     }
@@ -41,14 +40,14 @@ public class TagServiceImpl implements TagService {
             .orElseThrow(() -> new ResourceNotFoundException(
                 "Tag not found with id: %s".formatted(id)
             ));
-        return tagMapper.INSTANCE.toDto(tag);
+        return tagMapper.INSTANCE.toTagDto(tag);
     }
 
     @Override
     public List<TagDto> getTagsByIds(List<Long> ids) {
         return tagRepository.findAllById(ids)
             .stream()
-            .map(tagMapper::toDto)
+            .map(tagMapper::toTagDto)
             .toList();
     }
 
@@ -56,7 +55,7 @@ public class TagServiceImpl implements TagService {
     public List<TagDto> getTagsByName(String name) {
         return tagRepository.findByName(name)
             .stream()
-            .map(jobPostMapper::toDto)
+            .map(tagMapper::toTagDto)
             .collect(Collectors.toList());
     }
 

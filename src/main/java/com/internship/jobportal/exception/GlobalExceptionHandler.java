@@ -116,4 +116,37 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
         return ResponseEntity.badRequest()
                 .body(errorDetailsList);
     }
+
+    @ExceptionHandler(DuplicateResourceException.class)
+    public ResponseEntity<ErrorDetail> handleDuplicateResourceException(
+        DuplicateResourceException exception,
+        WebRequest request
+    ) {
+        ErrorDetail errorDetail = new ErrorDetail(
+            LocalDateTime.now(),
+            HttpStatus.CONFLICT,
+            exception.getMessage(),
+            request.getDescription(false),
+            String.valueOf(HttpStatus.CONFLICT.value())
+        );
+        return ResponseEntity.status(HttpStatus.CONFLICT)
+            .body(errorDetail);
+    }
+
+    @ExceptionHandler(ResourceNotFoundException.class)
+    public ResponseEntity<ErrorDetail> handleResourceNotFoundException(
+        ResourceNotFoundException exception,
+        WebRequest request
+    ) {
+        ErrorDetail errorDetail = new ErrorDetail(
+            LocalDateTime.now(),
+            HttpStatus.NOT_FOUND,
+            exception.getMessage(),
+            request.getDescription(false),
+            String.valueOf(HttpStatus.NOT_FOUND.value())
+        );
+
+        return ResponseEntity.status(HttpStatus.NOT_FOUND)
+            .body(errorDetail);
+    }
 }
