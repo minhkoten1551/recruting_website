@@ -23,7 +23,7 @@ import org.springframework.web.context.request.WebRequest;
 import java.io.IOException;
 
 @Tag(
-    name = "Authentication enpoints",
+    name = "Authentication APIs",
     description = "REST API for login/logout/register services"
 )
 @RestController

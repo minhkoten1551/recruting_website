@@ -1,50 +1,22 @@
 spring:
   config:
     import: application-credentials.yml
+  profiles:
+    active: '@spring.profiles.activate@'
   application:
     name: Online Job Portal
-  profiles:
-    active: '@profileActive@'
   datasource:
-    url: ${application.database.connection-string}
-    username: ${application.database.username}
-    password: ${application.database.password}
     driver-class-name: org.postgresql.Driver
   jpa:
     database: postgresql
     database-platform: org.hibernate.dialect.PostgreSQLDialect
-server:
-  port: 8080
-
-
-
-
-# Development configuration
----
-spring:
-  config:
-    active:
-      on-profile: development
-  jpa:
-    hibernate:
-      ddl-auto: create-drop
-    show-sql: true
-    properties:
-      hibernate:
-        format_sql: true
+springdoc:
+  swagger-ui:
+    path: /swagger-ui.html
+    default-models-expand-depth: 1
 log4j:
   rootLogger: DEBUG, console
 
-# Prod configuration
----
-spring:
-  config:
-    active:
-      on-profile: production
-  jpa:
-    hibernate:
-      ddl-auto: create
-    show-sql: false
-    properties:
-      hibernate:
-        format_sql: false
+firebase:
+  bucket-name: recruitmentmanagement-7db22.appspot.com
+  private-key-path: src/main/resources/firebase-private-key.json

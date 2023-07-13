@@ -30,6 +30,7 @@
 ```yml
 firebase:
   bucket-name: <your-bucket-name>
+  private-key-path: src/main/resources/<your-file-name>.json
 ```
 Go to Firebase Console -> Storage -> Files. 
 The folder name is something like this: `gs://recruitmentmanagement-7db22.appspot.com/`.
