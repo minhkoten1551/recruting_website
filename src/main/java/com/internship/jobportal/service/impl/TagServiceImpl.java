@@ -16,22 +16,21 @@ import java.util.stream.Collectors;
 @Service
 public class TagServiceImpl implements TagService {
 
-    TagRepository tagRepository;
-    TagMapper tagMapper;
-    private final JobPostMapper jobPostMapper;
+    private final TagRepository tagRepository;
+    private final TagMapper tagMapper;
 
     @Autowired
     public TagServiceImpl(TagRepository tagRepository,
-        JobPostMapper jobPostMapper
+        TagMapper tagMapper, JobPostMapper jobPostMapper
     ) {
         this.tagRepository = tagRepository;
-        this.jobPostMapper = jobPostMapper;
+        this.tagMapper = tagMapper;
     }
 
     public List<TagDto> getTags() {
         List<TagDto> all = tagRepository.findAll()
             .stream()
-            .map(TagMapper.INSTANCE::toTagDto)
+            .map(tagMapper::toTagDto)
             .collect(Collectors.toList());
         return all;
     }
@@ -56,7 +55,7 @@ public class TagServiceImpl implements TagService {
     public List<TagDto> getTagsByName(String name) {
         return tagRepository.findByName(name)
             .stream()
-            .map(jobPostMapper::toTagDto)
+            .map(tagMapper::toTagDto)
             .collect(Collectors.toList());
     }
 

@@ -4,6 +4,7 @@ import com.internship.jobportal.dto.post.JobPostRequest;
 import com.internship.jobportal.dto.post.JobPostResponse;
 import com.internship.jobportal.exception.ResourceNotFoundException;
 import com.internship.jobportal.mapper.JobPostMapper;
+import com.internship.jobportal.mapper.OfficeLocationMapper;
 import com.internship.jobportal.model.Tag;
 import com.internship.jobportal.model.User;
 import com.internship.jobportal.repository.JobPostRepository;
@@ -29,27 +30,30 @@ public class JobPostServiceImpl implements JobPostService {
     private final JobPostRepository jobPostRepository;
     private final TagRepository tagRepository;
     private final JobPostMapper jobPostMapper;
+    private final OfficeLocationMapper officeLocationMapper;
     private final UserRepository userRepository;
 
     @Autowired
     public JobPostServiceImpl(
         JobPostRepository jobPostRepository, TagRepository tagRepository,
-        JobPostMapper jobPostMapper, UserRepository userRepository
+        JobPostMapper jobPostMapper, OfficeLocationMapper officeLocationMapper,
+        UserRepository userRepository
     ) {
         this.jobPostRepository = jobPostRepository;
         this.tagRepository = tagRepository;
         this.jobPostMapper = jobPostMapper;
+        this.officeLocationMapper = officeLocationMapper;
         this.userRepository = userRepository;
     }
 
     public List<JobPostResponse> getJobPosts(int page, int size) {
         Sort sortByCreatedDate = Sort.by(Sort.Direction.DESC, "createdAt");
-        Pageable pageable = PageRequest.of(page, size, sortByCreatedDate);;
+        Pageable pageable = PageRequest.of(page, size, sortByCreatedDate);
         Page<JobPost> jobPostPage = jobPostRepository.findAll(pageable);
 
         return jobPostPage.getContent()
             .stream()
-            .map(JobPostMapper.INSTANCE::jobPostToResponseDto)
+            .map(jobPostMapper::toJobPostToResponse)
             .collect(Collectors.toList());
     }
 
@@ -60,7 +64,7 @@ public class JobPostServiceImpl implements JobPostService {
             .orElseThrow(() -> new ResourceNotFoundException(
                 "Job Post not found with id: %s".formatted(id)
             ));
-        return jobPostMapper.jobPostToResponseDto(jobPost);
+        return jobPostMapper.toJobPostToResponse(jobPost);
     }
 
     @Override
@@ -69,7 +73,7 @@ public class JobPostServiceImpl implements JobPostService {
         if (jobPost == null) {
             throw new ResourceNotFoundException("No Job Post Found with Salary: " + expectedSalary);
         }
-        return jobPostMapper.jobPostToResponseDto(jobPost);
+        return jobPostMapper.toJobPostToResponse(jobPost);
     }
 
     @Override
@@ -78,16 +82,17 @@ public class JobPostServiceImpl implements JobPostService {
         if (jobPostList.isEmpty()) {
             throw new ResourceNotFoundException("No Job Post Found within Salary Range!");
         }
-        return jobPostMapper.jobPostToResponseDtoList(jobPostList);
+        return jobPostMapper.toJobPostToResponseList(jobPostList);
     }
 
     @Override
     public List<JobPostResponse> getPostByLocationName(String officeName) {
         List<JobPost> jobPostList = jobPostRepository.getPostByLocationName(officeName);
         if (jobPostList.isEmpty()) {
-            throw new ResourceNotFoundException("No Job Post Found with Location of: " + officeName);
+            throw new ResourceNotFoundException(
+                "No Job Post Found with Location of: " + officeName);
         }
-        return jobPostMapper.jobPostToResponseDtoList(jobPostList);
+        return jobPostMapper.toJobPostToResponseList(jobPostList);
     }
 
     @Override
@@ -96,7 +101,7 @@ public class JobPostServiceImpl implements JobPostService {
         if (jobPostList.isEmpty()) {
             throw new ResourceNotFoundException("No Job Post Found after: " + createdAt);
         }
-        return jobPostMapper.jobPostToResponseDtoList(jobPostList);
+        return jobPostMapper.toJobPostToResponseList(jobPostList);
     }
 
     @Override
@@ -118,7 +123,7 @@ public class JobPostServiceImpl implements JobPostService {
 
         JobPost savedJobPost = jobPostRepository.save(jobPost);
 
-        return jobPostMapper.jobPostToResponseDto(savedJobPost);
+        return jobPostMapper.toJobPostToResponse(savedJobPost);
     }
 
     @Override
@@ -133,7 +138,7 @@ public class JobPostServiceImpl implements JobPostService {
         jobPost.setJobTitle(jobPostRequest.getJobTitle());
         jobPost.setJobDescription(jobPostRequest.getJobDescription());
         jobPost.setOfficeLocation(
-            jobPostMapper.toOfficeLocationEntity(jobPostRequest.getOfficeLocation())
+            officeLocationMapper.toOfficeLocationEntity(jobPostRequest.getOfficeLocation())
         );
         jobPost.setStartDate(jobPostRequest.getStartDate());
         jobPost.setEndDate(jobPostRequest.getEndDate());
@@ -143,7 +148,7 @@ public class JobPostServiceImpl implements JobPostService {
         jobPost.setTags(tags);
 
         JobPost updatedJobPost = jobPostRepository.save(jobPost);
-        return jobPostMapper.jobPostToResponseDto(updatedJobPost);
+        return jobPostMapper.toJobPostToResponse(updatedJobPost);
     }
 
     @Override
