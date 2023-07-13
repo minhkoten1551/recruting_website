@@ -156,18 +156,21 @@
 			</activation>
 			<properties>
 				<build.profile.id>development</build.profile.id>
-				<profileActive>development</profileActive>
+				<spring.profiles.activate>development</spring.profiles.activate>
 			</properties>
-
+		</profile>
+		<profile>
+			<id>deployment</id>
+			<properties>
+				<build.profile.id>deployment</build.profile.id>
+				<spring.profiles.activate>deployment</spring.profiles.activate>
+			</properties>
 		</profile>
 		<profile>
 			<id>production</id>
-			<activation>
-				<activeByDefault>false</activeByDefault>
-			</activation>
 			<properties>
 				<build.profile.id>production</build.profile.id>
-				<profileActive>production</profileActive>
+				<spring.profiles.activate>production</spring.profiles.activate>
 			</properties>
 		</profile>
 	</profiles>
