@@ -8,8 +8,10 @@ import org.mapstruct.InjectionStrategy;
 import org.mapstruct.Mapper;
 import org.mapstruct.factory.Mappers;
 
-@Mapper(componentModel = "spring", injectionStrategy = InjectionStrategy.CONSTRUCTOR, uses = {UserMapper.class, TagMapper.class,
-    OfficeLocationMapper.class})
+@Mapper(
+    componentModel = "spring",
+    injectionStrategy = InjectionStrategy.CONSTRUCTOR,
+    uses = {UserMapper.class, TagMapper.class, OfficeLocationMapper.class})
 public interface JobPostMapper {
 
     JobPostMapper INSTANCE = Mappers.getMapper(JobPostMapper.class);
