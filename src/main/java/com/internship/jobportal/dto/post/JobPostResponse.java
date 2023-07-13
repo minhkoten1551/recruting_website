@@ -1,5 +1,7 @@
 package com.internship.jobportal.dto.post;
 
+import com.internship.jobportal.dto.UserDto;
+import com.internship.jobportal.dto.TagDto;
 import java.io.Serializable;
 import java.time.LocalDate;
 import java.util.List;
@@ -12,8 +14,9 @@ import lombok.Setter;
 @Setter
 @NoArgsConstructor
 @AllArgsConstructor
-public class JobPostRequestDto implements Serializable {
+public class JobPostResponse implements Serializable {
 
+    private Long id;
     private String jobTitle;
     private String jobDescription;
     private OfficeLocationDto officeLocation;
@@ -22,6 +25,8 @@ public class JobPostRequestDto implements Serializable {
     private int applicationLimit;
     private int expectedSalary;
     private String employmentType;
-    private List<Long> tagIds;
-
+    private UserDto postedBy;
+    private LocalDate createdAt;
+    private LocalDate updatedAt;
+    private List<TagDto> tags;
 }
