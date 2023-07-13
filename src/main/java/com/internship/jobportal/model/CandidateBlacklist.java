@@ -32,6 +32,6 @@ public class CandidateBlacklist {
     // Candidate Blacklist - Account
     @JsonIgnore
     @ManyToOne
-    @JoinColumn(name = "Account_id")
-    private Account accounts;
+    @JoinColumn(name = "User_id")
+    private User accounts;
 }

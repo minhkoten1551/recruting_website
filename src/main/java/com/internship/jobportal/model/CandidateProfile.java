@@ -1,6 +1,7 @@
 package com.internship.jobportal.model;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
+import com.internship.jobportal.model.cv.Application;
 import jakarta.persistence.*;
 import java.util.List;
 import lombok.*;
@@ -68,6 +69,6 @@ public class CandidateProfile {
     @JsonIgnore
     @OneToOne(cascade = CascadeType.ALL)
     @JoinColumn(name = "Account_id", referencedColumnName = "id")
-    private Account Accounts;
+    private User user;
 }
 

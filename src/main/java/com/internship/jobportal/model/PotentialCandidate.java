@@ -32,5 +32,5 @@ public class PotentialCandidate {
     @JsonIgnore
     @ManyToOne
     @JoinColumn(name = "Account_id")
-    private Account Accounts;
+    private User Accounts;
 }

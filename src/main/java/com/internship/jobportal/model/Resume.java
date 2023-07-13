@@ -1,6 +1,7 @@
 package com.internship.jobportal.model;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
+import com.internship.jobportal.model.cv.Application;
 import jakarta.persistence.*;
 import lombok.*;
 import java.time.LocalDateTime;
