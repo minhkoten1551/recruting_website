@@ -1,0 +1,18 @@
+spring:
+  config:
+    import: application-credentials.yml
+  profiles:
+    active: 'deployment'
+  application:
+    name: Online Job Portal
+  datasource:
+    driver-class-name: org.postgresql.Driver
+  jpa:
+    database: postgresql
+    database-platform: org.hibernate.dialect.PostgreSQLDialect
+springdoc:
+  swagger-ui:
+    path: /swagger-ui.html
+    default-models-expand-depth: 1
+log4j:
+  rootLogger: DEBUG, console
