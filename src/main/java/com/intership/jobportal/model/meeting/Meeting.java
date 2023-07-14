@@ -1,4 +1,4 @@
-package com.intership.jobportal.model;
+package com.intership.jobportal.model.meeting;
 
 import jakarta.persistence.*;
 
@@ -6,31 +6,35 @@ import java.util.Date;
 import java.util.List;
 
 @Entity
+@Table(name = "meetings")
 public class Meeting {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @Column(name = "id", updatable = false)
     private long id;
 
-    @Column(nullable = false)
+    @Column(name = "meeting_title")
     private String title;
 
-    @Column(nullable = false)
+    @Column(name = "date")
     private Date time;
 
+    @Column(name = "meeting_description")
     private String description;
 
-    @OneToMany(mappedBy = "meeting")
-    List<UserMeeting> userMeetingStatus;
+    @ManyToOne(fetch = FetchType.LAZY)
+    @Column(name = "status")
+    private Status meetingStatus;
 
     public Meeting(){}
 
-    public Meeting(long id, String title, Date time, String description, List<UserMeeting> userMeetingStatus){
+    public Meeting(long id, String title, Date time, String description, Status meetingStatus){
         super();
         this.id=id;
         this.title=title;
         this.time=time;
         this.description=description;
-        this.userMeetingStatus=userMeetingStatus;
+        this.meetingStatus = meetingStatus;
     }
 
     public Long getId(){
@@ -61,10 +65,10 @@ public class Meeting {
         this.description=description;
     }
 
-    public List<UserMeeting> getUserMeetingStatus(){
-        return userMeetingStatus;
+    public Status getMeetingStatus(){
+        return meetingStatus;
     }
-    public void setUserMeetingStatus(List<UserMeeting> userMeetingStatus){
-        this.userMeetingStatus=userMeetingStatus;
+    public void setMeetingStatus(Status userMeetingStatus){
+        this.meetingStatus =userMeetingStatus;
     }
 }
