@@ -48,12 +48,6 @@ public class JobPostController {
         }
     }
 
-    @GetMapping("/salary/{salary}")
-    public ResponseEntity<JobPostResponse> getPostBySalary(@PathVariable Integer salary) {
-        JobPostResponse jobPostResponseDto = jobPostService.postGetPostBySalary(salary);
-        return ResponseEntity.ok(jobPostResponseDto);
-    }
-
     // @GetMapping("/salary/range")
     // public ResponseEntity<List<JobPostResponse>> getPostBySalaryRange(@RequestParam(value = "min", required = false) Integer minsalary,
     //                                                             @RequestParam(value = "max", required = false) Integer maxsalary) {
@@ -76,6 +70,7 @@ public class JobPostController {
 
     @GetMapping("/filter")
     public ResponseEntity<List<JobPostResponse>> filterPost(
+        @RequestParam(value = "salary", required = false) Integer salary,
         @RequestParam(value = "min", required = false) Integer minsalary,
         @RequestParam(value = "max", required = false) Integer maxsalary,
         @RequestParam(value = "location", required = false) String location,
@@ -89,11 +84,13 @@ public class JobPostController {
             jobPostList = jobPostRepository.getPostByLocationName(location);
         } else if (created != null) {
             jobPostList = jobPostRepository.getPostByCreatedTime(LocalDate.parse(created));
+        } else if (salary != null) {
+            jobPostList = jobPostRepository.getPostBySalary(salary);
         } else {
             jobPostList = jobPostRepository.findAll();
         }
 
-        List<JobPostResponse> jobPostResponseDtoList = jobPostMapper.jobPostToResponseDtoList(jobPostList);
+        List<JobPostResponse> jobPostResponseDtoList = jobPostMapper.toJobPostToResponseList(jobPostList);
         return ResponseEntity.ok(jobPostResponseDtoList);
     }
 
