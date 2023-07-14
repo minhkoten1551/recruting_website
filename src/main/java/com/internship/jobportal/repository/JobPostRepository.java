@@ -10,7 +10,7 @@ import org.springframework.data.repository.query.Param;
 public interface JobPostRepository extends JpaRepository<JobPost, Long> {
 
     @Query(value = "SELECT jp FROM JobPost jp WHERE jp.expectedSalary = :expectedSalary")
-    public JobPost getPostBySalary(@Param("expectedSalary") Integer expectedSalary);
+    public List<JobPost> getPostBySalary(@Param("expectedSalary") Integer expectedSalary);
 
     @Query(value = "SELECT jp FROM JobPost jp WHERE jp.expectedSalary BETWEEN :minSalary AND :maxSalary")
     public List<JobPost> getPostBySalaryRange(
