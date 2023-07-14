@@ -24,12 +24,18 @@ import static org.springframework.http.HttpHeaders.AUTHORIZATION;
 @Component
 @RequiredArgsConstructor
 public class JwtAuthFilter extends OncePerRequestFilter {
+<<<<<<< HEAD
     @Autowired
     private JwtService jwtService;
     @Autowired
     private UserDetailsService userDetailsService;
     @Autowired
     private TokenRepository tokenRepository;
+=======
+    private final JwtService jwtService;
+    private final UserDetailsService userDetailsService;
+    private final TokenRepository tokenRepository;
+>>>>>>> 5bddaf407533268bed19818ebdcf097cb61fff02
 
     @Override
     protected void doFilterInternal(

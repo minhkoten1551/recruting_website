@@ -32,4 +32,8 @@ build/
 ### VS Code ###
 .vscode/
 
+<<<<<<< HEAD
 application-credentials
+=======
+application-credentials.yml
+>>>>>>> 5bddaf407533268bed19818ebdcf097cb61fff02

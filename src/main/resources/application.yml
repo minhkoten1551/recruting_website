@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 spring:
   config:
     import: application-credentials.yml
@@ -48,3 +49,27 @@ spring:
     properties:
       hibernate:
         format_sql: false
+=======
+spring:
+  config:
+    import: application-credentials.yml
+  profiles:
+    active: '@spring.profiles.activate@'
+  application:
+    name: Online Job Portal
+  datasource:
+    driver-class-name: org.postgresql.Driver
+  jpa:
+    database: postgresql
+    database-platform: org.hibernate.dialect.PostgreSQLDialect
+springdoc:
+  swagger-ui:
+    path: /swagger-ui.html
+    default-models-expand-depth: 1
+log4j:
+  rootLogger: DEBUG, console
+
+firebase:
+  bucket-name: recruitmentmanagement-218f3.appspot.com
+  private-key-path: src/main/resources/firebase-private-key.json
+>>>>>>> 5bddaf407533268bed19818ebdcf097cb61fff02

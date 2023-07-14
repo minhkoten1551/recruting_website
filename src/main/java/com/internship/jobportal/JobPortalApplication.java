@@ -1,5 +1,6 @@
 package com.internship.jobportal;
 
+<<<<<<< HEAD
 //import com.internship.jobportal.model.Account;
 import com.internship.jobportal.model.User;
 import com.internship.jobportal.model.auth.Permission;
@@ -27,6 +28,20 @@ import org.springframework.context.annotation.FilterType;
                 description = "API documentation for backend group 1",
                 version = "v1.0"
         )
+=======
+import io.swagger.v3.oas.annotations.OpenAPIDefinition;
+import io.swagger.v3.oas.annotations.info.Info;
+import org.springframework.boot.SpringApplication;
+import org.springframework.boot.autoconfigure.SpringBootApplication;
+
+@SpringBootApplication
+@OpenAPIDefinition(
+    info = @Info(
+        title = "Job Portal REST API Documentation",
+        description = "API documentation for backend group 1",
+        version = "v1.0"
+    )
+>>>>>>> 5bddaf407533268bed19818ebdcf097cb61fff02
 )
 public class JobPortalApplication {
 
@@ -34,6 +49,7 @@ public class JobPortalApplication {
         SpringApplication.run(JobPortalApplication.class, args);
     }
 
+<<<<<<< HEAD
 @Bean
 CommandLineRunner runner(UserRepository repo, RoleRepository roleRepo) {
     return args -> {
@@ -72,5 +88,7 @@ CommandLineRunner runner(UserRepository repo, RoleRepository roleRepo) {
         repo.save(user);
     };
 }
+=======
+>>>>>>> 5bddaf407533268bed19818ebdcf097cb61fff02
 }
 

@@ -9,6 +9,7 @@ import java.util.Optional;
 public interface UserRepository extends JpaRepository<User, Long> {
     Optional<User> findByEmail(String email);
     Optional<User> findByEmailOrUsername(String email, String username);
+<<<<<<< HEAD
     User findByUsername(String username);
 
 //    List<User> findAll(String aUsername);q
@@ -16,4 +17,11 @@ public interface UserRepository extends JpaRepository<User, Long> {
     Optional<User> findById(Long id);
 
     void delete(User user);
+=======
+    Optional<User> findByUsername(String username);
+
+//    List<User> findAll(String aUsername);
+    List<User> findAllByUsername(String username);
+
+>>>>>>> 5bddaf407533268bed19818ebdcf097cb61fff02
 }

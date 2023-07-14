@@ -33,7 +33,10 @@ public class User implements UserDetails {
     @Id
     @GeneratedValue(strategy = GenerationType.SEQUENCE)
     private Long id;
+<<<<<<< HEAD
     private boolean active;
+=======
+>>>>>>> 5bddaf407533268bed19818ebdcf097cb61fff02
 
     @Column(nullable = false, unique = true)
     private String username;
@@ -100,7 +103,10 @@ public class User implements UserDetails {
 
     @OneToMany(mappedBy = "user")
     List<UserMeeting> userMeetingStatus;
+<<<<<<< HEAD
     private boolean present;
+=======
+>>>>>>> 5bddaf407533268bed19818ebdcf097cb61fff02
 
     // UserDetails implementations--------------------------------------------------------------
     @Override
@@ -138,6 +144,7 @@ public class User implements UserDetails {
     public String toString(){
         return String.format("User [id = %s, username = %s]", id, username);
     }
+<<<<<<< HEAD
     @Column(name = "role")
     private String role;
 
@@ -156,4 +163,7 @@ public class User implements UserDetails {
     public void setPresent(boolean present) {
         this.present = present;
     }
+=======
+
+>>>>>>> 5bddaf407533268bed19818ebdcf097cb61fff02
 }

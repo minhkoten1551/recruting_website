@@ -8,6 +8,7 @@ import org.springframework.context.annotation.Configuration;
 @Configuration
 public class JsonConfiguration {
 
+<<<<<<< HEAD
     /**
      * This bean is needed to serialize and deserialize Hibernate entity.
      * Add this dependency to pom.xml
@@ -16,6 +17,8 @@ public class JsonConfiguration {
      *       <artifactId>jackson-datatype-hibernate5-jakarta</artifactId>
      *     </dependency>
      */
+=======
+>>>>>>> 5bddaf407533268bed19818ebdcf097cb61fff02
 
     @Bean
     public Module hibernateModule() {
