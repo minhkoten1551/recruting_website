@@ -14,7 +14,7 @@ public interface JobPostService {
 
     JobPostResponse getJobPostById(Long id);
 
-    List<JobPostResponseDto> postGetPostBySalary(Integer expectedSalary);
+    List<JobPostResponse> postGetPostBySalary(Integer expectedSalary);
 
     List<JobPostResponse> getPostBySalaryRange(Integer minSalary, Integer maxSalary);
 
