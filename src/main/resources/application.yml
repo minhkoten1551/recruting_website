@@ -16,3 +16,7 @@ springdoc:
     default-models-expand-depth: 1
 log4j:
   rootLogger: DEBUG, console
+
+firebase:
+  bucket-name: recruitmentmanagement-7db22.appspot.com
+  private-key-path: src/main/resources/firebase-private-key.json
