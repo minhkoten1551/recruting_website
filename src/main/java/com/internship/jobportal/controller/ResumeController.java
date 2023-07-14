@@ -4,6 +4,8 @@ import com.internship.jobportal.dto.candidate.ResumeDto;
 import com.internship.jobportal.service.impl.ResumeServiceImpl;
 import java.io.IOException;
 import java.util.List;
+
+import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.core.io.Resource;
 import org.springframework.http.ContentDisposition;
@@ -22,14 +24,10 @@ import org.springframework.web.multipart.MultipartFile;
 
 @RestController
 @RequestMapping("/api/v1/resumes")
+@RequiredArgsConstructor
 public class ResumeController {
 
     private final ResumeServiceImpl resumeServiceImpl;
-
-    @Autowired
-    public ResumeController(ResumeServiceImpl resumeService) {
-        this.resumeServiceImpl = resumeService;
-    }
 
     @GetMapping("/{id}")
     public ResponseEntity<ResumeDto> getResumeById(@PathVariable Long id) {

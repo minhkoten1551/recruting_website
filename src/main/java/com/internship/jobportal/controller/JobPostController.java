@@ -2,11 +2,13 @@ package com.internship.jobportal.controller;
 
 import com.internship.jobportal.dto.post.JobPostRequest;
 import com.internship.jobportal.dto.post.JobPostResponse;
+import com.internship.jobportal.mapper.JobPostMapper;
+import com.internship.jobportal.model.post.JobPost;
+import com.internship.jobportal.repository.JobPostRepository;
 import com.internship.jobportal.service.JobPostService;
-import com.intership.jobportal.mapper.JobPostMapper;
-import com.intership.jobportal.model.post.JobPost;
 import java.time.LocalDate;
-import org.springframework.beans.factory.annotation.Autowired;
+
+import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -15,18 +17,12 @@ import java.util.List;
 
 @RestController
 @RequestMapping("/api/v1/job-posts")
+@RequiredArgsConstructor
 public class JobPostController {
 
     private final JobPostService jobPostService;
     private final JobPostRepository jobPostRepository;
     private final JobPostMapper jobPostMapper;
-
-    @Autowired
-    public JobPostController(JobPostService jobPostService, JobPostRepository jobPostRepository, JobPostMapper jobPostMapper) {
-        this.jobPostService = jobPostService;
-        this.jobPostRepository = jobPostRepository;
-        this.jobPostMapper = jobPostMapper;
-    }
 
     @GetMapping
     public ResponseEntity<List<JobPostResponse>> getJobPosts(

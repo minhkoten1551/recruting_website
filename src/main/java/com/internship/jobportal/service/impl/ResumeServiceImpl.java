@@ -23,6 +23,8 @@ import java.util.Arrays;
 import java.util.List;
 import java.util.Optional;
 import java.util.stream.Collectors;
+
+import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.io.Resource;
@@ -33,23 +35,15 @@ import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
 @Service
+@RequiredArgsConstructor
 public class ResumeServiceImpl implements ResumeService {
 
     private final ResumeRepository resumeRepository;
     private final ResumeMapper resumeMapper = ResumeMapper.INSTANCE;
     private final Storage firebaseStorage;
-    private final String bucketName;
 
-    @Autowired
-    public ResumeServiceImpl(
-        ResumeRepository resumeRepository,
-        Storage firebaseStorage,
-        @Value("${firebase.bucket-name}") String bucketName
-    ) {
-        this.resumeRepository = resumeRepository;
-        this.firebaseStorage = firebaseStorage;
-        this.bucketName = bucketName;
-    }
+    @Value("${firebase.bucket-name}")
+    private String bucketName;
 
     public ResumeDto saveResume(MultipartFile file) throws IOException {
         long fileSizeLimit = 10 * 1024 * 1024; // 10MB

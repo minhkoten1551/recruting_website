@@ -1,0 +1,13 @@
+{
+  "type": "service_account",
+  "project_id": "recruitmentmanagement-7db22",
+  "private_key_id": "431b2a27a177cf056383deaabbe066254966d3e5",
+  "private_key": "-----BEGIN PRIVATE KEY-----\nMIIEvAIBADANBgkqhkiG9w0BAQEFAASCBKYwggSiAgEAAoIBAQCqXYgWL9JX8EoD\nvk9pEVsTc+Ubwdb0fEundnLgyDnqIi2eT+whM3tpqjPRXZzIS47S18NZ9nIDfRI1\nx2Yrkt0xz/x504A/ulfKW5jAsUIKnGZKh7T4UJnKpMvY97lc78MhqyUJWGHISIzB\n2xOg4YpIyKnBr8f2tRRqnGvk5whApHL92r3cO3PhHN8xpwU9fAL3R4Cb1+ngFvwW\n2r+rOYL+BRLwsHPAl1mK34fQw0WgM869T+4VZ6r6Ga+658JNlvJ0eB7+gdwV1n7J\na3M0QA3bnGtMRMdwjBfD48/CH9+cJNDEMdfFNo5fy86UaW1kTJYbIelujgZYzlMu\nLuc9+PdfAgMBAAECggEADK55rga3rNdOKyLEQ0xV1m51SrB0xJScBqzI6fXKZqTn\n3TXFz5LgroGxto82JHkhxvNL4pGqjjS5LkrX6CM+ikt/ivIB3ryLdgMerV+3ssjo\nAS3cFfMQZgbUxb0EjbTedmfu+D5QyQyqRz18VvVy/bsyJ7pizPjqh1hHD8fC0+Z9\n59y9HAv0HcfyCkhvK/QaK2vK1DxQvAnZuhCIzHPvApLIEPv87VvVhkKFJ1OHLzW2\nMY7Ni1rZ6Hd50F2Bb4cK0cnSBm3TIAEdKccN1Jrq7guX8gbAphMpQ4nLzgJYznMg\nZTY4eAK4fhR73yOxqJrK6cI2wQdBPiMT5AmFCwGQwQKBgQDhGpYdLYq+uooCqOL2\nxQXwqtlVMZLa0fhzSkDGLzQMA0H3F/uNdstzPiBN0MBey6nENIio0XYAIZ8JZMx6\nhtpNLZ7GxrEkI//Jp4HIbNfzSW0NqmFJ8f9UwYHZBlpWLVfdbBbED82X64T9z05Q\niThhwFZYYhTn4KVrjUSv11oh2wKBgQDBv50H1JXUzBn3M3+imd/LSrCs4gteNnQK\ne6CgDh5jPixtLQsndL679QEgIHgF1iEkGNjIIgCsGU8fKntoAWa2nQCbSmD3s6b/\ndHpap7a3cgVoACmKwkZvtA2zUn8SKj/Jg2s25cXMWOVRNaNB00nsaY4p23W5rxiX\n/sCZOx4BzQKBgAml8xMzFYRRSIMOrBO5pCSJniEZq9q3Lzf50cbs1QVCynwFyiFp\nGxVIb2gGb4hgoFkpi0X5HF6rEj771AvYZdjzAKAyefs7k8YX6OcnSyZBWmxAhkT+\nG1yNorwjmpGhBegWru8eYkiFrsCWNxwalZETBmBpa834gf6XIn+K8nELAoGAbgXB\nxpCSBSViGV7FPDDlRSxE5+f1TKrfepR5wmpCF1lXIShTDTTemx2mZfgKMEZIy5bQ\ng9XLS++TXr9hFM625TyC+6xhJEiArNAYKyLSP5ogN87fyExKc2Rr40kVn9seHfDj\nEWmpyUEx98vdyaOSdw36DQry717fOHESLfHEOIECgYA+uyJ+zVsAQFZak+O6PPk2\n7foNE12rnNNQNbADy/7zbBPJ80zm9S9Pk1DyrtCVN+NnPIwDG36oFcXJEBjSZcTi\nZ5BqPqzzS0Vq4LweKgf2pW1Q20rCESS0cflHX7TtweUZLK47caNqgFysAnLjgyxg\nu1XMEnqbJ0SYkxFiewuOng==\n-----END PRIVATE KEY-----\n",
+  "client_email": "firebase-adminsdk-6e75y@recruitmentmanagement-7db22.iam.gserviceaccount.com",
+  "client_id": "105545214492072111748",
+  "auth_uri": "https://accounts.google.com/o/oauth2/auth",
+  "token_uri": "https://oauth2.googleapis.com/token",
+  "auth_provider_x509_cert_url": "https://www.googleapis.com/oauth2/v1/certs",
+  "client_x509_cert_url": "https://www.googleapis.com/robot/v1/metadata/x509/firebase-adminsdk-6e75y%40recruitmentmanagement-7db22.iam.gserviceaccount.com",
+  "universe_domain": "googleapis.com"
+}

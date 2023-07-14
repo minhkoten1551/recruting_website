@@ -6,14 +6,15 @@ import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.constraints.*;
 import lombok.*;
 
+import javax.annotation.Nullable;
 import java.util.Set;
 @Schema(
         description = "Required information to register a new account"
 )
 @Getter
-@Setter
 @NoArgsConstructor
 @AllArgsConstructor
+@Builder
 public class RegisterRequest {
     @Schema(
             description = "username must be alphanumeric and at least 2 characters long, and exclude whitespace"
@@ -65,8 +66,9 @@ public class RegisterRequest {
 //  consider the Register request from a user as Guest
 //  and the Register request from an admin
     @Schema(
-            description = "Role name must exist in the system to be valid"
+            description = "Roles attatched to the new account." +
+                    "If the field is left null, the default role is CANDIDATE"
     )
-    @NotEmpty
-    private Set<RoleDto> roles;
+    @Nullable
+    private Set<RoleDto> roles = Set.of(new RoleDto("CANDIDATE"));
 }

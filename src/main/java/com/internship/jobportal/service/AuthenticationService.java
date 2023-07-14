@@ -1,5 +1,6 @@
 package com.internship.jobportal.service;
 
+import com.internship.jobportal.exception.InvalidRoleException;
 import com.internship.jobportal.model.auth.Token;
 import com.internship.jobportal.model.contanst.TokenType;
 import com.internship.jobportal.dto.auth.AuthenticationRequest;
@@ -37,8 +38,22 @@ public class AuthenticationService {
     private final UserMapper userMapper;
     private final PasswordEncoder passwordEncoder;
 
-    public AuthenticationResponse register(RegisterRequest request) {
+    /**
+     * Register for a new account
+     *
+     * @param request information of account to be created
+     * @param isInternal false once register is invoked for a standard (external) account. Otherwise, true
+     * @return AuthenticationResponse access token and refresh token for the new account
+     *
+     * @throws ExistingException if username or email is not already registered
+     * @throws InvalidRoleException the assigned role is an external role while isInternal=true
+     * @author Le Thanh
+     */
+    public AuthenticationResponse register(RegisterRequest request, boolean isInternal) {
         User user = userMapper.toUser(request);
+        if(isInternal && user.getRoles().contains("Candidate")){
+            throw new InvalidRoleException("Candidate is not an internal account");
+        }
         user.setPassword(passwordEncoder.encode(user.getPassword()));
 
         String email = request.getEmail();

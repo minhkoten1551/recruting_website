@@ -6,7 +6,6 @@ import com.internship.jobportal.model.meeting.UserMeeting;
 import com.internship.jobportal.model.meeting.UserMeetingKey;
 import com.internship.jobportal.repository.MeetingRepository;
 import com.internship.jobportal.repository.UserMeetingRepository;
-import com.internship.jobportal.repository.auth.UserRepository;
 import com.internship.jobportal.service.MeetingService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
