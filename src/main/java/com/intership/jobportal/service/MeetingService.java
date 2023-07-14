@@ -21,27 +21,40 @@ public class MeetingService {
     private StatusRepository statusRepository;
 
     public MeetingResponse createMeeting(MeetingRequest request) {
+        Status status = findStatus(request.status);
         final Meeting meeting = new Meeting(
-                request.id,
                 request.title,
                 request.time,
                 request.description,
-                request.meetingStatus
+                status
         );
         return from(meetingRepository.save(meeting));
     }
 
     public MeetingResponse find(long id){
         return from(
-                meetingRepository.findById(id).get()
+                meetingRepository
+                        .findById(id)
+                        .orElseThrow(() -> new IllegalArgumentException(String.format("Unknown id %s", id)))
         );
     }
 
     public MeetingResponse update(long id, String status){
         Meeting foundMeeting = meetingRepository
-                .findById(id).get();
-        foundMeeting.setMeetingStatus(findStatus(status));
+                .findById(id)
+                .orElseThrow(() -> new IllegalArgumentException(String.format("Unknown id %s", id)));
+        foundMeeting.setStatus(findStatus(status));
         return from(meetingRepository.save(foundMeeting));
+    }
+
+    public MeetingResponse delete(final Long id) {
+        final Meeting foundMeeting = meetingRepository
+                .findById(id)
+                .orElseThrow(() -> new IllegalArgumentException(String.format("Unknown id %s", id)));
+
+        meetingRepository.delete(foundMeeting);
+
+        return from(foundMeeting);
     }
 
     public Status findStatus(String status) {
@@ -56,7 +69,7 @@ public class MeetingService {
                 meeting.getTitle(),
                 meeting.getTime(),
                 meeting.getDescription(),
-                meeting.getMeetingStatus()
+                meeting.getStatus().getStatus()
         );
     }
 }

@@ -3,7 +3,6 @@ package com.intership.jobportal.model.meeting;
 import jakarta.persistence.*;
 
 import java.util.Date;
-import java.util.List;
 
 @Entity
 @Table(name = "meetings")
@@ -23,18 +22,17 @@ public class Meeting {
     private String description;
 
     @ManyToOne(fetch = FetchType.LAZY)
-    @Column(name = "status")
-    private Status meetingStatus;
+    @JoinColumn(name = "status_id")
+    private Status status;
 
     public Meeting(){}
 
-    public Meeting(long id, String title, Date time, String description, Status meetingStatus){
+    public Meeting(String title, Date time, String description, Status status){
         super();
-        this.id=id;
         this.title=title;
         this.time=time;
         this.description=description;
-        this.meetingStatus = meetingStatus;
+        this.status = status;
     }
 
     public Long getId(){
@@ -65,10 +63,10 @@ public class Meeting {
         this.description=description;
     }
 
-    public Status getMeetingStatus(){
-        return meetingStatus;
+    public Status getStatus(){
+        return status;
     }
-    public void setMeetingStatus(Status userMeetingStatus){
-        this.meetingStatus =userMeetingStatus;
+    public void setStatus(Status status){
+        this.status = status;
     }
 }

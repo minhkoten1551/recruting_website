@@ -1,6 +1,5 @@
 package com.intership.jobportal.dto.meeting;
 
-import com.intership.jobportal.model.meeting.Status;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -18,5 +17,7 @@ public class MeetingResponse{
     public String title;
     public Date time;
     public String description;
-    public Status userMeetingStatus;
+    public String status;
+
 }
+

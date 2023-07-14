@@ -4,6 +4,7 @@ package com.intership.jobportal.controller;
 import com.intership.jobportal.dto.meeting.MeetingRequest;
 import com.intership.jobportal.dto.meeting.MeetingResponse;
 import com.intership.jobportal.service.MeetingService;
+import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
 
@@ -15,7 +16,7 @@ public class MeetingController {
     private MeetingService meetingService;
 
     @PostMapping
-    public MeetingResponse createMeeting(@RequestBody MeetingRequest request){
+    public MeetingResponse createMeeting(@Valid @RequestBody MeetingRequest request){
         return meetingService.createMeeting(request);
     }
 
@@ -27,6 +28,11 @@ public class MeetingController {
     @PutMapping(path="/{id}/{status}")
     public MeetingResponse updateMeetings(@PathVariable Long id, @PathVariable final String status){
         return meetingService.update(id, status);
+    }
+
+    @DeleteMapping(path="{id}")
+    public MeetingResponse deleteMeetings(@PathVariable long id){
+        return meetingService.delete(id);
     }
 
 }

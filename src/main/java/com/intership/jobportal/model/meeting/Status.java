@@ -21,7 +21,7 @@ public class Status {
     private Set<Meeting> meetings;
 
     public Status() {}
-    public Status(final String status) {
+    public Status(String status) {
         this.status = status;
     }
 
@@ -29,7 +29,7 @@ public class Status {
         return id;
     }
 
-    public void setId(final Long id) {
+    public void setId(Long id) {
         this.id = id;
     }
 
@@ -37,7 +37,7 @@ public class Status {
         return status;
     }
 
-    public void setStatus(final String status) {
+    public void setStatus(String status) {
         this.status = status;
     }
 
@@ -45,7 +45,7 @@ public class Status {
         return meetings;
     }
 
-    public void setAppointments(final Set<Meeting> meetings) {
+    public void setMeetings(Set<Meeting> meetings) {
         this.meetings = meetings;
     }
 }

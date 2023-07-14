@@ -1,7 +1,6 @@
 package com.intership.jobportal.dto.meeting;
 
-
-import com.intership.jobportal.model.meeting.Status;
+import jakarta.validation.constraints.*;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -15,9 +14,15 @@ import java.util.Date;
 @AllArgsConstructor
 
 public class MeetingRequest{
-    public long id;
+    @NotBlank
     public String title;
+
+    @NotNull
     public Date time;
+
+    @NotBlank
     public String description;
-    public Status meetingStatus;
+
+    @Pattern(regexp = "Available|Taken")
+    public String status;
 }
