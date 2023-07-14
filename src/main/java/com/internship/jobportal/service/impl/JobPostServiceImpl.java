@@ -68,12 +68,12 @@ public class JobPostServiceImpl implements JobPostService {
     }
 
     @Override
-    public JobPostResponse postGetPostBySalary(Integer expectedSalary) {
-        JobPost jobPost = jobPostRepository.getPostBySalary(expectedSalary);
-        if (jobPost == null) {
+    public List<JobPostResponse> postGetPostBySalary(Integer expectedSalary) {
+        List<JobPost> jobPostList = jobPostRepository.getPostBySalary(expectedSalary);
+        if (jobPostList == null) {
             throw new ResourceNotFoundException("No Job Post Found with Salary: " + expectedSalary);
         }
-        return jobPostMapper.toJobPostToResponse(jobPost);
+        return jobPostMapper.toJobPostToResponseList(jobPostList);
     }
 
     @Override
