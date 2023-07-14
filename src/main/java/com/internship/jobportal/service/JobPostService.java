@@ -1,7 +1,8 @@
 package com.internship.jobportal.service;
 
-import com.internship.jobportal.dto.post.JobPostRequestDto;
-import com.internship.jobportal.dto.post.JobPostResponseDto;
+import com.internship.jobportal.dto.post.JobPostRequest;
+import com.internship.jobportal.dto.post.JobPostResponse;
+import java.time.LocalDate;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -9,17 +10,21 @@ import java.util.List;
 @Service
 public interface JobPostService {
 
-    List<JobPostResponseDto> getJobPosts(int page, int size);
+    List<JobPostResponse> getJobPosts(int page, int size);
 
-    JobPostResponseDto getJobPostById(Long id);
+    JobPostResponse getJobPostById(Long id);
 
-    JobPostResponseDto postGetPostBySalary(Integer expectedSalary);
+    List<JobPostResponse> postGetPostBySalary(Integer expectedSalary);
 
-    List<JobPostResponseDto> getPostBySalaryRange(Integer minSalary, Integer maxSalary);
+    List<JobPostResponse> getPostBySalaryRange(Integer minSalary, Integer maxSalary);
 
-    JobPostResponseDto createJobPost(JobPostRequestDto requestDto, List<Long> tagIds);
+    List<JobPostResponse> getPostByLocationName(String officeName);
 
-    JobPostResponseDto updateJobPost(Long id, JobPostRequestDto requestDto, List<Long> tagIds);
+    List<JobPostResponse> getPostByCreatedDate(LocalDate createdAt);
+
+    JobPostResponse createJobPost(JobPostRequest requestDto, List<Long> tagIds);
+
+    JobPostResponse updateJobPost(Long id, JobPostRequest requestDto, List<Long> tagIds);
 
     boolean deleteJobPost(Long id);
 }

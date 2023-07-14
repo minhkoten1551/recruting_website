@@ -14,7 +14,7 @@ import org.springframework.stereotype.Component;
  */
 @AllArgsConstructor
 @Component
-@Profile("development")
+@Profile("!production")
 public class AppConfigDev {
     @Bean
     public WebSecurityCustomizer webSecurityCustomizer() {

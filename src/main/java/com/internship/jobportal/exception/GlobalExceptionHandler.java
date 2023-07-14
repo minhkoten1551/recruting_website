@@ -1,6 +1,8 @@
 package com.internship.jobportal.exception;
 
 import io.jsonwebtoken.JwtException;
+import jakarta.servlet.http.HttpServletRequest;
+import org.apache.tomcat.util.http.fileupload.impl.FileSizeLimitExceededException;
 import org.jetbrains.annotations.NotNull;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
@@ -116,4 +118,70 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
         return ResponseEntity.badRequest()
                 .body(errorDetailsList);
     }
+
+    @ExceptionHandler(DuplicateResourceException.class)
+    public ResponseEntity<ErrorDetail> handleDuplicateResourceException(
+        DuplicateResourceException exception,
+        WebRequest request
+    ) {
+        ErrorDetail errorDetail = new ErrorDetail(
+            LocalDateTime.now(),
+            HttpStatus.CONFLICT,
+            exception.getMessage(),
+            request.getDescription(false),
+            String.valueOf(HttpStatus.CONFLICT.value())
+        );
+        return ResponseEntity.status(HttpStatus.CONFLICT)
+            .body(errorDetail);
+    }
+
+    @ExceptionHandler(ResourceNotFoundException.class)
+    public ResponseEntity<ErrorDetail> handleResourceNotFoundException(
+        ResourceNotFoundException exception,
+        WebRequest request
+    ) {
+        ErrorDetail errorDetail = new ErrorDetail(
+            LocalDateTime.now(),
+            HttpStatus.NOT_FOUND,
+            exception.getMessage(),
+            request.getDescription(false),
+            String.valueOf(HttpStatus.NOT_FOUND.value())
+        );
+
+        return ResponseEntity.status(HttpStatus.NOT_FOUND)
+            .body(errorDetail);
+    }
+
+    @ExceptionHandler(FileSizeLimitExceededException.class)
+    public ResponseEntity<ErrorDetail> handleFileSizeLimitExceeded(
+        FileSizeLimitExceededException exception,
+        WebRequest request
+    ) {
+        ErrorDetail errorDetail = new ErrorDetail(
+            LocalDateTime.now(),
+            HttpStatus.PAYLOAD_TOO_LARGE,
+            exception.getMessage(),
+            request.getDescription(false),
+            String.valueOf(HttpStatus.PAYLOAD_TOO_LARGE.value())
+        );
+        return ResponseEntity.status(HttpStatus.PAYLOAD_TOO_LARGE)
+            .body(errorDetail);
+    }
+
+    @ExceptionHandler(FileFormatException.class)
+    public ResponseEntity<ErrorDetail> handleFileFormatException(
+        FileFormatException exception,
+        HttpServletRequest request
+    ) {
+        ErrorDetail errorDetail = new ErrorDetail(
+            LocalDateTime.now(),
+            HttpStatus.UNSUPPORTED_MEDIA_TYPE,
+            exception.getMessage(),
+            request.getRequestURI(),
+            String.valueOf(HttpStatus.UNSUPPORTED_MEDIA_TYPE.value())
+        );
+        return ResponseEntity.status(HttpStatus.UNSUPPORTED_MEDIA_TYPE)
+            .body(errorDetail);
+    }
+
 }
