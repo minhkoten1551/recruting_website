@@ -26,8 +26,9 @@ public class AccountController {
     public ResponseEntity<AuthenticationResponse> register(
             @Valid @RequestBody RegisterRequest request
     ) {
-
         return ResponseEntity.status(HttpStatus.CREATED)
                 .body(authService.register(request, true));
     }
+
+
 }
