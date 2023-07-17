@@ -1,5 +1,6 @@
 package com.internship.jobportal.model.auth;
 
+import com.internship.jobportal.model.contanst.Action;
 import jakarta.persistence.*;
 import lombok.*;
 
@@ -19,8 +20,11 @@ public class Permission {
     @GeneratedValue(strategy = GenerationType.SEQUENCE)
     private Long id;
 
-    @Column(nullable = false, unique = true)
-    private String name;
+    @Column(nullable = false)
+    private String resource;
+    @Column (nullable = false)
+    @Enumerated(EnumType.STRING)
+    private Action action;
 
     @ManyToMany(mappedBy = "permissions")
     private Set<Role> roles = new HashSet<>();

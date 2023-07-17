@@ -32,6 +32,6 @@ build/
 ### VS Code ###
 .vscode/
 
-application-credentials.yml
+!**/src/main/resources/application-credentials.yml
 
 !**/src/main/resource/application-credentials.yml

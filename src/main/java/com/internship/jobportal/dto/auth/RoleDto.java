@@ -1,9 +1,14 @@
 package com.internship.jobportal.dto.auth;
 
-import io.swagger.v3.oas.annotations.media.Schema;
-import lombok.*;
+import com.internship.jobportal.dto.PermissionDto;
+import lombok.Getter;
+import lombok.Setter;
+
+import java.util.List;
 @Getter
-@AllArgsConstructor
+@Setter
 public class RoleDto {
-    private String name;
+    private Long id;
+    private String roleName;
+    private List<PermissionDto> permissions;
 }

@@ -70,5 +70,5 @@ public class RegisterRequest {
                     "If the field is left null, the default role is CANDIDATE"
     )
     @Nullable
-    private Set<RoleDto> roles = Set.of(new RoleDto("CANDIDATE"));
+    private Set<SimpleRoleDto> roles = Set.of(new SimpleRoleDto("CANDIDATE"));
 }
