@@ -2,7 +2,6 @@ package com.internship.jobportal.service.impl;
 
 import com.internship.jobportal.dto.UserDto;
 import com.internship.jobportal.mapper.UserMapper;
-import com.internship.jobportal.model.User;
 import com.internship.jobportal.repository.auth.UserRepository;
 import com.internship.jobportal.service.AccountService;
 import lombok.RequiredArgsConstructor;

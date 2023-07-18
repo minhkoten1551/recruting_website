@@ -1,6 +1,5 @@
 package com.internship.jobportal.controller;
 
-import com.internship.jobportal.dto.AccountDto;
 import com.internship.jobportal.dto.UserDto;
 import com.internship.jobportal.dto.auth.AuthenticationResponse;
 import com.internship.jobportal.dto.auth.RegisterRequest;
@@ -27,7 +26,7 @@ public class AccountController {
     private final AccountService accountService;
 
     @PostMapping("/create")
-    public ResponseEntity<AuthenticationResponse> register(
+    public ResponseEntity<AuthenticationResponse> createInternalAcc(
             @Valid @RequestBody RegisterRequest request
     ) {
         return ResponseEntity.status(HttpStatus.CREATED)
@@ -38,5 +37,4 @@ public class AccountController {
     public ResponseEntity<List<UserDto>> getAccounts() {
         return ResponseEntity.ok(accountService.getAccounts());
     }
-
 }

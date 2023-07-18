@@ -55,21 +55,21 @@ public class AppConfig {
         return new BCryptPasswordEncoder();
     }
 
-    @Bean
-    public CommandLineRunner defaultAccounts(
-            AuthenticationService authService
-    ) {
-        return args -> {
-            var root = RegisterRequest.builder()
-                    .firstName("Thanh")
-                    .lastName("Le")
-                    .username("admin")
-                    .password("Thanh1102")
-                    .email("lccongthanh1102@gmail.com")
-                    .gender("MALE")
-                    .roles(Set.of(new SimpleRoleDto("ADMIN")))
-                    .build();
-            authService.register(root, true);
-        };
-    }
+//    @Bean
+//    public CommandLineRunner defaultAccounts(
+//            AuthenticationService authService
+//    ) {
+//        return args -> {
+//            var root = RegisterRequest.builder()
+//                    .firstName("Thanh")
+//                    .lastName("Le")
+//                    .username("admin")
+//                    .password("Thanh1102")
+//                    .email("lccongthanh1102@gmail.com")
+//                    .gender("MALE")
+//                    .roles(Set.of(new SimpleRoleDto("ADMIN")))
+//                    .build();
+//            authService.register(root, true);
+//        };
+//    }
 }
