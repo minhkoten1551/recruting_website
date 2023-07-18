@@ -15,6 +15,12 @@ public class Meeting {
     @Column(name = "meeting_title")
     private String title;
 
+    @Column(name = "assigned_user")
+    private String assignedFullName;
+
+    @Column(name = "candidate")
+    private String candidateName;
+
     @Column(name = "date")
     private Date time;
 
@@ -27,9 +33,11 @@ public class Meeting {
 
     public Meeting(){}
 
-    public Meeting(String title, Date time, String description, Status status){
+    public Meeting(String title, String assignedFullName, String candidateName, Date time, String description, Status status){
         super();
         this.title=title;
+        this.assignedFullName=assignedFullName;
+        this.candidateName=candidateName;
         this.time=time;
         this.description=description;
         this.status = status;
@@ -48,6 +56,12 @@ public class Meeting {
     public void setTitle(String title){
         this.title=title;
     }
+
+    public String getAssignedFullName(){return assignedFullName;}
+    public void setAssignedFullName(String assignedFullName){this.assignedFullName=assignedFullName;}
+
+    public String getCandidateName(){return candidateName;}
+    public void setCandidateName(String candidateName){this.candidateName=candidateName;}
 
     public Date getTime(){
         return time;

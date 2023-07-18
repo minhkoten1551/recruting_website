@@ -15,6 +15,8 @@ public class MeetingResponse{
 
     public long id;
     public String title;
+    public String assignedFullName;
+    public String candidateName;
     public Date time;
     public String description;
     public String status;

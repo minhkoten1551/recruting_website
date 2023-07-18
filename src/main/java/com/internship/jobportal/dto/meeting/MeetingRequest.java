@@ -17,13 +17,19 @@ public class MeetingRequest{
     @NotBlank
     public String title;
 
+    @NotBlank
+    public String assignedFullName;
+
+    @NotBlank
+    public String candidateName;
+
     @NotNull
     public Date time;
 
     @NotBlank
     public String description;
 
-    @Pattern(regexp = "Available|Taken")
+    @Pattern(regexp = "Open|Taken")
     public String status;
 }
 

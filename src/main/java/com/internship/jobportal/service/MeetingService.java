@@ -23,6 +23,8 @@ public class MeetingService {
         Status status = findStatus(request.status);
         final Meeting meeting = new Meeting(
                 request.title,
+                request.assignedFullName,
+                request.candidateName,
                 request.time,
                 request.description,
                 status
@@ -66,6 +68,8 @@ public class MeetingService {
         return new MeetingResponse(
                 meeting.getId(),
                 meeting.getTitle(),
+                meeting.getAssignedFullName(),
+                meeting.getCandidateName(),
                 meeting.getTime(),
                 meeting.getDescription(),
                 meeting.getStatus().getStatus()
