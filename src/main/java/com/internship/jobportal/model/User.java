@@ -3,7 +3,6 @@ package com.internship.jobportal.model;
 import com.internship.jobportal.model.auth.Role;
 import com.internship.jobportal.model.auth.Token;
 import com.internship.jobportal.model.contanst.Gender;
-import com.internship.jobportal.model.meeting.UserMeeting;
 import com.internship.jobportal.model.post.JobPost;
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
@@ -96,9 +95,6 @@ public class User implements UserDetails {
             inverseJoinColumns = @JoinColumn(name = "_role", referencedColumnName = "id")
     )
     private Set<Role> roles;
-
-    @OneToMany(mappedBy = "user")
-    List<UserMeeting> userMeetingStatus;
 
     // UserDetails implementations--------------------------------------------------------------
     @Override
