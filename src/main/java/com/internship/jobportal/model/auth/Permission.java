@@ -28,4 +28,8 @@ public class Permission {
 
     @ManyToMany(mappedBy = "permissions")
     private Set<Role> roles = new HashSet<>();
+
+    public String getCode() {
+        return String.format("%s::%s", resource, action);
+    }
 }

@@ -103,9 +103,16 @@ public class User implements UserDetails {
     // UserDetails implementations--------------------------------------------------------------
     @Override
     public Collection<? extends GrantedAuthority> getAuthorities() {
-        return roles.stream()
-                .map(role -> new SimpleGrantedAuthority(role.getName()))
-                .collect(Collectors.toList());
+        var authorities = new ArrayList<SimpleGrantedAuthority>();
+        for(var role : roles){
+            authorities.add(new SimpleGrantedAuthority("ROLE_" + role.getName()));
+            role.getPermissions().forEach(
+                    permission -> {
+                        authorities.add(new SimpleGrantedAuthority(permission.getCode()));
+                    }
+            );
+        }
+        return authorities;
     }
 
     @Override

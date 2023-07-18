@@ -15,7 +15,6 @@ import java.io.IOException;
 import java.util.Optional;
 
 
-@Service
 public interface AuthenticationService {
     AuthenticationResponse register(RegisterRequest request, boolean isInternal);
     AuthenticationResponse authenticate(AuthenticationRequest request);

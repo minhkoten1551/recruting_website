@@ -21,7 +21,6 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.function.Function;
 
-@Service
 public interface JwtService {
     // Retrieve username from token
     String extractUsername(String token);

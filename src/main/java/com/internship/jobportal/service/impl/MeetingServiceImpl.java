@@ -9,10 +9,12 @@ import com.internship.jobportal.repository.UserMeetingRepository;
 import com.internship.jobportal.repository.auth.UserRepository;
 import com.internship.jobportal.service.MeetingService;
 import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Service;
 
 import java.util.ArrayList;
 import java.util.List;
 @RequiredArgsConstructor
+@Service
 public class MeetingServiceImpl implements MeetingService {
     private final UserRepository userRepository;
     private final UserMeetingRepository userMeetingRepository;

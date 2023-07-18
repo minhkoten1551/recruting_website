@@ -12,7 +12,6 @@ import java.util.List;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
-@Service
 public interface MeetingService {
     List<Meeting> getMeetings(String aUsername, int aMeetingStatus);
     void saveNewUserMeeting(Meeting meetingRaw, Meeting meetingInDatabase);

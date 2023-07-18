@@ -10,7 +10,6 @@ import org.springframework.web.bind.annotation.ResponseStatus;
 import java.util.NoSuchElementException;
 import java.util.Optional;
 
-@Service
 public interface ApplicationService {
     Application createApplication (Application application);
     Application getApplicationById(Long id);

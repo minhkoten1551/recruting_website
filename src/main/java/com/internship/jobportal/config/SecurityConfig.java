@@ -15,11 +15,13 @@ import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
 import org.springframework.security.web.authentication.logout.LogoutHandler;
 
+import static org.springframework.security.web.util.matcher.RegexRequestMatcher.regexMatcher;
+
 
 @EnableWebSecurity
+@EnableMethodSecurity
 @Configuration
 @RequiredArgsConstructor
-@EnableMethodSecurity
 @Profile("production")
 public class SecurityConfig {
 
@@ -32,7 +34,7 @@ public class SecurityConfig {
         http.csrf(AbstractHttpConfigurer::disable)
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers("/api/v1/auth/**").permitAll()
-                        .requestMatchers("/api/v1/[accounts|permissions|roles]").hasRole("ADMIN")
+                        .requestMatchers(regexMatcher("/api/v1/(accounts|permissions|roles)")).hasRole("ADMIN")
                         .anyRequest().permitAll()
                 )
                 .sessionManagement(session ->

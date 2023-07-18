@@ -5,10 +5,12 @@ import com.internship.jobportal.mapper.RoleMapper;
 import com.internship.jobportal.repository.auth.RoleRepository;
 import com.internship.jobportal.service.RoleService;
 import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Service;
 
 import java.util.List;
 
 @RequiredArgsConstructor
+@Service
 public class RoleServiceImpl implements RoleService {
     private final RoleRepository roleRepository;
     private final RoleMapper roleMapper;

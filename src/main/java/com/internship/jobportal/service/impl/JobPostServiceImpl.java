@@ -14,6 +14,8 @@ import com.internship.jobportal.service.JobPostService;
 import com.internship.jobportal.model.post.JobPost;
 import java.time.LocalDate;
 import java.util.Optional;
+
+import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
@@ -23,8 +25,8 @@ import org.springframework.stereotype.Service;
 
 import java.util.List;
 import java.util.stream.Collectors;
-
 @Service
+@RequiredArgsConstructor
 public class JobPostServiceImpl implements JobPostService {
 
     private final JobPostRepository jobPostRepository;
@@ -32,19 +34,6 @@ public class JobPostServiceImpl implements JobPostService {
     private final JobPostMapper jobPostMapper;
     private final OfficeLocationMapper officeLocationMapper;
     private final UserRepository userRepository;
-
-    @Autowired
-    public JobPostServiceImpl(
-        JobPostRepository jobPostRepository, TagRepository tagRepository,
-        JobPostMapper jobPostMapper, OfficeLocationMapper officeLocationMapper,
-        UserRepository userRepository
-    ) {
-        this.jobPostRepository = jobPostRepository;
-        this.tagRepository = tagRepository;
-        this.jobPostMapper = jobPostMapper;
-        this.officeLocationMapper = officeLocationMapper;
-        this.userRepository = userRepository;
-    }
 
     public List<JobPostResponse> getJobPosts(int page, int size) {
         Sort sortByCreatedDate = Sort.by(Sort.Direction.DESC, "createdAt");

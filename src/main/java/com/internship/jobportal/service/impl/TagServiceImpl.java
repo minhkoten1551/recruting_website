@@ -7,6 +7,7 @@ import com.internship.jobportal.mapper.TagMapper;
 import com.internship.jobportal.model.Tag;
 import com.internship.jobportal.repository.TagRepository;
 import com.internship.jobportal.service.TagService;
+import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
@@ -14,18 +15,11 @@ import java.util.List;
 import java.util.stream.Collectors;
 
 @Service
+@RequiredArgsConstructor
 public class TagServiceImpl implements TagService {
 
     private final TagRepository tagRepository;
     private final TagMapper tagMapper;
-
-    @Autowired
-    public TagServiceImpl(TagRepository tagRepository,
-        TagMapper tagMapper, JobPostMapper jobPostMapper
-    ) {
-        this.tagRepository = tagRepository;
-        this.tagMapper = tagMapper;
-    }
 
     public List<TagDto> getTags() {
         List<TagDto> all = tagRepository.findAll()

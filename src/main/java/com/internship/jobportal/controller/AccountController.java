@@ -1,6 +1,7 @@
 package com.internship.jobportal.controller;
 
 import com.internship.jobportal.dto.AccountDto;
+import com.internship.jobportal.dto.UserDto;
 import com.internship.jobportal.dto.auth.AuthenticationResponse;
 import com.internship.jobportal.dto.auth.RegisterRequest;
 import com.internship.jobportal.service.AccountService;
@@ -11,6 +12,8 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
 
 @RestController
 @RequestMapping("/api/v1/accounts")
@@ -32,7 +35,7 @@ public class AccountController {
     }
 
     @GetMapping
-    public ResponseEntity<AccountDto> getAccounts() {
+    public ResponseEntity<List<UserDto>> getAccounts() {
         return ResponseEntity.ok(accountService.getAccounts());
     }
 
