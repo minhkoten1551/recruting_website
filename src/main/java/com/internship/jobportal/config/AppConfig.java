@@ -1,8 +1,12 @@
 package com.internship.jobportal.config;
 
 
+import com.internship.jobportal.dto.auth.RegisterRequest;
+import com.internship.jobportal.dto.auth.SimpleRoleDto;
 import com.internship.jobportal.repository.auth.UserRepository;
+import com.internship.jobportal.service.AuthenticationService;
 import lombok.RequiredArgsConstructor;
+import org.springframework.boot.CommandLineRunner;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.security.authentication.AuthenticationManager;
@@ -13,6 +17,9 @@ import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
+
+import java.util.List;
+import java.util.Set;
 
 @Configuration
 @RequiredArgsConstructor
@@ -48,14 +55,21 @@ public class AppConfig {
         return new BCryptPasswordEncoder();
     }
 
-//    @Bean
-//    public CommandLineRunner defaultAccounts(
-//            AuthenticationService authService
-//    ) {
-//        return args -> {
-//            ObjectMapper objectMapper = new ObjectMapper();
-//            RegisterRequest registerRequest = objectMapper.readValue(defaultAdmin, RegisterRequest.class);
-//            System.out.println("Candidate: " + authService.register(registerRequest).getToken());
-//        };
-//    }
+    @Bean
+    public CommandLineRunner defaultAccounts(
+            AuthenticationService authService
+    ) {
+        return args -> {
+            var root = RegisterRequest.builder()
+                    .firstName("Thanh")
+                    .lastName("Le")
+                    .username("admin")
+                    .password("Thanh1102")
+                    .email("lccongthanh1102@gmail.com")
+                    .gender("MALE")
+                    .roles(Set.of(new SimpleRoleDto("ADMIN")))
+                    .build();
+            authService.register(root, true);
+        };
+    }
 }

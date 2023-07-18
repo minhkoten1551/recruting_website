@@ -11,13 +11,6 @@ import java.util.List;
 
 
 @Service
-@RequiredArgsConstructor
-public class PermissionService {
-    private final PermissionRepository permissionRepository;
-    private final PermissionMapper permissionMapper;
-
-    public List<PermissionDto> getSystemPermissions() {
-        List<Permission> permissions = permissionRepository.findAll();
-        return permissionMapper.toPermissionDtoList(permissions);
-    }
+public interface PermissionService {
+    List<PermissionDto> getSystemPermissions();
 }

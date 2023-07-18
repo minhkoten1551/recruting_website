@@ -1,17 +1,16 @@
 package com.internship.jobportal.controller;
 
+import com.internship.jobportal.dto.AccountDto;
 import com.internship.jobportal.dto.auth.AuthenticationResponse;
 import com.internship.jobportal.dto.auth.RegisterRequest;
+import com.internship.jobportal.service.AccountService;
 import com.internship.jobportal.service.AuthenticationService;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
 @RestController
 @RequestMapping("/api/v1/accounts")
@@ -22,6 +21,8 @@ import org.springframework.web.bind.annotation.RestController;
 @RequiredArgsConstructor
 public class AccountController {
     private final AuthenticationService authService;
+    private final AccountService accountService;
+
     @PostMapping("/create")
     public ResponseEntity<AuthenticationResponse> register(
             @Valid @RequestBody RegisterRequest request
@@ -30,5 +31,9 @@ public class AccountController {
                 .body(authService.register(request, true));
     }
 
+    @GetMapping
+    public ResponseEntity<AccountDto> getAccounts() {
+        return ResponseEntity.ok(accountService.getAccounts());
+    }
 
 }

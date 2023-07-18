@@ -1,4 +1,4 @@
-package com.internship.jobportal.service;
+package com.internship.jobportal.service.impl;
 
 import com.internship.jobportal.model.auth.Token;
 import com.internship.jobportal.repository.auth.TokenRepository;

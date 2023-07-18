@@ -10,15 +10,6 @@ import java.util.List;
 
 
 @Service
-@RequiredArgsConstructor
-public class RoleService {
-    private final RoleRepository roleRepository;
-    private final RoleMapper roleMapper;
-
-    public List<RoleDto> getSystemRoles() {
-        var roles = roleRepository.findAll();
-        return roleMapper.toRoleDtoList(roles);
-    }
-
-
+public interface RoleService {
+    List<RoleDto> getSystemRoles();
 }
