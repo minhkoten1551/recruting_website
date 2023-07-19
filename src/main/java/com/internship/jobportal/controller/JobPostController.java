@@ -13,6 +13,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.ArrayList;
 import java.util.List;
 
 @RestController
@@ -75,19 +76,20 @@ public class JobPostController {
         List<JobPost> jobPostList;
 
         if (minsalary != null && maxsalary != null) {
-            jobPostList = jobPostRepository.getPostBySalaryRange(minsalary, maxsalary);
+            List<JobPostResponse> jobPostResponseDtoList = jobPostService.getPostBySalaryRange(minsalary, maxsalary);
+            return ResponseEntity.ok(jobPostResponseDtoList);
         } else if (location != null) {
-            jobPostList = jobPostRepository.getPostByLocationName(location);
+            List<JobPostResponse> jobPostResponseDtoList = jobPostService.getPostByLocationName(location);
+            return ResponseEntity.ok(jobPostResponseDtoList);
         } else if (created != null) {
-            jobPostList = jobPostRepository.getPostByCreatedTime(LocalDate.parse(created));
+            List<JobPostResponse> jobPostResponseDtoList = jobPostService.getPostByCreatedDate(LocalDate.parse(created));
+            return ResponseEntity.ok(jobPostResponseDtoList);
         } else if (salary != null) {
-            jobPostList = jobPostRepository.getPostBySalary(salary);
-        } else {
-            jobPostList = jobPostRepository.findAll();
+            List<JobPostResponse> jobPostResponseDtoList = jobPostService.postGetPostBySalary(salary);
+            return ResponseEntity.ok(jobPostResponseDtoList);
         }
 
-        List<JobPostResponse> jobPostResponseDtoList = jobPostMapper.toJobPostToResponseList(jobPostList);
-        return ResponseEntity.ok(jobPostResponseDtoList);
+        return ResponseEntity.ok(new ArrayList<>());        // return blank list if none of the condition satisfied
     }
 
     @PostMapping

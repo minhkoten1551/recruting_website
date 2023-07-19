@@ -1,70 +1,55 @@
 package com.internship.jobportal.model.meeting;
 
 import jakarta.persistence.*;
+import lombok.Getter;
+import lombok.Setter;
 
 import java.util.Date;
-import java.util.List;
 
+@Getter
+@Setter
 @Entity
+@Table(name = "meetings")
 public class Meeting {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @Column(name = "id", updatable = false)
     private long id;
 
-    @Column(nullable = false)
-    private String title;
+    @Column(name = "date")
+    private String date;
 
-    @Column(nullable = false)
-    private Date time;
+    @Column(name = "start_hour")
+    private String startHour;
 
-    private String description;
+    @Column(name = "end_hour")
+    private String endHour;
 
-    @OneToMany(mappedBy = "meeting")
-    List<UserMeeting> userMeetingStatus;
+    @Column(name = "candidate")
+    private String candidateName;
+
+    @Column(name = "position")
+    private String position;
+
+    @Column(name = "interviewer")
+    private String interviewerName;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "status_id")
+    private Status status;
 
     public Meeting(){}
 
-    public Meeting(long id, String title, Date time, String description, List<UserMeeting> userMeetingStatus){
+    public Meeting(String date, String startHour, String endHour,
+                   String candidateName, String position, String interviewerName, Status status){
         super();
-        this.id=id;
-        this.title=title;
-        this.time=time;
-        this.description=description;
-        this.userMeetingStatus=userMeetingStatus;
-    }
-
-    public Long getId(){
-        return id;
-    }
-    public void setId(long id){
-        this.id=id;
-    }
-
-    public String getTitle(){
-        return title;
-    }
-    public void setTitle(String title){
-        this.title=title;
-    }
-
-    public Date getTime(){
-        return time;
-    }
-    public void setTime(Date time){
-        this.time=time;
-    }
-
-    public String getDescription(){
-        return description;
-    }
-    public void setDescription(String description){
-        this.description=description;
-    }
-
-    public List<UserMeeting> getUserMeetingStatus(){
-        return userMeetingStatus;
-    }
-    public void setUserMeetingStatus(List<UserMeeting> userMeetingStatus){
-        this.userMeetingStatus=userMeetingStatus;
+        this.date=date;
+        this.startHour=startHour;
+        this.endHour=endHour;
+        this.candidateName=candidateName;
+        this.position=position;
+        this.interviewerName=interviewerName;
+        this.status = status;
     }
 }
+

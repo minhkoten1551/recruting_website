@@ -1,22 +1,16 @@
 package com.internship.jobportal.controller;
 
 
-import com.internship.jobportal.model.meeting.Meeting;
-import com.internship.jobportal.model.meeting.UserMeeting;
-import com.internship.jobportal.model.meeting.UserMeetingKey;
-import com.internship.jobportal.repository.MeetingRepository;
-import com.internship.jobportal.repository.UserMeetingRepository;
+import com.internship.jobportal.dto.meeting.MeetingRequest;
+import com.internship.jobportal.dto.meeting.MeetingResponse;
 import com.internship.jobportal.service.MeetingService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
-import org.springframework.http.*;
+import org.springframework.beans.factory.annotation.Autowired;
+import jakarta.validation.Valid;
 import org.springframework.web.bind.annotation.*;
-import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
-
-import java.net.URI;
-import java.util.List;
 
 @Tag(
         name = "Meeting endpoints",
@@ -26,26 +20,20 @@ import java.util.List;
 @RequestMapping("/api/v1/meetings")
 @RequiredArgsConstructor
 public class MeetingController {
-    private final MeetingRepository meetingRepository;
-
-    private final UserMeetingRepository userMeetingRepository;
-
-    private final MeetingService meetingService;
+    @Autowired
+    private MeetingService meetingService;
 
     @Operation(
             summary = "Add meeting",
             description = "This endpoint is used for making a new meeting"
     )
     @ApiResponse(
-            responseCode = "400",
-            description = "Bad request"
+            responseCode = "200",
+            description = "Successfully create meeting"
     )
-    @PostMapping(path = "/")
-    private ResponseEntity<Meeting> addMeeting(@RequestBody Meeting meeting){
-        Meeting newlyAddedMeeting = meetingRepository.save(meeting);
-        meetingService.saveNewUserMeeting(meeting, newlyAddedMeeting);
-        URI uri = ServletUriComponentsBuilder.fromCurrentRequest().path("/{uri}").buildAndExpand(newlyAddedMeeting.getId()).toUri();
-        return ResponseEntity.created(uri).build();
+    @PostMapping
+    public MeetingResponse createMeeting(@Valid @RequestBody MeetingRequest request){
+        return meetingService.createMeeting(request);
     }
 
     @Operation(
@@ -53,97 +41,39 @@ public class MeetingController {
             description = "This endpoint is used for getting a existing meeting"
     )
     @ApiResponse(
-            responseCode = "500",
-            description = "Internal server error"
+            responseCode = "200",
+            description = "Successfully find meeting"
     )
     @GetMapping(path="/{id}")
-    public Meeting getMeetings(@PathVariable long id){
-        return meetingRepository.findById(id).get();
+    public MeetingResponse getMeetings(@PathVariable long id){
+        return meetingService.find(id);
     }
 
     @Operation(
-            summary = "User Pending Meeting",
-            description = "This endpoint is used for user pending meeting"
+            summary = "Update Meeting",
+            description = "This endpoint is used for updating existing meeting"
     )
     @ApiResponse(
-            responseCode = "500",
-            description = "Internal server error"
+            responseCode = "200",
+            description = "Successfully edit meeting"
     )
-    @GetMapping(path = "/{username}/pending")
-    public List<Meeting> getPendingMeetings(@PathVariable String username){
-        return meetingService.getMeetings(username, UserMeeting.STATUS_INVITED);
+    @PutMapping(path="/{id}/{status}")
+    public MeetingResponse updateMeetings(@PathVariable Long id, @PathVariable final String status){
+        return meetingService.update(id, status);
     }
 
     @Operation(
-            summary = "User Accept Meeting",
-            description = "This endpoint is used for user accepted meeting"
+            summary = "Delete Meeting",
+            description = "This endpoint is used for deleting meeting"
     )
     @ApiResponse(
-            responseCode = "500",
-            description = "Internal server error"
+            responseCode = "200",
+            description = "SUccessfully delete meeting"
     )
-    @GetMapping(path = "/{username}/accepted")
-    public List<Meeting> getAcceptedMeetings(@PathVariable String username){
-        return meetingService.getMeetings(username, UserMeeting.STATUS_ACCEPTED);
+    @DeleteMapping(path="{id}")
+    public MeetingResponse deleteMeetings(@PathVariable long id){
+        return meetingService.delete(id);
     }
 
-    @Operation(
-            summary = "Meeting Update",
-            description = "This endpoint is used for updating meeting status"
-    )
-    @ApiResponse(
-            responseCode = "500",
-            description = "Internal server error"
-    )
-    @PutMapping(path = "/{username}/meetings/change-status")
-    public ResponseEntity<UserMeeting> updateMeeting(@PathVariable String username,
-             @RequestBody UserMeeting userMeeting) {
-
-        UserMeetingKey key = userMeeting.getId();
-        UserMeeting toUpdate = userMeetingRepository.findById(key).get();
-        toUpdate.setMeetingStatus(userMeeting.getMeetingStatus());
-        UserMeeting updatedUserMeeting = userMeetingRepository.save(toUpdate);
-
-        return new ResponseEntity<>(updatedUserMeeting, HttpStatus.OK);
-    }
-
-    @Operation(
-            summary = "Get user accepted",
-            description = "This endpoint is used for get user accepted"
-    )
-    @ApiResponse(
-            responseCode = "500",
-            description = "Internal server error"
-    )
-    @GetMapping(path = "/{meetingid}/stats/users/accept")
-    public List<String> getUsernamesOfUsersWhoAccepted(@PathVariable long meetingid ){
-        return meetingService.getUsernamesForGivenMeetingStatus(meetingid, UserMeeting.STATUS_ACCEPTED );
-    }
-
-    @Operation(
-            summary = "Get user declined",
-            description = "This endpoint is used for get user declined"
-    )
-    @ApiResponse(
-            responseCode = "500",
-            description = "Internal server error"
-    )
-    @GetMapping(path = "/{meetingid}/stats/users/decline")
-    public List<String> getUsernamesOfUsersWhoDeclined(@PathVariable long meetingid ){
-        return meetingService.getUsernamesForGivenMeetingStatus(meetingid, UserMeeting.STATUS_REJECTED );
-    }
-
-    @Operation(
-            summary = "Get user invited",
-            description = "This endpoint is used for get user invited"
-    )
-    @ApiResponse(
-            responseCode = "500",
-            description = "Internal server error"
-    )
-    @GetMapping(path = "/{meetingid}/stats/users/pend")
-    public List<String> getUsernamesOfUsersWhoPended(@PathVariable long meetingid ){
-        return meetingService.getUsernamesForGivenMeetingStatus(meetingid, UserMeeting.STATUS_INVITED );
-    }
 
 }
