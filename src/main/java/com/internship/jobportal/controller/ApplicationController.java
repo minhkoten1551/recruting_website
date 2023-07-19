@@ -42,7 +42,7 @@ public class ApplicationController {
     @GetMapping(path = "/{ResumeId}")
     public ResponseEntity<ResponseTemplate> getResume(@PathVariable long resumeId) {
         return ResponseEntity.status(HttpStatus.CREATED)
-                .body(applicationService.findPost(resumeId));
+                .body(applicationService.findResume(resumeId));
 
     }
 }

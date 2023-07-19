@@ -1,6 +1,6 @@
 package com.internship.jobportal.dto.application;
 
-import com.internship.jobportal.model.Resume;
+import com.internship.jobportal.model.candidate.Resume;
 import com.internship.jobportal.model.post.JobPost;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
