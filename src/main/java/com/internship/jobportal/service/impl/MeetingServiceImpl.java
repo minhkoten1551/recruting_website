@@ -1,63 +1,78 @@
 package com.internship.jobportal.service.impl;
 
-import com.internship.jobportal.model.User;
+import com.internship.jobportal.dto.meeting.MeetingRequest;
+import com.internship.jobportal.dto.meeting.MeetingResponse;
 import com.internship.jobportal.model.meeting.Meeting;
-import com.internship.jobportal.model.meeting.UserMeeting;
-import com.internship.jobportal.model.meeting.UserMeetingKey;
+import com.internship.jobportal.model.meeting.Status;
 import com.internship.jobportal.repository.MeetingRepository;
-import com.internship.jobportal.repository.UserMeetingRepository;
-import com.internship.jobportal.repository.auth.UserRepository;
+import com.internship.jobportal.repository.StatusRepository;
 import com.internship.jobportal.service.MeetingService;
 import lombok.RequiredArgsConstructor;
+import org.springframework.context.annotation.Primary;
+import org.springframework.data.domain.Example;
 import org.springframework.stereotype.Service;
 
-import java.util.ArrayList;
-import java.util.List;
 @RequiredArgsConstructor
+@Primary
 @Service
 public class MeetingServiceImpl implements MeetingService {
-    private final UserRepository userRepository;
-    private final UserMeetingRepository userMeetingRepository;
     private final MeetingRepository meetingRepository;
-    @Override
-    public List<Meeting> getMeetings(String aUsername, int aMeetingStatus){
-        List<User> users = userRepository.findAllByUsername(aUsername);
-        User relevantUser = users.get(0);
-        List<Meeting> res = new ArrayList<>();
-        List<UserMeeting> pendingUserMeetings = userMeetingRepository.findByMeetingStatus(aMeetingStatus);
+    private final StatusRepository statusRepository;
 
-        for(UserMeeting oneUserMeeting : pendingUserMeetings){
-            UserMeetingKey key = oneUserMeeting.getId();
-            if(key.getUserId() == relevantUser.getId())
-                res.add(meetingRepository.findById(key.getMeetingId()).get());
-        }
-        return res;
-    }
-    @Override
-    public void saveNewUserMeeting(Meeting meetingRaw, Meeting meetingInDatabase){
-        List<UserMeeting> userMeetingStatus = meetingRaw.getUserMeetingStatus();
-        for(UserMeeting oneUserMeeting : userMeetingStatus){
-            User user = oneUserMeeting.getUser();
-            UserMeetingKey key = new UserMeetingKey(user.getId(), meetingInDatabase.getId());
-            //If meeting has at least one attendee, the meeting's status for that attendee should be set to invited
-            UserMeeting toSave = new UserMeeting(key, user, meetingInDatabase, UserMeeting.STATUS_INVITED);
-            userMeetingRepository.save(toSave);
-        }
+    public MeetingResponse createMeeting(MeetingRequest request) {
+        Status status = findStatus(request.status);
+        final Meeting meeting = new Meeting(
+                request.title,
+                request.assignedFullName,
+                request.candidateName,
+                request.time,
+                request.description,
+                status
+        );
+        return from(meetingRepository.save(meeting));
     }
 
-    @Override
-    public List<String> getUsernamesForGivenMeetingStatus(long meetingId, int meetingStatus){
-        ArrayList<String> res = new ArrayList<>();
-        Meeting relevantMeeting = meetingRepository.findById( meetingId ).get();
+    public MeetingResponse find(long id){
+        return from(
+                meetingRepository
+                        .findById(id)
+                        .orElseThrow(() -> new IllegalArgumentException(String.format("Unknown id %s", id)))
+        );
+    }
 
-        List<UserMeeting> relevantUserMeetings = this.userMeetingRepository.findByMeeting( relevantMeeting );
+    public MeetingResponse update(long id, String status){
+        Meeting foundMeeting = meetingRepository
+                .findById(id)
+                .orElseThrow(() -> new IllegalArgumentException(String.format("Unknown id %s", id)));
+        foundMeeting.setStatus(findStatus(status));
+        return from(meetingRepository.save(foundMeeting));
+    }
 
-        for( UserMeeting userMeeting: relevantUserMeetings ) {
-            if( userMeeting.getMeetingStatus() == meetingStatus ) {
-                User relevantUser = userMeeting.getUser();
-                res.add( relevantUser.getUsername() );
-            }
-        }
-        return res;
+    public MeetingResponse delete(final Long id) {
+        final Meeting foundMeeting = meetingRepository
+                .findById(id)
+                .orElseThrow(() -> new IllegalArgumentException(String.format("Unknown id %s", id)));
+
+        meetingRepository.delete(foundMeeting);
+
+        return from(foundMeeting);
+    }
+
+    public Status findStatus(String status) {
+        return statusRepository
+                .findOne(Example.of(new Status(status)))
+                .orElseThrow(() -> new IllegalArgumentException(String.format("Unknown status %s", status)));
+    }
+
+    private static MeetingResponse from(Meeting meeting){
+        return new MeetingResponse(
+                meeting.getId(),
+                meeting.getTitle(),
+                meeting.getAssignedFullName(),
+                meeting.getCandidateName(),
+                meeting.getTime(),
+                meeting.getDescription(),
+                meeting.getStatus().getStatus()
+        );
     }
 }

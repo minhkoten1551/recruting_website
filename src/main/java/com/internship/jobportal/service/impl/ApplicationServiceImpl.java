@@ -5,10 +5,12 @@ import com.internship.jobportal.model.cv.Application;
 import com.internship.jobportal.repository.ApplicationRepository;
 import com.internship.jobportal.service.ApplicationService;
 import lombok.RequiredArgsConstructor;
+import org.springframework.context.annotation.Primary;
 import org.springframework.stereotype.Service;
 
 
 @RequiredArgsConstructor
+@Primary
 @Service
 public class ApplicationServiceImpl implements ApplicationService {
     private final ApplicationRepository applicationRepository;

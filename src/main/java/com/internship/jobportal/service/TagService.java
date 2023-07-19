@@ -4,7 +4,6 @@ import com.internship.jobportal.dto.TagDto;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
-
 public interface TagService {
 
   List<TagDto> getTags();

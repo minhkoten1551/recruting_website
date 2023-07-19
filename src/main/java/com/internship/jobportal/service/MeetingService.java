@@ -1,19 +1,20 @@
 package com.internship.jobportal.service;
 
-import com.internship.jobportal.model.User;
+import com.internship.jobportal.dto.meeting.MeetingRequest;
+import com.internship.jobportal.dto.meeting.MeetingResponse;
 import com.internship.jobportal.model.meeting.Meeting;
-import com.internship.jobportal.model.meeting.UserMeeting;
-import com.internship.jobportal.model.meeting.UserMeetingKey;
+import com.internship.jobportal.model.meeting.Status;
 import com.internship.jobportal.repository.MeetingRepository;
-import com.internship.jobportal.repository.UserMeetingRepository;
-import com.internship.jobportal.repository.auth.UserRepository;
-import java.util.ArrayList;
-import java.util.List;
+import com.internship.jobportal.repository.StatusRepository;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Example;
 import org.springframework.stereotype.Service;
 
 public interface MeetingService {
-    List<Meeting> getMeetings(String aUsername, int aMeetingStatus);
-    void saveNewUserMeeting(Meeting meetingRaw, Meeting meetingInDatabase);
-    List<String> getUsernamesForGivenMeetingStatus(long meetingId, int meetingStatus);
+    MeetingResponse createMeeting(MeetingRequest request);
+    MeetingResponse find(long id);
+    MeetingResponse update(long id, String status);
+    MeetingResponse delete(final Long id);
+    Status findStatus(String status);
 }
+

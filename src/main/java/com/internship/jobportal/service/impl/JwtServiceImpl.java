@@ -12,6 +12,7 @@ import io.jsonwebtoken.security.Keys;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.context.annotation.Primary;
 import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.stereotype.Service;
@@ -23,6 +24,7 @@ import java.util.Map;
 import java.util.function.Function;
 @RequiredArgsConstructor
 @Service
+@Primary
 public class JwtServiceImpl implements JwtService {
     @Value("${application.security.jwt.secret-key}")
     private String SECRET_KEY;
@@ -30,6 +32,7 @@ public class JwtServiceImpl implements JwtService {
     private Long jwtExpiration;
     @Value("${application.security.jwt.refresh-token.expiration}")
     private Long refreshExpiration;
+
     private final UserRepository userRepository;
 
     // Retrieve username from token

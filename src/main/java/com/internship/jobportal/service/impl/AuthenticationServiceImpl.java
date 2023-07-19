@@ -1,5 +1,6 @@
 package com.internship.jobportal.service.impl;
 
+import com.internship.jobportal.dto.ResponseTemplate;
 import com.internship.jobportal.dto.auth.AuthenticationRequest;
 import com.internship.jobportal.dto.auth.AuthenticationResponse;
 import com.internship.jobportal.dto.auth.RegisterRequest;
@@ -15,6 +16,9 @@ import com.internship.jobportal.service.AuthenticationService;
 import com.internship.jobportal.service.JwtService;
 import io.jsonwebtoken.ExpiredJwtException;
 import lombok.RequiredArgsConstructor;
+import org.springframework.context.annotation.Primary;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.HttpStatusCode;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
@@ -30,6 +34,7 @@ import java.util.Optional;
 import static org.springframework.http.HttpHeaders.AUTHORIZATION;
 
 @RequiredArgsConstructor
+@Primary
 @Service
 public class AuthenticationServiceImpl implements AuthenticationService {
     private final UserRepository userRepository;
@@ -39,17 +44,8 @@ public class AuthenticationServiceImpl implements AuthenticationService {
     private final UserMapper userMapper;
     private final PasswordEncoder passwordEncoder;
 
-    /**
-     * Register for a new account
-     *
-     * @param request    information of account to be created
-     * @param isInternal false once register is invoked for a standard (external) account. Otherwise, true
-     * @return AuthenticationResponse access token and refresh token for the new account
-     * @throws ExistingException    if username or email is not already registered
-     * @throws InvalidRoleException the assigned role is an external role while isInternal=true
-     * @author Le Thanh
-     */
-    public AuthenticationResponse register(RegisterRequest request, boolean isInternal) {
+
+    public ResponseTemplate<AuthenticationResponse> register(RegisterRequest request, boolean isInternal) {
         User user = userMapper.toUser(request);
         if (isInternal && user.getRoles().contains("Candidate")) {
             throw new InvalidRoleException("Candidate is not an internal account");
@@ -68,10 +64,15 @@ public class AuthenticationServiceImpl implements AuthenticationService {
         User savedUser = userRepository.save(user);
         var refreshToken = jwtService.generateRefreshToken(user);
         saveTokenAndUser(jwtToken, savedUser);
-
-        return AuthenticationResponse.builder()
+        var auth = AuthenticationResponse.builder()
                 .token(jwtToken)
                 .refreshToken(refreshToken)
+                .user(userMapper.toUserDto(savedUser))
+                .build();
+        return ResponseTemplate.<AuthenticationResponse>builder()
+                .code(HttpStatus.CREATED.value())
+                .messages("Successfully Registered")
+                .result(auth)
                 .build();
     }
 
@@ -108,12 +109,6 @@ public class AuthenticationServiceImpl implements AuthenticationService {
                 .build();
     }
 
-    /**
-     * Return a new token for user with the valid refresh token
-     *
-     * @throws BadCredentialsException thrown by isTokenValid()
-     * @throws ExpiredJwtException     thrown by isTokenValid()
-     */
     public Optional<AuthenticationResponse> refreshToken(WebRequest request)
             throws IOException, BadCredentialsException, ExpiredJwtException {
         final String authHeader = request.getHeader(AUTHORIZATION);
