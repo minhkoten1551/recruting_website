@@ -1,9 +1,13 @@
 package com.intership.jobportal.model.meeting;
 
 import jakarta.persistence.*;
+import lombok.Getter;
+import lombok.Setter;
 
 import java.util.Date;
 
+@Getter
+@Setter
 @Entity
 @Table(name = "meetings")
 public class Meeting {
@@ -12,14 +16,23 @@ public class Meeting {
     @Column(name = "id", updatable = false)
     private long id;
 
-    @Column(name = "meeting_title")
-    private String title;
-
     @Column(name = "date")
-    private Date time;
+    private String date;
 
-    @Column(name = "meeting_description")
-    private String description;
+    @Column(name = "startHour")
+    private String startHour;
+
+    @Column(name = "endHour")
+    private String endHour;
+
+    @Column(name = "candidate")
+    private String candidateName;
+
+    @Column(name = "position")
+    private String position;
+
+    @Column(name = "interviewer")
+    private String interviewerName;
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "status_id")
@@ -27,46 +40,17 @@ public class Meeting {
 
     public Meeting(){}
 
-    public Meeting(String title, Date time, String description, Status status){
+    public Meeting(String date, String startHour, String endHour,
+                   String candidateName, String position, String interviewerName, Status status){
         super();
-        this.title=title;
-        this.time=time;
-        this.description=description;
-        this.status = status;
-    }
-
-    public Long getId(){
-        return id;
-    }
-    public void setId(long id){
-        this.id=id;
-    }
-
-    public String getTitle(){
-        return title;
-    }
-    public void setTitle(String title){
-        this.title=title;
-    }
-
-    public Date getTime(){
-        return time;
-    }
-    public void setTime(Date time){
-        this.time=time;
-    }
-
-    public String getDescription(){
-        return description;
-    }
-    public void setDescription(String description){
-        this.description=description;
-    }
-
-    public Status getStatus(){
-        return status;
-    }
-    public void setStatus(Status status){
+        this.date=date;
+        this.startHour=startHour;
+        this.endHour=endHour;
+        this.candidateName=candidateName;
+        this.position=position;
+        this.interviewerName=interviewerName;
         this.status = status;
     }
 }
+
+

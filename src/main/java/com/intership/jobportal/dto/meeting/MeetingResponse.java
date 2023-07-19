@@ -14,9 +14,12 @@ import java.util.Date;
 public class MeetingResponse{
 
     public long id;
-    public String title;
-    public Date time;
-    public String description;
+    public String date;
+    public String startHour;
+    public String endHour;
+    public String candidateName;
+    public String position;
+    public String interviewerName;
     public String status;
 
 }
