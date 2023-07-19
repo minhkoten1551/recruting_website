@@ -38,9 +38,10 @@ public class MeetingController {
     @ApiResponse(
             responseCode = "400",
             description = """
-            - Date must not be blank
-            - StartHour must not be blank
-            - EndHour must not be blank
+            - Date must not be null
+            - Date must be a future date
+            - StartHour must not be null
+            - EndHour must not be null
             - CandidateName must not be blank
             - Position must not be blank
             - InterviewerName must not be blank

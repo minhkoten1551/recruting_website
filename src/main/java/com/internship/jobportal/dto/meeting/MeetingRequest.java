@@ -6,6 +6,8 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
+import java.time.LocalDate;
+import java.time.LocalTime;
 import java.util.Date;
 
 @Getter
@@ -14,14 +16,15 @@ import java.util.Date;
 @AllArgsConstructor
 
 public class MeetingRequest{
-    @NotBlank
-    public String date;
+    @NotNull
+    @Future
+    public LocalDate date;
 
-    @NotBlank
-    public String startHour;
+    @NotNull
+    public LocalTime startHour;
 
-    @NotBlank
-    public String endHour;
+    @NotNull
+    public LocalTime endHour;
 
     @NotBlank
     public String candidateName;
