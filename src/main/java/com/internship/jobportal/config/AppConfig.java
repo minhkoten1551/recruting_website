@@ -1,12 +1,8 @@
 package com.internship.jobportal.config;
 
 
-import com.internship.jobportal.dto.auth.RegisterRequest;
-import com.internship.jobportal.dto.auth.SimpleRoleDto;
 import com.internship.jobportal.repository.auth.UserRepository;
-import com.internship.jobportal.service.AuthenticationService;
 import lombok.RequiredArgsConstructor;
-import org.springframework.boot.CommandLineRunner;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.security.authentication.AuthenticationManager;
@@ -18,17 +14,11 @@ import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 
-import java.util.List;
-import java.util.Set;
-
 @Configuration
 @RequiredArgsConstructor
 public class AppConfig {
-
     private final UserRepository userRepository;
 
-//    @Value("${application.security.default-user.admin}")
-//    private String defaultAdmin;
     @Bean
     public UserDetailsService userDetailsService() {
         return (email) -> userRepository.findByEmailOrUsername(email, email)

@@ -1,5 +1,6 @@
 package com.internship.jobportal.model.cv;
 
+import com.internship.jobportal.model.candidate.Resume;
 import jakarta.persistence.*;
 import com.internship.jobportal.model.post.JobPost;
 @Entity
@@ -14,7 +15,7 @@ public class Application {
     private JobPost jobPost;
 
     @OneToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "cv_id")
-    private CV cv;
+    @JoinColumn(name = "resume_id")
+    private Resume resume;
 
 }

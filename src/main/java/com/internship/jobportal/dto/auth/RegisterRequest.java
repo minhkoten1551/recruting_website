@@ -45,7 +45,7 @@ public class RegisterRequest {
             description = "password must be contains at least one capital letter, and one digit and has minimum length of 8 characters"
     )
     @Pattern(regexp = "^(?=.*[A-Z]).{6,}$",
-            message = " Password must be at least 8 characters, contain at least one digit one lowercase letter, one uppercase letter, one special character, and no whitespace. ")
+            message = " Password must be at least 8 characters, contain at least one digit one lowercase letter, one uppercase letter, and no whitespace. ")
     private String password;
 
     @Schema(
@@ -62,11 +62,8 @@ public class RegisterRequest {
     @Pattern(regexp = "/(03|05|07|08|09|01[2|6|8|9])+([0-9]{8})\\b/",
             message = "${validatedValue} is not a valid Vietnamese phone-number")
     private String phoneNumber;
-    //  FIXME
-//  consider the Register request from a user as Guest
-//  and the Register request from an admin
     @Schema(
-            description = "Roles attatched to the new account." +
+            description = "Roles attached to the new account." +
                     "If the field is left null, the default role is CANDIDATE"
     )
     @Nullable

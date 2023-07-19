@@ -9,7 +9,6 @@ import org.mapstruct.Mapping;
 @Mapper(componentModel = "spring", uses = {RoleMapper.class})
 public interface UserMapper {
 
-    @Mapping(source ="username", target = "username")
     UserDto toUserDto(User user);
     User toUser(RegisterRequest request);
 }

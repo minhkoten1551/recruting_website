@@ -6,10 +6,12 @@ import com.internship.jobportal.model.auth.Permission;
 import com.internship.jobportal.repository.auth.PermissionRepository;
 import com.internship.jobportal.service.PermissionService;
 import lombok.RequiredArgsConstructor;
+import org.springframework.context.annotation.Primary;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
 @RequiredArgsConstructor
+@Primary
 @Service
 public class PermissionServiceImpl implements PermissionService {
     private final PermissionRepository permissionRepository;

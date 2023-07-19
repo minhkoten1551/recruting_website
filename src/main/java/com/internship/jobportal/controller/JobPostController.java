@@ -7,7 +7,6 @@ import com.internship.jobportal.model.post.JobPost;
 import com.internship.jobportal.repository.JobPostRepository;
 import com.internship.jobportal.service.JobPostService;
 import java.time.LocalDate;
-
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -16,9 +15,9 @@ import org.springframework.web.bind.annotation.*;
 import java.util.ArrayList;
 import java.util.List;
 
+@RequiredArgsConstructor
 @RestController
 @RequestMapping("/api/v1/job-posts")
-@RequiredArgsConstructor
 public class JobPostController {
 
     private final JobPostService jobPostService;

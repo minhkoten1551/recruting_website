@@ -9,13 +9,15 @@ import com.internship.jobportal.repository.TagRepository;
 import com.internship.jobportal.service.TagService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.annotation.Primary;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
 import java.util.stream.Collectors;
 
-@Service
+@Primary
 @RequiredArgsConstructor
+@Service
 public class TagServiceImpl implements TagService {
 
     private final TagRepository tagRepository;
