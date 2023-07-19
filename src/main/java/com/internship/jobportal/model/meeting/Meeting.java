@@ -19,10 +19,10 @@ public class Meeting {
     @Column(name = "date")
     private String date;
 
-    @Column(name = "startHour")
+    @Column(name = "start_hour")
     private String startHour;
 
-    @Column(name = "endHour")
+    @Column(name = "end_hour")
     private String endHour;
 
     @Column(name = "candidate")
