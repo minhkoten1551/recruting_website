@@ -15,12 +15,16 @@ import org.springframework.stereotype.Service;
 @RequiredArgsConstructor
 @Service
 public class MeetingServiceImpl implements MeetingService {
-
-    @Autowired
     private final MeetingRepository meetingRepository;
-
-    @Autowired
     private final StatusRepository statusRepository;
+
+    /**
+     * Create new meeting
+     * @param request   information of meeting to be created
+     * @return from     access MeetingResponse for new meeting
+     * @throws IllegalArgumentException the status is an external status
+     * @author Tuan Nghiep
+     */
 
     public MeetingResponse createMeeting(MeetingRequest request) {
         Status status = findStatus(request.status);
