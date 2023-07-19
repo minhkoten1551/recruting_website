@@ -47,30 +47,45 @@ public class MeetingServiceImpl implements MeetingService {
                 .build();
     }
 
-    public MeetingResponse find(long id){
-        return from(
+    public ResponseTemplate<MeetingResponse> find(long id){
+        var findMeeting = from(
                 meetingRepository
                         .findById(id)
                         .orElseThrow(() -> new IllegalArgumentException(String.format("Unknown id %s", id)))
         );
+        return ResponseTemplate.<MeetingResponse>builder()
+                .code(HttpStatus.CREATED.value())
+                .messages("Successfully found")
+                .data(findMeeting)
+                .build();
     }
 
-    public MeetingResponse update(long id, String status){
+    public ResponseTemplate<MeetingResponse> update(long id, String status){
         Meeting foundMeeting = meetingRepository
                 .findById(id)
                 .orElseThrow(() -> new IllegalArgumentException(String.format("Unknown id %s", id)));
         foundMeeting.setStatus(findStatus(status));
-        return from(meetingRepository.save(foundMeeting));
+        var updateMeeting = from(meetingRepository.save(foundMeeting));
+        return ResponseTemplate.<MeetingResponse>builder()
+                .code(HttpStatus.CREATED.value())
+                .messages("Successfully updated")
+                .data(updateMeeting)
+                .build();
     }
 
-    public MeetingResponse delete(final Long id) {
+    public ResponseTemplate<MeetingResponse> delete(final Long id) {
         final Meeting foundMeeting = meetingRepository
                 .findById(id)
                 .orElseThrow(() -> new IllegalArgumentException(String.format("Unknown id %s", id)));
 
         meetingRepository.delete(foundMeeting);
 
-        return from(foundMeeting);
+        var deleteMeeting = from(foundMeeting);
+        return ResponseTemplate.<MeetingResponse>builder()
+                .code(HttpStatus.CREATED.value())
+                .messages("Successfully deleted")
+                .data(deleteMeeting)
+                .build();
     }
 
     public Status findStatus(String status) {

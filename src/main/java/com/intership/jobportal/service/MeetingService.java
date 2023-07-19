@@ -10,11 +10,11 @@ import org.springframework.stereotype.Service;
 public interface MeetingService {
     ResponseTemplate<MeetingResponse> createMeeting(MeetingRequest request);
 
-    MeetingResponse find(long id);
+    ResponseTemplate<MeetingResponse> find(long id);
 
-    MeetingResponse update(long id, String status);
+    ResponseTemplate<MeetingResponse> update(long id, String status);
 
-    MeetingResponse delete(final Long id);
+    ResponseTemplate<MeetingResponse> delete(final Long id);
 
     Status findStatus(String status);
 

@@ -3,7 +3,6 @@ package com.intership.jobportal.controller;
 
 import com.intership.jobportal.dto.ResponseTemplate;
 import com.intership.jobportal.dto.meeting.MeetingRequest;
-import com.intership.jobportal.dto.meeting.MeetingResponse;
 import com.intership.jobportal.service.MeetingService;
 import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -25,18 +24,21 @@ public class MeetingController {
     }
 
     @GetMapping(path="/{id}")
-    public MeetingResponse getMeetings(@PathVariable long id){
-        return meetingService.find(id);
+    public ResponseEntity<ResponseTemplate> getMeetings(@PathVariable long id){
+        return ResponseEntity.status(HttpStatus.CREATED)
+                .body(meetingService.find(id));
     }
 
     @PutMapping(path="/{id}/{status}")
-    public MeetingResponse updateMeetings(@PathVariable Long id, @PathVariable final String status){
-        return meetingService.update(id, status);
+    public ResponseEntity<ResponseTemplate> updateMeetings(@PathVariable Long id, @PathVariable final String status){
+        return ResponseEntity.status(HttpStatus.CREATED)
+                .body(meetingService.update(id, status));
     }
 
     @DeleteMapping(path="{id}")
-    public MeetingResponse deleteMeetings(@PathVariable long id){
-        return meetingService.delete(id);
+    public ResponseEntity<ResponseTemplate> deleteMeetings(@PathVariable long id){
+        return ResponseEntity.status(HttpStatus.CREATED)
+                .body(meetingService.delete(id));
     }
 
 }
