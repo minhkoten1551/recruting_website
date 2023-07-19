@@ -2,9 +2,7 @@ package com.internship.jobportal.controller;
 
 import com.internship.jobportal.dto.post.JobPostRequest;
 import com.internship.jobportal.dto.post.JobPostResponse;
-import com.internship.jobportal.mapper.JobPostMapper;
 import com.internship.jobportal.model.post.JobPost;
-import com.internship.jobportal.repository.JobPostRepository;
 import com.internship.jobportal.service.JobPostService;
 import java.time.LocalDate;
 import lombok.RequiredArgsConstructor;
@@ -21,8 +19,6 @@ import java.util.List;
 public class JobPostController {
 
     private final JobPostService jobPostService;
-    private final JobPostRepository jobPostRepository;
-    private final JobPostMapper jobPostMapper;
 
     @GetMapping
     public ResponseEntity<List<JobPostResponse>> getJobPosts(
