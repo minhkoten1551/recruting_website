@@ -32,7 +32,7 @@ public class MeetingRequest{
     @NotBlank
     public String interviewerName;
 
-    @Pattern(regexp = "Open|Taken")
+    @Pattern(regexp = "Scheduled|Completed|Canceled")
     public String status;
 
 }
