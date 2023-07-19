@@ -2,80 +2,20 @@ package com.internship.jobportal.service;
 
 import com.internship.jobportal.dto.meeting.MeetingRequest;
 import com.internship.jobportal.dto.meeting.MeetingResponse;
-import com.internship.jobportal.model.meeting.Meeting;
 import com.internship.jobportal.model.meeting.Status;
-import com.internship.jobportal.repository.MeetingRepository;
-import com.internship.jobportal.repository.StatusRepository;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.data.domain.Example;
 import org.springframework.stereotype.Service;
 
 @Service
-public class MeetingService {
+public interface MeetingService {
+    MeetingResponse createMeeting(MeetingRequest request);
 
-    @Autowired
-    private MeetingRepository meetingRepository;
+    MeetingResponse find(long id);
 
-    @Autowired
-    private StatusRepository statusRepository;
+    MeetingResponse update(long id, String status);
 
-    public MeetingResponse createMeeting(MeetingRequest request) {
-        Status status = findStatus(request.status);
-        final Meeting meeting = new Meeting(
-                request.date,
-                request.startHour,
-                request.endHour,
-                request.candidateName,
-                request.position,
-                request.interviewerName,
-                status
-        );
-        return from(meetingRepository.save(meeting));
-    }
+    MeetingResponse delete(final Long id);
 
-    public MeetingResponse find(long id){
-        return from(
-                meetingRepository
-                        .findById(id)
-                        .orElseThrow(() -> new IllegalArgumentException(String.format("Unknown id %s", id)))
-        );
-    }
+    Status findStatus(String status);
 
-    public MeetingResponse update(long id, String status){
-        Meeting foundMeeting = meetingRepository
-                .findById(id)
-                .orElseThrow(() -> new IllegalArgumentException(String.format("Unknown id %s", id)));
-        foundMeeting.setStatus(findStatus(status));
-        return from(meetingRepository.save(foundMeeting));
-    }
-
-    public MeetingResponse delete(final Long id) {
-        final Meeting foundMeeting = meetingRepository
-                .findById(id)
-                .orElseThrow(() -> new IllegalArgumentException(String.format("Unknown id %s", id)));
-
-        meetingRepository.delete(foundMeeting);
-
-        return from(foundMeeting);
-    }
-
-    public Status findStatus(String status) {
-        return statusRepository
-                .findOne(Example.of(new Status(status)))
-                .orElseThrow(() -> new IllegalArgumentException(String.format("Unknown status %s", status)));
-    }
-
-    private static MeetingResponse from(Meeting meeting){
-        return new MeetingResponse(
-                meeting.getId(),
-                meeting.getDate(),
-                meeting.getStartHour(),
-                meeting.getEndHour(),
-                meeting.getCandidateName(),
-                meeting.getPosition(),
-                meeting.getInterviewerName(),
-                meeting.getStatus().getStatus()
-        );
-    }
 }
 
