@@ -1,5 +1,6 @@
 package com.intership.jobportal.service.impl;
 
+import com.intership.jobportal.dto.ResponseTemplate;
 import com.intership.jobportal.dto.meeting.MeetingRequest;
 import com.intership.jobportal.dto.meeting.MeetingResponse;
 import com.intership.jobportal.model.meeting.Meeting;
@@ -8,8 +9,8 @@ import com.intership.jobportal.repository.MeetingRepository;
 import com.intership.jobportal.repository.StatusRepository;
 import com.intership.jobportal.service.MeetingService;
 import lombok.RequiredArgsConstructor;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Example;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 
 @RequiredArgsConstructor
@@ -20,13 +21,14 @@ public class MeetingServiceImpl implements MeetingService {
 
     /**
      * Create new meeting
-     * @param request   information of meeting to be created
+     *
+     * @param request information of meeting to be created
      * @return from     access MeetingResponse for new meeting
      * @throws IllegalArgumentException the status is an external status
      * @author Tuan Nghiep
      */
 
-    public MeetingResponse createMeeting(MeetingRequest request) {
+    public ResponseTemplate<MeetingResponse> createMeeting(MeetingRequest request) {
         Status status = findStatus(request.status);
         final Meeting meeting = new Meeting(
                 request.date,
@@ -37,7 +39,12 @@ public class MeetingServiceImpl implements MeetingService {
                 request.interviewerName,
                 status
         );
-        return from(meetingRepository.save(meeting));
+        var create = from(meetingRepository.save(meeting));
+        return ResponseTemplate.<MeetingResponse>builder()
+                .code(HttpStatus.CREATED.value())
+                .messages("Successfully created")
+                .data(create)
+                .build();
     }
 
     public MeetingResponse find(long id){
