@@ -19,15 +19,6 @@ public class MeetingServiceImpl implements MeetingService {
     private final MeetingRepository meetingRepository;
     private final StatusRepository statusRepository;
 
-    /**
-     * Create new meeting
-     *
-     * @param request information of meeting to be created
-     * @return from     access MeetingResponse for new meeting
-     * @throws IllegalArgumentException the status is an external status
-     * @author Tuan Nghiep
-     */
-
     public ResponseTemplate<MeetingResponse> createMeeting(MeetingRequest request) {
         Status status = findStatus(request.status);
         final Meeting meeting = new Meeting(
@@ -91,7 +82,8 @@ public class MeetingServiceImpl implements MeetingService {
     public Status findStatus(String status) {
         return statusRepository
                 .findOne(Example.of(new Status(status)))
-                .orElseThrow(() -> new IllegalArgumentException(String.format("Unknown status %s", status)));
+                .orElseThrow(() -> new IllegalArgumentException(
+                        String.format("Unknown status %s", status,", must be match with either Scheduled, Completed or Canceled")));
     }
 
     private static MeetingResponse from(Meeting meeting){
