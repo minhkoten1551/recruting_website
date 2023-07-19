@@ -15,19 +15,22 @@ import java.util.Date;
 
 public class MeetingRequest{
     @NotBlank
-    public String title;
+    public String date;
 
     @NotBlank
-    public String assignedFullName;
+    public String startHour;
+
+    @NotBlank
+    public String endHour;
 
     @NotBlank
     public String candidateName;
 
-    @NotNull
-    public Date time;
+    @NotBlank
+    public String position;
 
     @NotBlank
-    public String description;
+    public String interviewerName;
 
     @Pattern(regexp = "Open|Taken")
     public String status;

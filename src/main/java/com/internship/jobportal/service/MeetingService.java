@@ -22,11 +22,12 @@ public class MeetingService {
     public MeetingResponse createMeeting(MeetingRequest request) {
         Status status = findStatus(request.status);
         final Meeting meeting = new Meeting(
-                request.title,
-                request.assignedFullName,
+                request.date,
+                request.startHour,
+                request.endHour,
                 request.candidateName,
-                request.time,
-                request.description,
+                request.position,
+                request.interviewerName,
                 status
         );
         return from(meetingRepository.save(meeting));
@@ -67,11 +68,12 @@ public class MeetingService {
     private static MeetingResponse from(Meeting meeting){
         return new MeetingResponse(
                 meeting.getId(),
-                meeting.getTitle(),
-                meeting.getAssignedFullName(),
+                meeting.getDate(),
+                meeting.getStartHour(),
+                meeting.getEndHour(),
                 meeting.getCandidateName(),
-                meeting.getTime(),
-                meeting.getDescription(),
+                meeting.getPosition(),
+                meeting.getInterviewerName(),
                 meeting.getStatus().getStatus()
         );
     }
