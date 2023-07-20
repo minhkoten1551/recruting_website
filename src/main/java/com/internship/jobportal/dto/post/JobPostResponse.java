@@ -15,7 +15,6 @@ import lombok.Setter;
 @NoArgsConstructor
 @AllArgsConstructor
 public class JobPostResponse implements Serializable {
-
     private Long id;
     private String jobTitle;
     private String jobDescription;

@@ -5,25 +5,21 @@ import com.internship.jobportal.model.auth.Token;
 import com.internship.jobportal.model.contanst.Gender;
 import com.internship.jobportal.model.post.JobPost;
 import jakarta.persistence.*;
-import lombok.AllArgsConstructor;
-import lombok.Builder;
-import lombok.Data;
-import lombok.NoArgsConstructor;
+import lombok.*;
 import org.hibernate.annotations.CreationTimestamp;
 import org.hibernate.annotations.UpdateTimestamp;
+import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.userdetails.UserDetails;
 
 import java.time.LocalDate;
-import java.util.ArrayList;
-import java.util.Collection;
-import java.util.List;
-import java.util.Set;
-import java.util.stream.Collectors;
+import java.time.LocalDateTime;
+import java.util.*;
 
 @Entity
-@Data
+@Getter
+@Setter
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder
@@ -55,6 +51,8 @@ public class User implements UserDetails {
     @Column(name = "last_name", nullable = false)
     private String lastName;
 
+    @DateTimeFormat(pattern="dd/MM/yyyy")
+    private Date dob;
 
     // Optional fields----------------------------------------------------------------
     @Column(name = "email_notfi_enabled")
@@ -96,15 +94,19 @@ public class User implements UserDetails {
     )
     private Set<Role> roles;
 
-    @OneToMany(mappedBy = "user")
-    private List<UserMeeting> userMeetingStatus;
-
     // UserDetails implementations--------------------------------------------------------------
     @Override
     public Collection<? extends GrantedAuthority> getAuthorities() {
-        return roles.stream()
-                .map(role -> new SimpleGrantedAuthority(role.getName()))
-                .collect(Collectors.toList());
+        var authorities = new ArrayList<SimpleGrantedAuthority>();
+        for(var role : roles){
+            authorities.add(new SimpleGrantedAuthority("ROLE_" + role.getName()));
+            role.getPermissions().forEach(
+                    permission -> {
+                        authorities.add(new SimpleGrantedAuthority(permission.getCode()));
+                    }
+            );
+        }
+        return authorities;
     }
 
     @Override

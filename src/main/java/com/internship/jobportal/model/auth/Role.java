@@ -28,8 +28,8 @@ public class Role {
             cascade = CascadeType.ALL)
     @JoinTable(
             name = "roles_permissions",
-            joinColumns = @JoinColumn(name = "_role", referencedColumnName = "id"),
-            inverseJoinColumns = @JoinColumn(name = "_permission", referencedColumnName = "id")
+            joinColumns = @JoinColumn(name = "role_id", referencedColumnName = "id"),
+            inverseJoinColumns = @JoinColumn(name = "permission_id", referencedColumnName = "id")
     )
     private List<Permission> permissions;
 

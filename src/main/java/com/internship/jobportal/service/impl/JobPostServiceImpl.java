@@ -12,39 +12,30 @@ import com.internship.jobportal.repository.TagRepository;
 import com.internship.jobportal.repository.auth.UserRepository;
 import com.internship.jobportal.service.JobPostService;
 import com.internship.jobportal.model.post.JobPost;
+
 import java.time.LocalDate;
-import java.util.Optional;
-import org.springframework.beans.factory.annotation.Autowired;
+
+import lombok.RequiredArgsConstructor;
+import org.springframework.context.annotation.Primary;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
 import java.util.stream.Collectors;
-
+@RequiredArgsConstructor
+@Primary
 @Service
 public class JobPostServiceImpl implements JobPostService {
-
     private final JobPostRepository jobPostRepository;
     private final TagRepository tagRepository;
     private final JobPostMapper jobPostMapper;
     private final OfficeLocationMapper officeLocationMapper;
     private final UserRepository userRepository;
-
-    @Autowired
-    public JobPostServiceImpl(
-        JobPostRepository jobPostRepository, TagRepository tagRepository,
-        JobPostMapper jobPostMapper, OfficeLocationMapper officeLocationMapper,
-        UserRepository userRepository
-    ) {
-        this.jobPostRepository = jobPostRepository;
-        this.tagRepository = tagRepository;
-        this.jobPostMapper = jobPostMapper;
-        this.officeLocationMapper = officeLocationMapper;
-        this.userRepository = userRepository;
-    }
 
     public List<JobPostResponse> getJobPosts(int page, int size) {
         Sort sortByCreatedDate = Sort.by(Sort.Direction.DESC, "createdAt");
@@ -111,11 +102,9 @@ public class JobPostServiceImpl implements JobPostService {
     ) {
         List<Tag> tags = tagRepository.findAllById(tagIds);
         JobPost jobPost = jobPostMapper.toJobPostEntity(jobPostRequest);
-        // TODO: Retrieve account information from the authenticated user's session and set it to the job post
-        // Get a user for testing
-        Optional<User> user = userRepository.findById(1L);
-
-        jobPost.setPostedBy(user.get());
+        Authentication auth = SecurityContextHolder.getContext().getAuthentication();
+        var user = ((User) auth.getPrincipal());
+        jobPost.setPostedBy(user);
         LocalDate now = LocalDate.now();
         jobPost.setCreatedAt(now);
         jobPost.setUpdatedAt(now);

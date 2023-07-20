@@ -8,3 +8,7 @@ spring:
       ddl-auto: update
 server:
   port: 3000
+
+log4j:
+  logger:
+    org.spring.framework.security: DEBUG

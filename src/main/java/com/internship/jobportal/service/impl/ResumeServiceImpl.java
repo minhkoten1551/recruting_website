@@ -23,8 +23,12 @@ import java.util.Arrays;
 import java.util.List;
 import java.util.Optional;
 import java.util.stream.Collectors;
+
+import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.context.annotation.Primary;
+import org.springframework.context.annotation.Profile;
 import org.springframework.core.io.Resource;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
@@ -32,24 +36,17 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
+@Primary
+@RequiredArgsConstructor
 @Service
 public class ResumeServiceImpl implements ResumeService {
 
     private final ResumeRepository resumeRepository;
     private final ResumeMapper resumeMapper = ResumeMapper.INSTANCE;
     private final Storage firebaseStorage;
-    private final String bucketName;
 
-    @Autowired
-    public ResumeServiceImpl(
-        ResumeRepository resumeRepository,
-        Storage firebaseStorage,
-        @Value("${firebase.bucket-name}") String bucketName
-    ) {
-        this.resumeRepository = resumeRepository;
-        this.firebaseStorage = firebaseStorage;
-        this.bucketName = bucketName;
-    }
+    @Value("${firebase.bucket-name}")
+    private String bucketName;
 
     public ResumeDto saveResume(MultipartFile file) throws IOException {
         long fileSizeLimit = 10 * 1024 * 1024; // 10MB
@@ -179,6 +176,25 @@ public class ResumeServiceImpl implements ResumeService {
         resumeRepository.delete(resume);
         return true;
     }
+
+    @Override
+    public ResumeDto getId(Long resumeId) {
+        Resume resume = resumeRepository.findById(resumeId)
+            .orElseThrow(() -> new ResourceNotFoundException("Resume not found with id: " + resumeId));
+
+        ResumeDto resumeDto = resumeMapper.toResumeDto(resume);
+
+        String viewUrl = "/resumes/" + resume.getId() + "/view";
+        resumeDto.setFileUrl(getOriginalFileName(resume.getFileUrl()));
+        resumeDto.setViewUrl(viewUrl);
+
+        return resumeDto;
+    }
+
+//    @Override
+//    public ResumeDto getId(Long resumeId) {
+//        return resumeMapper.toResumeDto(resume);
+//    }
 
     private boolean isSupportedFileFormat(String fileFormat) {
         List<String> supportedFormats = Arrays.asList(".pdf");

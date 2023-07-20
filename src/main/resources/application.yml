@@ -18,5 +18,5 @@ log4j:
   rootLogger: DEBUG, console
 
 firebase:
-  bucket-name: recruitmentmanagement-218f3.appspot.com
-  private-key-path: src/main/resources/firebase-private-key.json
+  bucket-name: recruitmentmanagement-7db22.appspot.com
+  private-key-path: firebase-private-key.json

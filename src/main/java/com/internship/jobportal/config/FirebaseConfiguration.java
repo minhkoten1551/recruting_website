@@ -6,9 +6,13 @@ import com.google.cloud.storage.StorageOptions;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.context.annotation.Profile;
+import org.springframework.core.io.ClassPathResource;
 
+import java.io.File;
 import java.io.FileInputStream;
 import java.io.IOException;
+import java.io.InputStream;
 
 @Configuration
 public class FirebaseConfiguration {
@@ -18,10 +22,11 @@ public class FirebaseConfiguration {
 
     @Bean
     public Storage firebaseStorage() throws IOException {
-        FileInputStream serviceAccount = new FileInputStream(firebasePrivateKeyPath);
+        ClassPathResource classPathResource = new ClassPathResource(firebasePrivateKeyPath);
+        InputStream inputStream = classPathResource.getInputStream();
 
         StorageOptions options = StorageOptions.newBuilder()
-            .setCredentials(GoogleCredentials.fromStream(serviceAccount))
+            .setCredentials(GoogleCredentials.fromStream(inputStream))
             .build();
         return options.getService();
     }

@@ -2,9 +2,10 @@ package com.internship.jobportal.controller;
 
 import com.internship.jobportal.dto.post.JobPostRequest;
 import com.internship.jobportal.dto.post.JobPostResponse;
+import com.internship.jobportal.model.post.JobPost;
 import com.internship.jobportal.service.JobPostService;
 import java.time.LocalDate;
-
+import java.util.ArrayList;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -13,9 +14,9 @@ import org.springframework.web.bind.annotation.*;
 import java.util.ArrayList;
 import java.util.List;
 
+@RequiredArgsConstructor
 @RestController
 @RequestMapping("/api/v1/job-posts")
-@RequiredArgsConstructor
 public class JobPostController {
 
     private final JobPostService jobPostService;
@@ -46,7 +47,7 @@ public class JobPostController {
     //     List<JobPostResponse> jobPostResponseDtoList = jobPostService.getPostBySalaryRange(minsalary, maxsalary);
     //     return ResponseEntity.ok(jobPostResponseDtoList);
     // }
-
+    
     // @GetMapping("/location")
     // public ResponseEntity<List<JobPostResponse>> getPostByLocationName(@RequestParam(value = "name", required = false) String name) {
     //     List<JobPostResponse> jobPostResponseDtoList = jobPostService.getPostByLocationName(name);
