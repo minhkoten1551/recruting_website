@@ -12,8 +12,8 @@ import lombok.Setter;
 @AllArgsConstructor
 public class ApplicationRequest {
     @NotBlank
-    public Long jobPostId;
+    private Long jobPostId;
 
     @NotBlank
-    public Long resumeId;
+    private Long resumeId;
 }

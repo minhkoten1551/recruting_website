@@ -12,10 +12,12 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 
-@RequiredArgsConstructor
 @Service
+@RequiredArgsConstructor
 public class ApplicationServiceImpl implements ApplicationService {
     private final ApplicationRepository applicationRepository;
+    private final JobPostRepository jobPostRepository;
+    private final ResumeRepository resumeRepository;
 
     public ResponseTemplate<ApplicationResponse> findResume(long id){
         var find = from(
@@ -45,11 +47,8 @@ public class ApplicationServiceImpl implements ApplicationService {
 
 
 
-    @Autowired
-    private final JobPostRepository jobPostRepository;
 
-    @Autowired
-    private final ResumeRepository resumeRepository;
+
 
 
     private static ApplicationResponse from(Application application){

@@ -63,7 +63,6 @@ public class AuthenticationServiceImpl implements AuthenticationService {
         User savedUser = userRepository.save(user);
         var refreshToken = jwtService.generateRefreshToken(user);
         saveTokenAndUser(jwtToken, savedUser);
-        saveTokenAndUser(refreshToken, savedUser);
         var auth = AuthenticationResponse.builder()
                 .token(jwtToken)
                 .refreshToken(refreshToken)
@@ -129,7 +128,7 @@ public class AuthenticationServiceImpl implements AuthenticationService {
                 if (jwtService.isTokenValid(userDetails, refreshToken)) {
                     var accessToken = jwtService.generateToken(userDetails);
                     revokeAllUserTokens(userDetails);
-                    saveTokenAndUser(refreshToken, userDetails);
+                    saveTokenAndUser(accessToken, userDetails);
                     var authResponse = AuthenticationResponse.builder()
                             .token(accessToken)
                             .refreshToken(refreshToken)
