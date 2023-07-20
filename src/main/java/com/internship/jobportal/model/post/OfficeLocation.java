@@ -1,13 +1,13 @@
 package com.internship.jobportal.model.post;
 
 import jakarta.persistence.*;
-import java.io.Serializable;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
-
-import java.util.Objects;
 import lombok.Setter;
+
+import java.io.Serializable;
+import java.util.Objects;
 
 @Entity
 @Table(name = "office_location")

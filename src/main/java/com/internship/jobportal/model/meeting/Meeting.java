@@ -4,7 +4,8 @@ import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
 
-import java.util.Date;
+import java.time.LocalDate;
+import java.time.LocalTime;
 
 @Getter
 @Setter
@@ -17,13 +18,13 @@ public class Meeting {
     private long id;
 
     @Column(name = "date")
-    private String date;
+    private LocalDate date;
 
     @Column(name = "start_hour")
-    private String startHour;
+    private LocalTime startHour;
 
     @Column(name = "end_hour")
-    private String endHour;
+    private LocalTime endHour;
 
     @Column(name = "candidate")
     private String candidateName;
@@ -40,7 +41,7 @@ public class Meeting {
 
     public Meeting(){}
 
-    public Meeting(String date, String startHour, String endHour,
+    public Meeting(LocalDate date, LocalTime startHour, LocalTime endHour,
                    String candidateName, String position, String interviewerName, Status status){
         super();
         this.date=date;
@@ -52,4 +53,5 @@ public class Meeting {
         this.status = status;
     }
 }
+
 

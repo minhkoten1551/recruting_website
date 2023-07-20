@@ -1,6 +1,7 @@
 package com.internship.jobportal.dto.auth;
 
-import lombok.*;
+import lombok.AllArgsConstructor;
+import lombok.Getter;
 @Getter
 @AllArgsConstructor
 public class SimpleRoleDto {

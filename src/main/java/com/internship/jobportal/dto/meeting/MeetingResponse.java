@@ -5,6 +5,9 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
+import java.time.LocalDate;
+import java.time.LocalTime;
+
 @Getter
 @Setter
 @NoArgsConstructor
@@ -12,9 +15,9 @@ import lombok.Setter;
 public class MeetingResponse{
 
     public long id;
-    public String date;
-    public String startHour;
-    public String endHour;
+    public LocalDate date;
+    public LocalTime startHour;
+    public LocalTime endHour;
     public String candidateName;
     public String position;
     public String interviewerName;
