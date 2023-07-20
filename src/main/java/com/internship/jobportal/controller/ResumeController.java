@@ -28,10 +28,10 @@ import org.springframework.web.multipart.MultipartFile;
 @RequestMapping("/api/v1/resumes")
 @RequiredArgsConstructor
 public class ResumeController {
-
     private final ResumeServiceImpl resumeServiceImpl;
 
-    @GetMapping("/{id}")
+
+    @GetMapping("/{id}") // resumeId
     public ResponseEntity<ResumeDto> getResumeById(@PathVariable Long id) {
         ResumeDto resumeDto = resumeServiceImpl.getResumeById(id);
         return ResponseEntity.ok(resumeDto);

@@ -2,12 +2,10 @@ package com.internship.jobportal.controller;
 
 import com.internship.jobportal.dto.ResponseTemplate;
 import com.internship.jobportal.dto.application.ApplicationResponse;
-import com.internship.jobportal.model.cv.Application;
 import com.internship.jobportal.service.ApplicationService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import lombok.RequiredArgsConstructor;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -17,7 +15,7 @@ import org.springframework.web.bind.annotation.*;
 @RequestMapping("/api/v1/applications")
 @RequiredArgsConstructor
 public class ApplicationController {
-    private ApplicationService applicationService;
+    private final ApplicationService applicationService;
 
     @Operation(
             summary = "Get JobPost",
@@ -46,6 +44,5 @@ public class ApplicationController {
     public ResponseEntity<ResponseTemplate<ApplicationResponse>> getResume(@PathVariable long resumeId) {
         return ResponseEntity.status(HttpStatus.CREATED)
                 .body(applicationService.findResume(resumeId));
-
     }
 }

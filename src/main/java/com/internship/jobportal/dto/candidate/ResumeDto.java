@@ -1,5 +1,6 @@
 package com.internship.jobportal.dto.candidate;
 
+import com.internship.jobportal.model.candidate.Resume;
 import java.time.LocalDate;
 
 import lombok.*;
@@ -8,8 +9,9 @@ import lombok.*;
 @Builder
 @NoArgsConstructor
 @AllArgsConstructor
-public class ResumeDto {
+public class ResumeDto{
 
+    private Long id;
     private String fileName;
     private String fileUrl;
     private String viewUrl;

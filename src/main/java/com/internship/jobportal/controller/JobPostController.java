@@ -5,6 +5,7 @@ import com.internship.jobportal.dto.post.JobPostResponse;
 import com.internship.jobportal.model.post.JobPost;
 import com.internship.jobportal.service.JobPostService;
 import java.time.LocalDate;
+import java.util.ArrayList;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;

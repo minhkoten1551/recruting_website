@@ -2,13 +2,18 @@ package com.internship.jobportal.service.impl;
 
 import com.internship.jobportal.dto.ResponseTemplate;
 import com.internship.jobportal.dto.application.ApplicationResponse;
+import com.internship.jobportal.dto.candidate.ResumeDto;
+import com.internship.jobportal.dto.post.ApplicationDto;
+import com.internship.jobportal.dto.post.JobPostResponse;
+import com.internship.jobportal.exception.ResourceNotFoundException;
 import com.internship.jobportal.model.cv.Application;
 import com.internship.jobportal.repository.ApplicationRepository;
 import com.internship.jobportal.repository.JobPostRepository;
 import com.internship.jobportal.repository.ResumeRepository;
 import com.internship.jobportal.service.ApplicationService;
+import com.internship.jobportal.service.JobPostService;
+import com.internship.jobportal.service.ResumeService;
 import lombok.RequiredArgsConstructor;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 
@@ -16,8 +21,8 @@ import org.springframework.stereotype.Service;
 @RequiredArgsConstructor
 public class ApplicationServiceImpl implements ApplicationService {
     private final ApplicationRepository applicationRepository;
-    private final JobPostRepository jobPostRepository;
-    private final ResumeRepository resumeRepository;
+    private final JobPostService jobPostService;
+    private final ResumeService resumeService;
 
     public ResponseTemplate<ApplicationResponse> findResume(long id){
         var find = from(
@@ -46,15 +51,26 @@ public class ApplicationServiceImpl implements ApplicationService {
     }
 
 
-
-
-
-
-
     private static ApplicationResponse from(Application application){
         return new ApplicationResponse(
                 application.getJobPost(),
                 application.getResume()
         );
+    }
+    @Override
+    public ApplicationDto createApplication(Long resumeId, Long jobPostId) {
+        JobPostResponse jobPost = jobPostService.getJobPostById(jobPostId);
+        ResumeDto resume = resumeService.getResumeById(resumeId);
+        Application application = new Application(jobPost, resume);
+        application = applicationRepository.save(application);
+        return new ApplicationDto(application.getId(), resume.getId(), jobPost.getId());
+    }
+    @Override
+    public ApplicationDto getApplicationById(Long id) {
+        Application application = applicationRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException(
+                        "Application not found with id: %s".formatted(id)
+                ));
+        return new ApplicationDto(application.getId(),application.getResume().getId(),application.getJobPost().getId());
     }
 }

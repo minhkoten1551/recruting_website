@@ -177,6 +177,25 @@ public class ResumeServiceImpl implements ResumeService {
         return true;
     }
 
+    @Override
+    public ResumeDto getId(Long resumeId) {
+        Resume resume = resumeRepository.findById(resumeId)
+            .orElseThrow(() -> new ResourceNotFoundException("Resume not found with id: " + resumeId));
+
+        ResumeDto resumeDto = resumeMapper.toResumeDto(resume);
+
+        String viewUrl = "/resumes/" + resume.getId() + "/view";
+        resumeDto.setFileUrl(getOriginalFileName(resume.getFileUrl()));
+        resumeDto.setViewUrl(viewUrl);
+
+        return resumeDto;
+    }
+
+//    @Override
+//    public ResumeDto getId(Long resumeId) {
+//        return resumeMapper.toResumeDto(resume);
+//    }
+
     private boolean isSupportedFileFormat(String fileFormat) {
         List<String> supportedFormats = Arrays.asList(".pdf");
         return supportedFormats.contains(fileFormat.toLowerCase());

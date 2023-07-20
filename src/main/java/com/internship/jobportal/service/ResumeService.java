@@ -19,4 +19,6 @@ public interface ResumeService {
     ResumeDto saveResume(MultipartFile file) throws IOException;
 
     boolean deleteResumeById(Long id);
+
+    ResumeDto getId(Long resumeId);
 }

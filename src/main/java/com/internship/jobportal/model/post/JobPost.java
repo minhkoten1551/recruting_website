@@ -16,11 +16,11 @@ import java.util.List;
 import java.util.Objects;
 
 @Entity
-@Table(name = "job_post")
 @Getter
 @Setter
 @NoArgsConstructor
 @AllArgsConstructor
+@Table(name = "job_post")
 public class JobPost implements Serializable {
 
     @Id
