@@ -37,7 +37,7 @@ public class AppConfig {
     @Bean
     public AuthenticationManager authenticationManager(AuthenticationConfiguration config)
             throws Exception {
-        return config.getAuthenticationManager(); // use default one from the Spring security
+        return config.getAuthenticationManager();
     }
 
     @Bean
@@ -45,21 +45,4 @@ public class AppConfig {
         return new BCryptPasswordEncoder();
     }
 
-//    @Bean
-//    public CommandLineRunner defaultAccounts(
-//            AuthenticationService authService
-//    ) {
-//        return args -> {
-//            var root = RegisterRequest.builder()
-//                    .firstName("Thanh")
-//                    .lastName("Le")
-//                    .username("admin")
-//                    .password("Thanh1102")
-//                    .email("lccongthanh1102@gmail.com")
-//                    .gender("MALE")
-//                    .roles(Set.of(new SimpleRoleDto("ADMIN")))
-//                    .build();
-//            authService.register(root, true);
-//        };
-//    }
 }

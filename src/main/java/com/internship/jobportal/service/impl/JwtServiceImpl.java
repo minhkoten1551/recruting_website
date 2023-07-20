@@ -1,12 +1,11 @@
 package com.internship.jobportal.service.impl;
 
 import com.internship.jobportal.model.User;
+import com.internship.jobportal.model.auth.Token;
+import com.internship.jobportal.repository.auth.TokenRepository;
 import com.internship.jobportal.repository.auth.UserRepository;
 import com.internship.jobportal.service.JwtService;
-import io.jsonwebtoken.Claims;
-import io.jsonwebtoken.ExpiredJwtException;
-import io.jsonwebtoken.Jwts;
-import io.jsonwebtoken.SignatureAlgorithm;
+import io.jsonwebtoken.*;
 import io.jsonwebtoken.io.Decoders;
 import io.jsonwebtoken.security.Keys;
 import lombok.RequiredArgsConstructor;
@@ -14,6 +13,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Primary;
 import org.springframework.security.authentication.BadCredentialsException;
+import org.springframework.security.authentication.CredentialsExpiredException;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.stereotype.Service;
 
@@ -34,6 +34,7 @@ public class JwtServiceImpl implements JwtService {
     private Long refreshExpiration;
 
     private final UserRepository userRepository;
+    private final TokenRepository tokenRepository;
 
     // Retrieve username from token
     public String extractUsername(String token) {
@@ -41,7 +42,7 @@ public class JwtServiceImpl implements JwtService {
     }
 
     // Extract a certain claim --- Generic function
-    public <T> T extractClaim(String token, Function<Claims, T> claimResolver) {
+    public <T> T extractClaim(String token, Function<Claims, T> claimResolver){
         final Claims claims = extractAllClaims(token);
         return claimResolver.apply(claims);
     }
@@ -89,23 +90,32 @@ public class JwtServiceImpl implements JwtService {
                 .compact();
     }
 
-    // Authenticate a registered user with the given Jwt token
-    public boolean isTokenValid(UserDetails userDetails, String token)
-            throws BadCredentialsException, ExpiredJwtException {
+    /**
+     * Validity check for a token
+     *
+     * @param userDetails user to be authenticated
+     * @param token JWT to prove the user
+     * @return if the user credentials are valid (email matched), the token has not expired, and the token also is not
+     */
+    public boolean isTokenValid(UserDetails userDetails, String token) {
         final String username = extractUsername(token);
         User user = userRepository.findByEmailOrUsername(username, username)
                 .orElseThrow(() -> new BadCredentialsException("Cannot find an user identified with " + username));
-        if (isExpiredToken(token)) {
-            throw new ExpiredJwtException(null, null, "Token has expired");
-        }
-        return (user.getEmail().equals(userDetails.getUsername()));
+        return (user.getEmail().equals(userDetails.getUsername()))
+                && !isExpiredToken(token);
     }
 
     private boolean isExpiredToken(String token) {
-        return extractExpiration(token).before(new Date());
+        if(extractExpiration(token).before(new Date())){
+            Token savedToken = tokenRepository.findByToken(token)
+                    .orElseThrow(() -> new UnsupportedJwtException("Unknown Token"));
+            savedToken.setExpired(true);
+            return true;
+        }
+        return false;
     }
 
-    private Date extractExpiration(String token) {
+    private Date extractExpiration(String token){
         return extractClaim(token, Claims::getExpiration);
     }
 }

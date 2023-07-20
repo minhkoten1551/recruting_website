@@ -6,22 +6,23 @@ import com.internship.jobportal.dto.auth.AuthenticationResponse;
 import com.internship.jobportal.dto.auth.RegisterRequest;
 import com.internship.jobportal.exception.ErrorDetail;
 import com.internship.jobportal.service.AuthenticationService;
+import io.jsonwebtoken.JwtException;
+import io.jsonwebtoken.security.SignatureException;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.media.Content;
 import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.authentication.BadCredentialsException;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 import org.springframework.web.context.request.WebRequest;
 
 import java.io.IOException;
@@ -50,9 +51,16 @@ public class AuthenticationController {
                                 mediaType = "application/json",
                                 schema = @Schema(implementation = AuthenticationResponse.class))
             }),
-            @ApiResponse(responseCode = "403", description = "Login failed")})
-    @PostMapping
-    public ResponseEntity<AuthenticationResponse> authenticate(
+            @ApiResponse(
+                    responseCode = "403",
+                    description = "Login failed",
+                    content = {
+                            @Content(
+                                    mediaType = "application/json",
+                                    schema = @Schema(implementation = ErrorDetail.class))
+                    })})
+    @PostMapping("/login")
+    public ResponseEntity<ResponseTemplate<AuthenticationResponse>> authenticate(
             @Valid @RequestBody AuthenticationRequest request
     ) {
         return ResponseEntity.ok(service.authenticate(request));
@@ -63,7 +71,14 @@ public class AuthenticationController {
             description = "Use this endpoint to register a Candidate account"
     )
     @ApiResponses(value = {
-            @ApiResponse(responseCode = "201", description = "Successfully Registered"),
+            @ApiResponse(
+                    responseCode = "201",
+                    description = "Successfully Registered",
+                    content = {
+                            @Content(
+                                    mediaType = "application/json",
+                                    schema = @Schema(implementation = ResponseTemplate.class))
+                    }),
             @ApiResponse(
                     responseCode = "400",
                     description = """
@@ -81,15 +96,22 @@ public class AuthenticationController {
                                     mediaType = "application/json",
                                     schema = @Schema(implementation = ErrorDetail.class))
                     }),
-                    @ApiResponse(responseCode = "409", description = """
+                    @ApiResponse(
+                            responseCode = "409",
+                            description = """
                             - Email already exists
                             - Username already exists
-                            """)
+                            """,
+                            content = {
+                                    @Content(
+                                            mediaType = "application/json",
+                                            schema = @Schema(implementation = ErrorDetail.class))
+                            })
                     }
             )
 
     @PostMapping("/register")
-    public ResponseEntity<ResponseTemplate> register(
+    public ResponseEntity<ResponseTemplate<AuthenticationResponse>> register(
             @Valid @RequestBody RegisterRequest request
     ) {
 
@@ -105,15 +127,17 @@ public class AuthenticationController {
     )
     @ApiResponse(
             responseCode = "200",
-            description = "New access token created"
+            description = "New access token created",
+            content = {
+            @Content(
+                    mediaType = "application/json",
+                    schema = @Schema(implementation = AuthenticationResponse.class))}
     )
-    @PostMapping("/refresh")
-    public ResponseEntity<AuthenticationResponse> refreshToken(
-            WebRequest request
-    ) throws IOException {
-        var accessToken = service.refreshToken(request).orElseThrow(
-                () -> new BadCredentialsException("Token is invalid")
-        );
-        return ResponseEntity.ok(accessToken);
+    @GetMapping("/refresh")
+    public ResponseEntity<AuthenticationResponse> refreshToken( WebRequest request
+    ) throws Exception {
+        AuthenticationResponse authResponse = service.refreshToken(request)
+                .orElseThrow(() -> new SignatureException("Invalid refresh token"));
+        return ResponseEntity.ok(authResponse);
     }
 }

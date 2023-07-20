@@ -10,11 +10,11 @@ import com.internship.jobportal.dto.auth.RegisterRequest;
 import com.internship.jobportal.exception.ExistingException;
 import com.internship.jobportal.exception.InvalidRoleException;
 import io.jsonwebtoken.ExpiredJwtException;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
 import org.springframework.security.authentication.BadCredentialsException;
-import org.springframework.stereotype.Service;
 import org.springframework.web.context.request.WebRequest;
 
-import java.io.IOException;
 import java.util.Optional;
 
 public interface AuthenticationService {
@@ -29,7 +29,7 @@ public interface AuthenticationService {
      * @author Le Thanh
      */
     ResponseTemplate<AuthenticationResponse> register(RegisterRequest request, boolean isInternal);
-    AuthenticationResponse authenticate(AuthenticationRequest request);
+    ResponseTemplate<AuthenticationResponse> authenticate(AuthenticationRequest request);
 
     /**
      * Return a new token for user with the valid refresh token
@@ -38,5 +38,5 @@ public interface AuthenticationService {
      * @throws ExpiredJwtException     thrown by isTokenValid()
      */
     Optional<AuthenticationResponse> refreshToken(WebRequest request)
-            throws IOException, BadCredentialsException, ExpiredJwtException;
+            throws Exception;
 }

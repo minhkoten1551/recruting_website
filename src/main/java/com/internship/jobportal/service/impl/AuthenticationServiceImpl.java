@@ -14,19 +14,19 @@ import com.internship.jobportal.repository.auth.TokenRepository;
 import com.internship.jobportal.repository.auth.UserRepository;
 import com.internship.jobportal.service.AuthenticationService;
 import com.internship.jobportal.service.JwtService;
-import io.jsonwebtoken.ExpiredJwtException;
+import io.jsonwebtoken.JwtException;
 import lombok.RequiredArgsConstructor;
 import org.springframework.context.annotation.Primary;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.BadCredentialsException;
+import org.springframework.security.authentication.CredentialsExpiredException;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
-import org.springframework.security.core.userdetails.UserDetails;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.web.context.request.WebRequest;
 
-import java.io.IOException;
 import java.util.List;
 import java.util.Optional;
 
@@ -63,6 +63,7 @@ public class AuthenticationServiceImpl implements AuthenticationService {
         User savedUser = userRepository.save(user);
         var refreshToken = jwtService.generateRefreshToken(user);
         saveTokenAndUser(jwtToken, savedUser);
+        saveTokenAndUser(refreshToken, savedUser);
         var auth = AuthenticationResponse.builder()
                 .token(jwtToken)
                 .refreshToken(refreshToken)
@@ -78,15 +79,13 @@ public class AuthenticationServiceImpl implements AuthenticationService {
     private void saveTokenAndUser(String jwtToken, User user) {
         var token = Token.builder()
                 .token(jwtToken)
-                .revoked(false)
-                .expired(false)
-                .type(TokenType.BEARER)
                 .user(user)
+                .type(TokenType.BEARER)
                 .build();
         tokenRepository.save(token);
     }
 
-    public AuthenticationResponse authenticate(AuthenticationRequest request) {
+    public ResponseTemplate<AuthenticationResponse> authenticate(AuthenticationRequest request) {
         authenticationManager.authenticate(
                 new UsernamePasswordAuthenticationToken(
                         request.getEmailOrUsername(),
@@ -102,33 +101,46 @@ public class AuthenticationServiceImpl implements AuthenticationService {
         revokeAllUserTokens(user);
         saveTokenAndUser(jwtToken, user);
 
-        return AuthenticationResponse.builder()
+        var auth =  AuthenticationResponse.builder()
                 .token(jwtToken)
                 .refreshToken(refreshToken)
+                .user(userMapper.toUserDto(user))
+                .build();
+        return ResponseTemplate.<AuthenticationResponse>builder()
+                .code(HttpStatus.OK.value())
+                .messages("Login Successfully")
+                .data(auth)
                 .build();
     }
 
-    public Optional<AuthenticationResponse> refreshToken(WebRequest request)
-            throws IOException, BadCredentialsException, ExpiredJwtException {
+    public Optional<AuthenticationResponse> refreshToken(WebRequest request) {
         final String authHeader = request.getHeader(AUTHORIZATION);
-        final String userEmail;
+        final String emailOrUsername;
         final String refreshToken;
         if (authHeader == null || !authHeader.startsWith("Bearer ")) {
             return Optional.empty();
         }
         refreshToken = authHeader.substring(7);
-        userEmail = jwtService.extractUsername(refreshToken);
-        if (userEmail != null) {
-            UserDetails userDetails = userRepository.findByEmailOrUsername(userEmail, userEmail)
-                    .orElseThrow(() -> new BadCredentialsException("Invalid refresh token"));
-            if (jwtService.isTokenValid(userDetails, refreshToken)) {
-                var accessToken = jwtService.generateToken(userDetails);
-                var authResponse = AuthenticationResponse.builder()
-                        .token(accessToken)
-                        .refreshToken(refreshToken)
-                        .build();
-                return Optional.of(authResponse);
+        try {
+            emailOrUsername = jwtService.extractUsername(refreshToken);
+            if (emailOrUsername != null) {
+                User userDetails = userRepository.findByEmailOrUsername(emailOrUsername, emailOrUsername)
+                        .orElseThrow(() -> new BadCredentialsException("Invalid refresh token"));
+                if (jwtService.isTokenValid(userDetails, refreshToken)) {
+                    var accessToken = jwtService.generateToken(userDetails);
+                    revokeAllUserTokens(userDetails);
+                    saveTokenAndUser(refreshToken, userDetails);
+                    var authResponse = AuthenticationResponse.builder()
+                            .token(accessToken)
+                            .refreshToken(refreshToken)
+                            .build();
+                    return Optional.of(authResponse);
+                } else {
+                    throw new JwtException("Invalid token");
+                }
             }
+        } catch (Exception e) {
+            throw new CredentialsExpiredException("Invalid Jwt", e);
         }
         return Optional.empty();
     }
