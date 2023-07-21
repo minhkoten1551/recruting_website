@@ -4,12 +4,12 @@ import com.internship.jobportal.dto.ResponseTemplate;
 import com.internship.jobportal.dto.meeting.MeetingRequest;
 import com.internship.jobportal.dto.meeting.MeetingResponse;
 import com.internship.jobportal.mapper.MeetingMapper;
-import com.internship.jobportal.model.Account;
+import com.internship.jobportal.model.User;
 import com.internship.jobportal.model.meeting.InterviewType;
 import com.internship.jobportal.model.meeting.Meeting;
 import com.internship.jobportal.model.meeting.Status;
 import com.internship.jobportal.model.post.OfficeLocation;
-import com.internship.jobportal.repository.AccountRepository;
+import com.internship.jobportal.repository.UserRepository;
 import com.internship.jobportal.repository.InterviewTypeRepository;
 import com.internship.jobportal.repository.MeetingRepository;
 import com.internship.jobportal.repository.OfficeLocationRepo;
@@ -29,7 +29,7 @@ public class MeetingServiceImpl implements MeetingService {
     private final MeetingRepository meetingRepository;
     private final StatusRepository statusRepository;
     private final OfficeLocationRepo officeLocationRepo;
-    private final AccountRepository accountRepository;
+    private final UserRepository userRepository;
     private final InterviewTypeRepository interviewTypeRepository;
     private final MeetingMapper meetingMapper;
     private final JavaMailSender mailSender;
@@ -48,10 +48,10 @@ public class MeetingServiceImpl implements MeetingService {
         OfficeLocation officeLocation = officeLocationRepo.getReferenceById(request.getOfficeLocation()
             .getId());
         Status status = statusRepository.getReferenceById(request.getStatus().getId());
-        Account accountInterviewer = accountRepository.getReferenceById(request.getInterviewer().getId());
-        Account accountRecruiter = accountRepository.getReferenceById(request.getAssignedBy()
+        User userInterviewer = userRepository.getReferenceById(request.getInterviewer().getId());
+        User userRecruiter = userRepository.getReferenceById(request.getAssignedBy()
             .getId());
-        Account accountCandidate = accountRepository.getReferenceById(request.getCandidate().getId());
+        User userCandidate = userRepository.getReferenceById(request.getCandidate().getId());
         InterviewType type = interviewTypeRepository.getReferenceById(request.getType().getId());
 
         Meeting meeting = new Meeting();
@@ -62,9 +62,9 @@ public class MeetingServiceImpl implements MeetingService {
         meeting.setPosition(request.getPosition());
         meeting.setStartHour(request.getStartHour());
         meeting.setEndHour(request.getEndHour());
-        meeting.setInterviewer(accountInterviewer);
-        meeting.setAssignedBy(accountRecruiter);
-        meeting.setCandidate(accountCandidate);
+        meeting.setInterviewer(userInterviewer);
+        meeting.setAssignedBy(userRecruiter);
+        meeting.setCandidate(userCandidate);
         meeting.setType(type);
         meeting.setMeetingLink(request.getMeetingLink());
         meeting.setStatus(status);
@@ -92,7 +92,7 @@ public class MeetingServiceImpl implements MeetingService {
         responseTemplate.setData(meetingResponse);
 
         // send meeting's information after created
-        sendInfo(accountCandidate.getEmail(), request.getTitle(), request.getPosition(),
+        sendInfo(userCandidate.getEmail(), request.getTitle(), request.getPosition(),
             request.getDate(), request.getOfficeLocation().getOfficeName(), request.getType().getType(),
             request.getMeetingLink(), request.getStartHour(), request.getEndHour());
 
@@ -105,7 +105,7 @@ public class MeetingServiceImpl implements MeetingService {
             MimeMessage mimeMessage = mailSender.createMimeMessage();
 
             MimeMessageHelper mimeMessageHelper = new MimeMessageHelper(mimeMessage, true);
-            mimeMessageHelper.setFrom("phongvugia@gmail.com");
+            mimeMessageHelper.setFrom(" ");
             mimeMessageHelper.setTo(emailAddress);
             mimeMessageHelper.setSubject("New Meeting Notification");
             mimeMessageHelper.setText("This is your latest scheduled meeting: " + "\n"
