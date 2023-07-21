@@ -1,6 +1,6 @@
 package com.internship.jobportal.model.meeting;
 
-import com.internship.jobportal.model.Account;
+import com.internship.jobportal.model.User;
 import com.internship.jobportal.model.post.OfficeLocation;
 import jakarta.persistence.*;
 
@@ -40,15 +40,15 @@ public class Meeting implements Serializable {
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "interviewer_id", referencedColumnName = "id")
-    private Account interviewer;
+    private User interviewer;
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "assigned_by_recruiter_id", referencedColumnName = "id")
-    private Account assignedBy;
+    private User assignedBy;
 
     @OneToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "candidate_id", referencedColumnName = "id")
-    private Account candidate;
+    private User candidate;
 
     @Column(name = "start_hour")
     private LocalTime startHour;
