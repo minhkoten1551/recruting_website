@@ -24,8 +24,8 @@ import org.springframework.web.bind.annotation.*;
 @RequiredArgsConstructor
 public class MeetingController {
 
-    @Autowired
-    private MeetingService meetingService;
+    private final MeetingService meetingService;
+    private final EmailNotificationService emailNotificationService;
 
     @Operation(
             summary = "Creating new meeting",
@@ -88,10 +88,14 @@ public class MeetingController {
             responseCode = "500",
             description = "Unknown status, must be match with either Scheduled, Completed or Canceled"
     )
-    @PutMapping(path="/{id}/{status}")
-    public ResponseEntity<ResponseTemplate> updateMeetings(@PathVariable Long id, @PathVariable final String status){
+    @PutMapping("/update/{id}")
+    public ResponseEntity<ResponseTemplate<MeetingResponse>> updateMeeting(
+        @PathVariable Long id, @RequestBody MeetingRequest meetingRequest) {
+        ResponseTemplate<MeetingResponse> meeting = meetingService.updateMeeting(id, meetingRequest);
+
+        emailNotificationService.sendMeetingInfoById(id);
         return ResponseEntity.status(HttpStatus.CREATED)
-                .body(meetingService.update(id, status));
+            .body(meeting);
     }
 
     @Operation(
@@ -110,6 +114,16 @@ public class MeetingController {
     public ResponseEntity<ResponseTemplate> deleteMeetings(@PathVariable long id){
         return ResponseEntity.status(HttpStatus.CREATED)
                 .body(meetingService.delete(id));
+    }
+
+    @GetMapping("/date")
+    public ResponseEntity<List<MeetingResponse>> getMeetingByDate(@RequestParam(value = "date") String date) {
+        LocalDate meetingDate = null;
+        if (date != null) {
+            meetingDate = LocalDate.parse(date);
+        }
+        List<MeetingResponse> meetingResponseList = meetingService.getMeetingByDate(meetingDate);
+        return ResponseEntity.ok(meetingResponseList);
     }
 
 }
