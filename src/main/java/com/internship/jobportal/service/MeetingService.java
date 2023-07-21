@@ -21,9 +21,11 @@ public interface MeetingService {
 
     ResponseTemplate<MeetingResponse> find(long id);
 
-    ResponseTemplate<MeetingResponse> update(long id, String status);
+    ResponseTemplate<MeetingResponse> updateMeeting(Long id, MeetingRequest request);
 
     ResponseTemplate<MeetingResponse> delete(final Long id);
+
+    List<MeetingResponse> getMeetingByDate(LocalDate date);
 
     Status findStatus(String status);
 
