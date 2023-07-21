@@ -136,9 +136,9 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
             .body(errorDetail);
     }
 
-    @ExceptionHandler(ResourceNotFoundException.class)
+    @ExceptionHandler({ResourceNotFoundException.class, InvalidRoleException.class})
     public ResponseEntity<ErrorDetail> handleResourceNotFoundException(
-        ResourceNotFoundException exception,
+        Exception exception,
         WebRequest request
     ) {
         ErrorDetail errorDetail = new ErrorDetail(
@@ -152,6 +152,8 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
         return ResponseEntity.status(HttpStatus.NOT_FOUND)
             .body(errorDetail);
     }
+
+
 
     @ExceptionHandler(FileSizeLimitExceededException.class)
     public ResponseEntity<ErrorDetail> handleFileSizeLimitExceeded(

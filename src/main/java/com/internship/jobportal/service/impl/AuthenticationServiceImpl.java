@@ -10,11 +10,13 @@ import com.internship.jobportal.mapper.UserMapper;
 import com.internship.jobportal.model.User;
 import com.internship.jobportal.model.auth.Token;
 import com.internship.jobportal.model.contanst.TokenType;
+import com.internship.jobportal.repository.auth.RoleRepository;
 import com.internship.jobportal.repository.auth.TokenRepository;
 import com.internship.jobportal.repository.auth.UserRepository;
 import com.internship.jobportal.service.AuthenticationService;
 import com.internship.jobportal.service.JwtService;
 import io.jsonwebtoken.JwtException;
+import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import org.springframework.context.annotation.Primary;
 import org.springframework.http.HttpStatus;
@@ -28,6 +30,7 @@ import org.springframework.web.context.request.WebRequest;
 
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 
 import static org.springframework.http.HttpHeaders.AUTHORIZATION;
 
@@ -41,8 +44,9 @@ public class AuthenticationServiceImpl implements AuthenticationService {
     private final TokenRepository tokenRepository;
     private final UserMapper userMapper;
     private final PasswordEncoder passwordEncoder;
+    private final RoleRepository roleRepository;
 
-
+    @Transactional
     public ResponseTemplate<AuthenticationResponse> register(RegisterRequest request, boolean isInternal) {
         User user = userMapper.toUser(request);
         if (isInternal && user.getRoles().contains("Candidate")) {
@@ -56,6 +60,10 @@ public class AuthenticationServiceImpl implements AuthenticationService {
         }
         if (userRepository.findByUsername(request.getUsername()).isPresent()) {
             throw new ExistingException("username", request.getUsername());
+        }
+        // Check valid roles
+        if(areValidRoles(request.getRoles())){
+            throw new InvalidRoleException("Unknown role");
         }
         var jwtToken = jwtService.generateToken(user);
 
@@ -73,7 +81,6 @@ public class AuthenticationServiceImpl implements AuthenticationService {
                 .data(auth)
                 .build();
     }
-
     private void saveTokenAndUser(String jwtToken, User user) {
         var token = Token.builder()
                 .token(jwtToken)
@@ -153,5 +160,12 @@ public class AuthenticationServiceImpl implements AuthenticationService {
             t.setRevoked(true);
         });
         tokenRepository.saveAll(validTokens);
+    }
+
+    private boolean areValidRoles(Set<String> roles) {
+        if(roles == null) return true;
+        return roles.stream()
+                .map(roleRepository::existsByName)
+                .reduce(true, (a, b) -> a && b);
     }
 }

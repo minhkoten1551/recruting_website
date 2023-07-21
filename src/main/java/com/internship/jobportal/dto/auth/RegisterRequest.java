@@ -59,6 +59,7 @@ public class RegisterRequest {
     @Schema(
             description = "Phone number supports only Vietnamese phone-number format"
     )
+    @Nullable
     @Pattern(regexp = "/(03|05|07|08|09|01[2|6|8|9])+([0-9]{8})\\b/",
             message = "${validatedValue} is not a valid Vietnamese phone-number")
     private String phoneNumber;
@@ -67,5 +68,5 @@ public class RegisterRequest {
                     "If the field is left null, the default role is CANDIDATE"
     )
     @Nullable
-    private Set<SimpleRoleDto> roles = Set.of(new SimpleRoleDto("CANDIDATE"));
+    private Set<String> roles = Set.of("candidate");
 }

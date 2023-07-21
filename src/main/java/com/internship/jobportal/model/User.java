@@ -86,7 +86,7 @@ public class User implements UserDetails {
     // Authorization information of the account---------------------------------------------
     @ManyToMany(
             fetch = FetchType.EAGER,
-            cascade = CascadeType.ALL)
+            cascade = CascadeType.MERGE)
     @JoinTable(
             name = "users_roles",
             joinColumns = @JoinColumn(name = "_user", referencedColumnName = "id"),
