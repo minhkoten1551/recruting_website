@@ -23,7 +23,7 @@ public class MeetingRequest implements Serializable {
     private OfficeLocationDto officeLocation;
     private String title;
     private LocalDate date;
-    private String description;
+    private String position;
     private LocalTime startHour;
     private LocalTime endHour;
     private AccountDto interviewer;
