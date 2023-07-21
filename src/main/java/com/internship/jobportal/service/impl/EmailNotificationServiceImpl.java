@@ -25,7 +25,7 @@ public class EmailNotificationServiceImpl implements EmailNotificationService {
             MimeMessage mimeMessage = mailSender.createMimeMessage();
 
             MimeMessageHelper mimeMessageHelper = new MimeMessageHelper(mimeMessage, true);
-            mimeMessageHelper.setFrom("phongvugia@gmail.com");
+            mimeMessageHelper.setFrom(" ");
             mimeMessageHelper.setTo(emailAddress);
             mimeMessageHelper.setSubject(subject);
             mimeMessageHelper.setText(message + "\n" + message);
@@ -44,7 +44,7 @@ public class EmailNotificationServiceImpl implements EmailNotificationService {
 
         if (!meetingList.isEmpty()) {
             for (Meeting meeting : meetingList) {
-                sendInfo(email, meeting.getTitle(), meeting.getDescription(), meeting.getDate(),
+                sendInfo(email, meeting.getTitle(), meeting.getPosition(), meeting.getDate(),
                     meeting.getOfficeLocation().getOfficeName(), meeting.getType().getType(),
                     meeting.getMeetingLink(), meeting.getStartHour(), meeting.getEndHour());
             }
@@ -60,7 +60,7 @@ public class EmailNotificationServiceImpl implements EmailNotificationService {
         if (!meetingList.isEmpty()) {
             for (Meeting meeting : meetingList) {
                 sendInfo(meeting.getCandidate().getEmail(), meeting.getTitle(),
-                    meeting.getDescription(), meeting.getDate(), meeting.getOfficeLocation().getOfficeName(),
+                    meeting.getPosition(), meeting.getDate(), meeting.getOfficeLocation().getOfficeName(),
                     meeting.getType().getType(), meeting.getMeetingLink(),
                     meeting.getStartHour(), meeting.getEndHour());
             }
@@ -69,7 +69,7 @@ public class EmailNotificationServiceImpl implements EmailNotificationService {
         }
     }
 
-    private void sendInfo(String emailAddress, String title, String description, LocalDate date, String officeLocation,
+    private void sendInfo(String emailAddress, String title, String position, LocalDate date, String officeLocation,
         String type, String meetingLink, LocalTime startHour, LocalTime endHour) {
         try {
             MimeMessage mimeMessage = mailSender.createMimeMessage();
@@ -79,7 +79,7 @@ public class EmailNotificationServiceImpl implements EmailNotificationService {
             mimeMessageHelper.setTo(emailAddress);
             mimeMessageHelper.setSubject("Meeting Notification");
             mimeMessageHelper.setText("This is your scheduled meeting: " + "\n"
-                + "Title: " + title + "\nDescription: " + description
+                + "Title: " + title + "\nPosition: " + position
                 + "\nDate: " + date + "\nLocation: " + officeLocation
                 + "\nTime: " + startHour + " - " + endHour
                 + "\nType: " + type
