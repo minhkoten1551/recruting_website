@@ -1,5 +1,6 @@
 package com.internship.jobportal.repository.auth;
 
+import com.internship.jobportal.model.User;
 import com.internship.jobportal.model.auth.Token;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
@@ -12,7 +13,7 @@ public interface TokenRepository extends JpaRepository<Token, Long> {
             select t from Token t inner join User u on t.user.id = u.id
             where u.id = :userId and (t.expired = false or t.revoked = false)
                 """)
-    List<Token> findAllValidTokensByUser(Long userId);
+    List<Token> findTokensByUser(Long userId);
 
     Optional<Token> findByToken(String token);
 }

@@ -36,7 +36,7 @@ public class LogoutService implements LogoutHandler {
         Authentication auth = SecurityContextHolder.getContext().getAuthentication();
         if ( auth != null) {
             User user = (User) auth.getPrincipal();
-            List<Token> savedTokens = tokenRepository.findAllValidTokensByUser(user.getId());
+            List<Token> savedTokens = tokenRepository.findTokensByUser(user.getId());
             savedTokens.forEach(this::cleanUpToken);
         } else{
             tokenRepository.findByToken(jwt)
