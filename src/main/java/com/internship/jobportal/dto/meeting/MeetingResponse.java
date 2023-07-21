@@ -1,6 +1,6 @@
 package com.internship.jobportal.dto.meeting;
 
-import com.internship.jobportal.dto.AccountDto;
+import com.internship.jobportal.dto.UserDto;
 import com.internship.jobportal.dto.post.OfficeLocationDto;
 import java.io.Serializable;
 import java.time.LocalDate;
@@ -9,8 +9,6 @@ import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
-
-import java.util.Date;
 
 @Getter
 @Setter
@@ -25,11 +23,12 @@ public class MeetingResponse implements Serializable {
     private String position;
     private LocalTime startHour;
     private LocalTime endHour;
-    private AccountDto interviewer;
-    private AccountDto assignedBy;
-    private AccountDto candidate;
+    private UserDto interviewer;
+    private UserDto assignedBy;
+    private UserDto candidate;
     private InterviewTypeDto type;
     private String meetingLink;
     private StatusDto status;
 
 }
+
