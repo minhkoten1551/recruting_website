@@ -59,7 +59,7 @@ public class MeetingServiceImpl implements MeetingService {
         meeting.setOfficeLocation(officeLocation);
         meeting.setTitle(request.getTitle());
         meeting.setDate(request.getDate());
-        meeting.setDescription(request.getDescription());
+        meeting.setPosition(request.getPosition());
         meeting.setStartHour(request.getStartHour());
         meeting.setEndHour(request.getEndHour());
         meeting.setInterviewer(accountInterviewer);
@@ -76,7 +76,7 @@ public class MeetingServiceImpl implements MeetingService {
         meetingResponse.setOfficeLocation(request.getOfficeLocation());
         meetingResponse.setTitle(request.getTitle());
         meetingResponse.setDate(request.getDate());
-        meetingResponse.setDescription(request.getDescription());
+        meetingResponse.setPosition(request.getPosition());
         meetingResponse.setStartHour(request.getStartHour());
         meetingResponse.setEndHour(request.getEndHour());
         meetingResponse.setInterviewer(request.getInterviewer());
@@ -92,14 +92,14 @@ public class MeetingServiceImpl implements MeetingService {
         responseTemplate.setData(meetingResponse);
 
         // send meeting's information after created
-        sendInfo(accountCandidate.getEmail(), request.getTitle(), request.getDescription(),
+        sendInfo(accountCandidate.getEmail(), request.getTitle(), request.getPosition(),
             request.getDate(), request.getOfficeLocation().getOfficeName(), request.getType().getType(),
             request.getMeetingLink(), request.getStartHour(), request.getEndHour());
 
         return responseTemplate;
     }
 
-    private void sendInfo(String emailAddress, String title, String description, LocalDate date, String officeLocation,
+    private void sendInfo(String emailAddress, String title, String position, LocalDate date, String officeLocation,
         String type, String meetingLink, LocalTime startHour, LocalTime endHour) {
         try {
             MimeMessage mimeMessage = mailSender.createMimeMessage();
@@ -109,7 +109,7 @@ public class MeetingServiceImpl implements MeetingService {
             mimeMessageHelper.setTo(emailAddress);
             mimeMessageHelper.setSubject("New Meeting Notification");
             mimeMessageHelper.setText("This is your latest scheduled meeting: " + "\n"
-                + "Title: " + title + "\nDescription: " + description
+                + "Title: " + title + "\nPosition: " + position
                 + "\nDate: " + date + "\nLocation: " + officeLocation
                 + "\nTime: " + startHour + " - " + endHour
                 + "\nType: " + type
@@ -152,7 +152,7 @@ public class MeetingServiceImpl implements MeetingService {
         meeting.setOfficeLocation(officeLocation);
         meeting.setTitle(request.getTitle());
         meeting.setDate(request.getDate());
-        meeting.setDescription(request.getDescription());
+        meeting.setPosition(request.getPosition());
         meeting.setStartHour(request.getStartHour());
         meeting.setEndHour(request.getEndHour());
         meeting.setType(type);
@@ -166,7 +166,7 @@ public class MeetingServiceImpl implements MeetingService {
         meetingResponse.setOfficeLocation(request.getOfficeLocation());
         meetingResponse.setTitle(request.getTitle());
         meetingResponse.setDate(request.getDate());
-        meetingResponse.setDescription(request.getDescription());
+        meetingResponse.setPosition(request.getPosition());
         meetingResponse.setStartHour(request.getStartHour());
         meetingResponse.setEndHour(request.getEndHour());
         meetingResponse.setType(request.getType());
