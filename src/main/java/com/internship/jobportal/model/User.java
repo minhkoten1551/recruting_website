@@ -25,117 +25,119 @@ import java.util.*;
 @Builder
 @Table(name = "account")
 public class User implements UserDetails {
-    @Id
-    @GeneratedValue(strategy = GenerationType.SEQUENCE)
-    private Long id;
 
-    @Column(nullable = false, unique = true)
-    private String username;
+	@Id
+	@GeneratedValue(strategy = GenerationType.SEQUENCE)
+	private Long id;
 
-    @Column(nullable = false)
-    private String password;
+	@Column(nullable = false, unique = true)
+	private String username;
 
-    @Enumerated(EnumType.STRING)
-    @Column(nullable = false)
-    private Gender gender;
+	@Column(nullable = false)
+	private String password;
 
-    @Column(name = "phone_number")
-    private String phoneNumber;
+	@Enumerated(EnumType.STRING)
+	@Column(nullable = false)
+	private Gender gender;
 
-    @Column(nullable = false, unique = true)
-    private String email;
+	@Column(name = "phone_number")
+	private String phoneNumber;
 
-    @Column(name = "first_name", nullable = false)
-    private String firstName;
+	@Column(nullable = false, unique = true)
+	private String email;
 
-    @Column(name = "last_name", nullable = false)
-    private String lastName;
+	@Column(name = "first_name", nullable = false)
+	private String firstName;
 
-    @DateTimeFormat(pattern="dd/MM/yyyy")
-    private Date dob;
+	@Column(name = "last_name", nullable = false)
+	private String lastName;
 
-    // Optional fields----------------------------------------------------------------
-    @Column(name = "email_notfi_enabled")
-    private boolean emailNotiEnabled = false;
+	@DateTimeFormat(pattern = "dd/MM/yyyy")
+	private Date dob;
 
-    private String street;
+	// Optional fields----------------------------------------------------------------
+	@Column(name = "email_notfi_enabled")
+	private boolean emailNotiEnabled = false;
 
-    private String district;
+	private String street;
 
-    private String city;
+	private String district;
 
-    @CreationTimestamp
-    private LocalDate createdDate;
+	private String city;
 
-    @UpdateTimestamp
-    private LocalDate lastAccess;
+	@CreationTimestamp
+	private LocalDate createdDate;
 
-    private boolean enabled = true;
+	@UpdateTimestamp
+	private LocalDate lastAccess;
 
-    @Lob
-    private byte[] avatar;
+	private boolean enabled = true;
 
-    @OneToMany(mappedBy = "postedBy")
-    private List<JobPost> jobPosts;
+	@Lob
+	private byte[] avatar;
 
-    // Authentication of the account---------------------------------------------------------
-    @OneToMany(mappedBy = "user")
-    private List<Token> tokens = new ArrayList<>();
+	@OneToMany(mappedBy = "postedBy")
+	private List<JobPost> jobPosts;
+
+	// Authentication of the account---------------------------------------------------------
+	@OneToMany(mappedBy = "user")
+	private List<Token> tokens = new ArrayList<>();
 
 
-    // Authorization information of the account---------------------------------------------
-    @ManyToMany(
-            fetch = FetchType.EAGER,
-            cascade = CascadeType.MERGE)
-    @JoinTable(
-            name = "users_roles",
-            joinColumns = @JoinColumn(name = "_user", referencedColumnName = "id"),
-            inverseJoinColumns = @JoinColumn(name = "_role", referencedColumnName = "id")
-    )
-    private Set<Role> roles;
+	// Authorization information of the account---------------------------------------------
+	@ManyToMany(
+		fetch = FetchType.EAGER,
+		cascade = CascadeType.MERGE)
+	@JoinTable(
+		name = "users_roles",
+		joinColumns = @JoinColumn(name = "_user", referencedColumnName = "id"),
+		inverseJoinColumns = @JoinColumn(name = "_role", referencedColumnName = "id")
+	)
+	private Set<Role> roles;
 
-    // UserDetails implementations--------------------------------------------------------------
-    @Override
-    public Collection<? extends GrantedAuthority> getAuthorities() {
-        var authorities = new ArrayList<SimpleGrantedAuthority>();
-        for(var role : roles){
-            authorities.add(new SimpleGrantedAuthority("ROLE_" + role.getName()));
-            role.getPermissions().forEach(
-                    permission -> {
-                        authorities.add(new SimpleGrantedAuthority(permission.getCode()));
-                    }
-            );
-        }
-        return authorities;
-    }
+	// UserDetails implementations--------------------------------------------------------------
+	@Override
+	public Collection<? extends GrantedAuthority> getAuthorities() {
+		var authorities = new ArrayList<SimpleGrantedAuthority>();
+		for (var role : roles) {
+			authorities.add(new SimpleGrantedAuthority("ROLE_" + role.getName()));
+			role.getPermissions().forEach(
+				permission -> {
+					authorities.add(new SimpleGrantedAuthority(permission.getCode()));
+				}
+			);
+		}
+		return authorities;
+	}
 
-    @Override
-    public String getUsername() {
-        return this.email;
-    }
+	@Override
+	public String getUsername() {
+		return this.email;
+	}
 
-    @Override
-    public boolean isAccountNonExpired() {
-        return true;
-    }
+	@Override
+	public boolean isAccountNonExpired() {
+		return true;
+	}
 
-    @Override
-    public boolean isAccountNonLocked() {
-        return true;
-    }
+	@Override
+	public boolean isAccountNonLocked() {
+		return true;
+	}
 
-    @Override
-    public boolean isCredentialsNonExpired() {
-        return true;
-    }
+	@Override
+	public boolean isCredentialsNonExpired() {
+		return true;
+	}
 
-    @Override
-    public boolean isEnabled() {
-        return true;
-    }
-    @Override
-    public String toString(){
-        return String.format("User [id = %s, username = %s]", id, username);
-    }
+	@Override
+	public boolean isEnabled() {
+		return true;
+	}
+
+	@Override
+	public String toString() {
+		return String.format("User [id = %s, username = %s]", id, username);
+	}
 
 }

@@ -59,11 +59,11 @@ public class ApplicationServiceImpl implements ApplicationService {
     }
     @Override
     public ApplicationDto createApplication(Long resumeId, Long jobPostId) {
-        JobPostResponse jobPost = jobPostService.getJobPostById(jobPostId);
-        ResumeDto resume = resumeService.getResumeById(resumeId);
-        Application application = new Application(jobPost, resume);
+        ResponseTemplate<JobPostResponse> jobPost = jobPostService.getJobPostById(jobPostId);
+        ResponseTemplate<ResumeDto> resume = resumeService.getResumeById(resumeId);
+        Application application = new Application(jobPost.getData(), resume.getData());
         application = applicationRepository.save(application);
-        return new ApplicationDto(application.getId(), resume.getId(), jobPost.getId());
+        return new ApplicationDto(application.getId(), resume.getData().getId(), jobPost.getData().getId());
     }
     @Override
     public ApplicationDto getApplicationById(Long id) {

@@ -14,14 +14,13 @@ import lombok.Setter;
 @AllArgsConstructor
 public class JobPostRequest implements Serializable {
 
-    private String jobTitle;
-    private String jobDescription;
-    private OfficeLocationDto officeLocation;
-    private LocalDate startDate;
-    private LocalDate endDate;
-    private int applicationLimit;
-    private int expectedSalary;
-    private String employmentType;
-    private List<Long> tagIds;
-
+	private String jobTitle;
+	private String jobDescription;
+	private Long officeLocationId;
+	private LocalDate startDate;
+	private LocalDate endDate;
+	private int applicationLimit;
+	private int expectedSalary;
+	private String employmentType;
+	private List<Long> tagIds;
 }
