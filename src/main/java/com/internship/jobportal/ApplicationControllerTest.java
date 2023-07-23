@@ -33,74 +33,58 @@ public class ApplicationControllerTest {
 
     @Test
     public void testGetJobPost_Success() {
-        // Prepare test data
-        long jobPostId = 1L;
+        long jobPostId = 1;
         ApplicationResponse applicationResponse = new ApplicationResponse();
 
-        // Mock the service method
         when(applicationService.findPost(anyLong())).thenReturn(ResponseTemplate.<ApplicationResponse>builder()
                 .code(HttpStatus.OK.value())
                 .messages(HttpStatus.OK.getReasonPhrase())
                 .data(applicationResponse)
                 .build());
 
-        // Perform the test
         ResponseEntity<ResponseTemplate> response = applicationController.getJobPost(jobPostId);
 
-        // Verify the results
         assertEquals(HttpStatus.OK, response.getStatusCode());
         assertEquals(applicationResponse, response.getBody().getData());
     }
 
     @Test
     public void testGetJobPost_ResourceNotFound() {
-        // Prepare test data
-        long jobPostId = 1L;
+        long jobPostId = 1;
 
-        // Mock the service method to throw ResourceNotFoundException
         when(applicationService.findPost(anyLong())).thenThrow(new ResourceNotFoundException("JobPost not found with id: " + jobPostId));
 
-        // Perform the test
         ResponseEntity<ResponseTemplate> response = applicationController.getJobPost(jobPostId);
 
-        // Verify the results
         assertEquals(HttpStatus.NOT_FOUND, response.getStatusCode());
         assertEquals("JobPost not found with id: 1", response.getBody().getMessages());
     }
 
     @Test
     public void testGetResume_Success() {
-        // Prepare test data
-        long resumeId = 1L;
+        long resumeId = 1;
         ApplicationResponse applicationResponse = new ApplicationResponse();
 
-        // Mock the service method
         when(applicationService.findResume(anyLong())).thenReturn(ResponseTemplate.<ApplicationResponse>builder()
                 .code(HttpStatus.OK.value())
                 .messages(HttpStatus.OK.getReasonPhrase())
                 .data(applicationResponse)
                 .build());
 
-        // Perform the test
         ResponseEntity<ResponseTemplate> response = applicationController.getResume(resumeId);
 
-        // Verify the results
         assertEquals(HttpStatus.OK, response.getStatusCode());
         assertEquals(applicationResponse, response.getBody().getData());
     }
 
     @Test
     public void testGetResume_ResourceNotFound() {
-        // Prepare test data
-        long resumeId = 1L;
+        long resumeId = 1;
 
-        // Mock the service method to throw ResourceNotFoundException
         when(applicationService.findResume(anyLong())).thenThrow(new ResourceNotFoundException("Resume not found with id: " + resumeId));
 
-        // Perform the test
         ResponseEntity<ResponseTemplate> response = applicationController.getResume(resumeId);
 
-        // Verify the results
         assertEquals(HttpStatus.NOT_FOUND, response.getStatusCode());
         assertEquals("Resume not found with id: 1", response.getBody().getMessages());
     }
