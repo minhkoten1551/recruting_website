@@ -3,6 +3,7 @@ package com.internship.jobportal.service.impl;
 import com.internship.jobportal.dto.ResponseTemplate;
 import com.internship.jobportal.dto.meeting.MeetingRequest;
 import com.internship.jobportal.dto.meeting.MeetingResponse;
+import com.internship.jobportal.exception.ResourceNotFoundException;
 import com.internship.jobportal.model.meeting.Meeting;
 import com.internship.jobportal.model.meeting.Status;
 import com.internship.jobportal.repository.MeetingRepository;
@@ -42,7 +43,7 @@ public class MeetingServiceImpl implements MeetingService {
         var findMeeting = from(
                 meetingRepository
                         .findById(id)
-                        .orElseThrow(() -> new IllegalArgumentException(String.format("Unknown id %s", id)))
+                        .orElseThrow(() -> new ResourceNotFoundException(String.format("Unknown id %s", id)))
         );
         return ResponseTemplate.<MeetingResponse>builder()
                 .code(HttpStatus.CREATED.value())
@@ -54,7 +55,7 @@ public class MeetingServiceImpl implements MeetingService {
     public ResponseTemplate<MeetingResponse> update(long id, String status){
         Meeting foundMeeting = meetingRepository
                 .findById(id)
-                .orElseThrow(() -> new IllegalArgumentException(String.format("Unknown id %s", id)));
+                .orElseThrow(() -> new ResourceNotFoundException(String.format("Unknown id %s", id)));
         foundMeeting.setStatus(findStatus(status));
         var updateMeeting = from(meetingRepository.save(foundMeeting));
         return ResponseTemplate.<MeetingResponse>builder()
@@ -67,7 +68,7 @@ public class MeetingServiceImpl implements MeetingService {
     public ResponseTemplate<MeetingResponse> delete(final Long id) {
         final Meeting foundMeeting = meetingRepository
                 .findById(id)
-                .orElseThrow(() -> new IllegalArgumentException(String.format("Unknown id %s", id)));
+                .orElseThrow(() -> new ResourceNotFoundException(String.format("Unknown id %s", id)));
 
         meetingRepository.delete(foundMeeting);
 
@@ -82,8 +83,8 @@ public class MeetingServiceImpl implements MeetingService {
     public Status findStatus(String status) {
         return statusRepository
                 .findOne(Example.of(new Status(status)))
-                .orElseThrow(() -> new IllegalArgumentException(
-                        String.format("Unknown status %s", status,", must be match with either Scheduled, Completed or Canceled")));
+                .orElseThrow(() -> new ResourceNotFoundException(
+                        String.format("Unknown status %s must be match with either Scheduled, Completed or Canceled", status)));
     }
 
     private static MeetingResponse from(Meeting meeting){

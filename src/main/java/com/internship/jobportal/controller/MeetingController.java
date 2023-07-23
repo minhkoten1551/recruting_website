@@ -63,13 +63,12 @@ public class MeetingController {
             description = "Successfully found"
     )
     @ApiResponse(
-            responseCode = "500",
+            responseCode = "404",
             description = "Unknown id"
     )
     @GetMapping(path="/{id}")
     public ResponseEntity<ResponseTemplate> getMeetings(@PathVariable long id){
-        return ResponseEntity.status(HttpStatus.CREATED)
-                .body(meetingService.find(id));
+        return ResponseEntity.ok(meetingService.find(id));
     }
 
     @Operation(
@@ -81,11 +80,11 @@ public class MeetingController {
             description = "Successfully updated"
     )
     @ApiResponse(
-            responseCode = "500",
+            responseCode = "404",
             description = "Unknown id"
     )
     @ApiResponse(
-            responseCode = "500",
+            responseCode = "404",
             description = "Unknown status, must be match with either Scheduled, Completed or Canceled"
     )
     @PutMapping(path="/{id}/{status}")
@@ -103,7 +102,7 @@ public class MeetingController {
             description = "Successfully deleted"
     )
     @ApiResponse(
-            responseCode = "500",
+            responseCode = "404",
             description = "Unknown id"
     )
     @DeleteMapping(path="{id}")
