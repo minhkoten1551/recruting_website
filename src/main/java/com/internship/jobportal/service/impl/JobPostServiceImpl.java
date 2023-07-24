@@ -70,7 +70,7 @@ public class JobPostServiceImpl implements JobPostService {
 	 * @return The list of job posts and metadata of the pagination
 	 */
 	public PaginatedResponseTemplate<List<JobPostResponse>> getJobPosts(int page, int size) {
-		Sort sortByCreatedDate = Sort.by(Sort.Direction.DESC, "createdAt");
+		Sort sortByCreatedDate = Sort.by(Sort.Direction.DESC, "createdDate");
 		Pageable pageable = PageRequest.of(page, size, sortByCreatedDate);
 		Page<JobPost> jobPostPage = jobPostRepository.findAll(pageable);
 
