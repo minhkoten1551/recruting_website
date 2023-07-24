@@ -8,6 +8,7 @@ import lombok.*;
 @Table(name = "tag")
 @Getter
 @Setter
+@Builder
 @NoArgsConstructor
 @AllArgsConstructor
 public class Tag implements Serializable {

@@ -14,5 +14,5 @@ public interface TagService {
 
   List<TagDto> getTagsByName(String name);
 
-  TagDto createTagByName(String name);
+  TagDto createTagByName(TagDto tag);
 }

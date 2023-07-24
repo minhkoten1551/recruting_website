@@ -1,21 +1,27 @@
 package com.internship.jobportal.dto.candidate;
 
-import com.internship.jobportal.model.candidate.Resume;
 import java.time.LocalDate;
+import java.time.LocalDateTime;
+import lombok.AllArgsConstructor;
+import lombok.Builder;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
 
-import lombok.*;
 @Getter
 @Setter
 @Builder
 @NoArgsConstructor
 @AllArgsConstructor
-public class ResumeDto{
+public class ResumeDto {
 
-    private Long id;
-    private String fileName;
-    private String fileUrl;
-    private String viewUrl;
-    private String fileFormat;
-    private LocalDate uploadDate;
+	private Long id;
+	private String resumeName;
+	private String fileName;
+	private String fileUrl;
+	private String viewUrl;
+	private String fileFormat;
+	private LocalDateTime createdDate;
+	private LocalDateTime updatedDate;
 }
 

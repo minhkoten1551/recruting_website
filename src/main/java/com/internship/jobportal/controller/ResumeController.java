@@ -1,13 +1,22 @@
 package com.internship.jobportal.controller;
 
+import com.internship.jobportal.dto.ResponseTemplate;
 import com.internship.jobportal.dto.candidate.ResumeDto;
-import com.internship.jobportal.service.impl.ResumeServiceImpl;
-import java.io.IOException;
+import com.internship.jobportal.dto.PaginatedResponseTemplate;
+import com.internship.jobportal.exception.ErrorDetail;
+import com.internship.jobportal.service.ResumeService;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
+import io.swagger.v3.oas.annotations.media.Content;
+import io.swagger.v3.oas.annotations.media.Schema;
+import io.swagger.v3.oas.annotations.parameters.RequestBody;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.responses.ApiResponses;
+import io.swagger.v3.oas.annotations.tags.Tag;
+import io.swagger.v3.oas.annotations.tags.Tags;
 import java.util.List;
-
-import lombok.RequiredArgsConstructor;
+import java.util.Objects;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.context.annotation.Profile;
 import org.springframework.core.io.Resource;
 import org.springframework.http.ContentDisposition;
 import org.springframework.http.HttpHeaders;
@@ -20,99 +29,188 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.RequestPart;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.multipart.MultipartFile;
 
 @RestController
-@RequestMapping(value = "/api/v1/resumes")
-@RequiredArgsConstructor
+@RequestMapping("/api/v1/resumes")
+@Tags(value = {
+	@Tag(name = "Resume API", description = "API serves resume-related functionalities: upload, download, view, delete, etc.")
+})
+@ApiResponses(value = {
+	@ApiResponse(responseCode = "401", description = "You are not authorized to view the resource",
+		content = @Content(mediaType = "application/json", schema = @Schema(implementation = ErrorDetail.class))),
+	@ApiResponse(responseCode = "403", description = "Accessing the resource you were trying to reach is forbidden",
+		content = @Content(mediaType = "application/json", schema = @Schema(implementation = ErrorDetail.class))),
+})
 public class ResumeController {
-    private final ResumeServiceImpl resumeServiceImpl;
 
+	private final ResumeService resumeService;
 
-    @GetMapping("/{id}") // resumeId
-    public ResponseEntity<ResumeDto> getResumeById(@PathVariable Long id) {
-        ResumeDto resumeDto = resumeServiceImpl.getResumeById(id);
-        return ResponseEntity.ok(resumeDto);
-    }
+	@Autowired
+	public ResumeController(ResumeService resumeService) {
+		this.resumeService = resumeService;
+	}
 
-    @GetMapping
-    public ResponseEntity<List<ResumeDto>> getAllResumes(
-        @RequestParam(defaultValue = "0") int page,
-        @RequestParam(defaultValue = "10") int size
-    ) {
-        List<ResumeDto> resumes = resumeServiceImpl.getResumes(page, size);
-        return ResponseEntity.ok(resumes);
-    }
+	@Operation(summary = "Get resume by ID", description = "Retrieve a resume by its ID, the data field of the response contains ResumeDto object",
+		parameters = @Parameter(name = "id", description = "ID of the resume to be retrieved", required = true),
+		responses = {
+			@ApiResponse(responseCode = "200", description = "Resume retrieved",
+				content = @Content(mediaType = "application/json", schema = @Schema(implementation = ResumeDto.class))),
+			@ApiResponse(responseCode = "404", description = "The resource you were trying to reach is not found",
+				content = @Content(mediaType = "application/json", schema = @Schema(implementation = ErrorDetail.class)))
+		}
+	)
+	@GetMapping("/{id}")
+	public ResponseEntity<ResponseTemplate<ResumeDto>> getResumeById(@PathVariable Long id) {
+		ResponseTemplate<ResumeDto> resumeDto = resumeService.getResumeById(id);
+		return ResponseEntity.ok(resumeDto);
+	}
 
-    @GetMapping("/candidate/{candidateId}/resumes")
-    public ResponseEntity<List<ResumeDto>> getAllResumesOfUser(
-        @PathVariable Long candidateId,
-        @RequestParam(defaultValue = "0") int page,
-        @RequestParam(defaultValue = "10") int size
-    ) {
-        List<ResumeDto> resumes = resumeServiceImpl.getResumesByCandidateId(candidateId, page,
-            size);
-        return ResponseEntity.ok(resumes);
-    }
+	@Operation(summary = "Get all resumes", description = "Retrieve a list of all resumes",
+		responses = {
+			@ApiResponse(responseCode = "200", description = "Successfully retrieved resumes, the data field of the response contains a list of ResumeDto object", content = {
+				@Content(mediaType = "application/json", schema = @Schema(implementation = PaginatedResponseTemplate.class)),
+			})
+		}
+	)
+	@GetMapping
+	public ResponseEntity<PaginatedResponseTemplate<List<ResumeDto>>> getAllResumes(
+		@RequestParam(defaultValue = "0") int page,
+		@RequestParam(defaultValue = "10") int size
+	) {
+		PaginatedResponseTemplate<List<ResumeDto>> resumes = resumeService.getResumes(page, size);
+		return ResponseEntity.ok(resumes);
+	}
 
-    @PostMapping
-    public ResponseEntity<ResumeDto> saveResume(@RequestParam("file") MultipartFile file)
-        throws IOException {
-        if (file.isEmpty()) {
-            throw new IllegalArgumentException("File cannot be empty");
-        }
-        ResumeDto savedResume = resumeServiceImpl.saveResume(file);
-        return ResponseEntity.status(HttpStatus.CREATED).body(savedResume);
-    }
+	@Operation(summary = "Get all resumes of a candidate", description = "Retrieve a list of resumes of a candidate",
+		parameters = @Parameter(name = "candidateId", description = "ID of the candidate whose resumes are to be retrieved", required = true),
+		responses = {
+			@ApiResponse(responseCode = "200", description = "Successfully retrieved resumes of a candidate, the data field of the response contains a list ResumeDto object", content = {
+				@Content(mediaType = "application/json", schema = @Schema(implementation = PaginatedResponseTemplate.class)),
+			})
+		}
+	)
+	@GetMapping("/candidate/{candidateId}/resumes")
+	public ResponseEntity<PaginatedResponseTemplate<List<ResumeDto>>> getAllResumesOfUser(
+		@PathVariable Long candidateId,
+		@RequestParam(defaultValue = "0") int page,
+		@RequestParam(defaultValue = "10") int size
+	) {
+		PaginatedResponseTemplate<List<ResumeDto>> resumes = resumeService.getResumesByCandidateId(
+			candidateId, page, size);
+		return ResponseEntity.ok(resumes);
+	}
 
-    @GetMapping("/{id}/view")
-    public ResponseEntity<Resource> viewResume(@PathVariable Long id) {
-        Resource resource = resumeServiceImpl.getResumeAsResource(id);
+	@Operation(
+		summary = "Upload a resume",
+		description = "Upload a resume as a PDF file",
+		parameters = {
+			@Parameter(name = "file", description = "Resume file", required = true),
+			@Parameter(name = "resumeName", description = "Name of the resume", required = true)},
+		requestBody = @RequestBody(
+			content = @Content(mediaType = "multipart/form-data", schema = @Schema(implementation = MultipartFile.class))
+		),
+		responses = {
+			@ApiResponse(responseCode = "201", description = "Resume created",
+				content = @Content(mediaType = "application/json", schema = @Schema(implementation = ResumeDto.class))),
+			@ApiResponse(responseCode = "400", description = "Bad request",
+				content = @Content(mediaType = "application/json", schema = @Schema(implementation = ErrorDetail.class))),
+			@ApiResponse(responseCode = "409", description = "Resume already exists", content = {
+				@Content(mediaType = "application/json", schema = @Schema(implementation = ErrorDetail.class)),
+			}),
+			@ApiResponse(responseCode = "415", description = "Unsupported media type",
+				content = @Content(mediaType = "application/json", schema = @Schema(implementation = ErrorDetail.class))),
+			@ApiResponse(responseCode = "413", description = "Request payload too large",
+				content = @Content(mediaType = "application/json", schema = @Schema(implementation = ErrorDetail.class))),
 
-        HttpHeaders headers = new HttpHeaders();
-        headers.setContentType(MediaType.APPLICATION_PDF);
-        headers.setContentDisposition(
-            ContentDisposition
-                .inline()
-                .filename(resource.getFilename())
-                .build()
-        );
+		}
+	)
+	@PostMapping("/upload")
+	public ResponseEntity<ResponseTemplate<ResumeDto>> saveResume(
+		@RequestPart(name = "file") MultipartFile file,
+		@RequestPart(name = "resumeName") String resumeName) {
+		if (file.isEmpty()) {
+			throw new IllegalArgumentException("File cannot be empty");
+		}
+		ResponseTemplate<ResumeDto> savedResume = resumeService.saveResume(file, resumeName);
+		return ResponseEntity.status(HttpStatus.CREATED).body(savedResume);
+	}
 
-        return ResponseEntity.ok()
-            .headers(headers)
-            .body(resource);
-    }
+	@Operation(summary = "View a resume", description = "View a resume as a PDF file",
+		parameters = @Parameter(name = "id", description = "ID of the resume to be viewed", required = true),
+		responses = {
+			@ApiResponse(responseCode = "200", description = "Resume retrieved", content = {
+				@Content(mediaType = "application/pdf", schema = @Schema(implementation = String.class, format = "binary")),
+			}),
+			@ApiResponse(responseCode = "404", description = "Resume not found",
+				content = @Content(mediaType = "application/json", schema = @Schema(implementation = ErrorDetail.class)))
+		}
+	)
+	@GetMapping("/{id}/view")
+	public ResponseEntity<Resource> viewResume(@PathVariable Long id) {
+		Resource resource = resumeService.getResumeAsResource(id);
 
+		HttpHeaders headers = new HttpHeaders();
+		headers.setContentType(MediaType.APPLICATION_PDF);
+		headers.setContentDisposition(
+			ContentDisposition
+				.inline()
+				.filename(resource.getFilename())
+				.build()
+		);
 
-    @GetMapping("/{id}/download")
-    public ResponseEntity<Resource> downloadResume(@PathVariable Long id) {
-        Resource resource = resumeServiceImpl.getResumeAsResource(id);
+		return ResponseEntity.ok()
+			.headers(headers)
+			.body(resource);
+	}
 
-        HttpHeaders headers = new HttpHeaders();
-        headers.setContentType(MediaType.APPLICATION_PDF);
-        headers.setContentDisposition(
-            ContentDisposition
-                .attachment()
-                .filename(resource.getFilename())
-                .build()
-        );
+	@Operation(summary = "Download a resume", description = "Download a resume as a PDF file",
+		parameters = @Parameter(name = "id", description = "ID of the resume to be downloaded", required = true),
+		responses = {
+			@ApiResponse(responseCode = "200", description = "Resume downloaded", content = {
+				@Content(mediaType = "application/pdf"),
+			}),
+			@ApiResponse(responseCode = "404", description = "Resume not found",
+				content = @Content(mediaType = "application/json", schema = @Schema(implementation = ErrorDetail.class)))
+		}
+	)
+	@GetMapping("/{id}/download")
+	public ResponseEntity<Resource> downloadResume(@PathVariable Long id) {
+		Resource resource = resumeService.getResumeAsResource(id);
 
-        return ResponseEntity.ok()
-            .headers(headers)
-            .body(resource);
-    }
+		HttpHeaders headers = new HttpHeaders();
+		headers.setContentType(MediaType.APPLICATION_PDF);
+		headers.setContentDisposition(
+			ContentDisposition
+				.attachment()
+				.filename(Objects.requireNonNull(resource.getFilename()))
+				.build()
+		);
 
-    @DeleteMapping("/{id}")
-    public ResponseEntity<String> deleteResumeById(@PathVariable Long id) {
-        boolean isDeleted = resumeServiceImpl.deleteResumeById(id);
+		return ResponseEntity.ok()
+			.headers(headers)
+			.body(resource);
+	}
 
-        if (isDeleted) {
-            String successMessage = "Resume deleted successfully";
-            return ResponseEntity.ok(successMessage);
-        } else {
-            String errorMessage = "Resume could not be deleted with id: %s".formatted(id);
-            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(errorMessage);
-        }
-    }
+	@Operation(summary = "Delete a resume", description = "Delete a resume by its ID",
+		parameters = @Parameter(name = "id", description = "ID of the resume to be deleted", required = true),
+		responses = {
+			@ApiResponse(responseCode = "200", description = "Resume deleted"),
+			@ApiResponse(responseCode = "404", description = "Resume not found",
+				content = @Content(mediaType = "application/json", schema = @Schema(implementation = ErrorDetail.class)))}
+	)
+	@DeleteMapping("/{id}")
+	public ResponseEntity<String> deleteResumeById(@PathVariable Long id) {
+		boolean isDeleted = resumeService.deleteResumeById(id);
+
+		if (isDeleted) {
+			String successMessage = "Resume deleted successfully";
+			return ResponseEntity.ok(successMessage);
+		} else {
+			String errorMessage = "Resume could not be deleted with id: %s".formatted(id);
+			return ResponseEntity.status(HttpStatus.NOT_FOUND).body(errorMessage);
+		}
+	}
 }

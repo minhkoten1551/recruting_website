@@ -11,22 +11,14 @@ public class UniqueFileNameGenerator {
         String uniqueId = UUID.randomUUID().toString();
         String timestamp = LocalDateTime.now().format(TIMESTAMP_FORMATTER);
         String fileExtension = getFileExtension(originalFileName);
-        return uniqueId + "_" + timestamp + fileExtension;
+        return uniqueId + "_" + timestamp + "." + fileExtension;
     }
 
     public static String getFileExtension(String fileName) {
         int dotIndex = fileName.lastIndexOf(".");
         if (dotIndex != -1) {
-            return fileName.substring(dotIndex);
+            return fileName.substring(dotIndex + 1);
         }
         return "";
-    }
-
-    public static String getOriginalFileName(String uniqueFileName) {
-        int underscoreIndex = uniqueFileName.indexOf("_");
-        if (underscoreIndex != -1) {
-            return uniqueFileName.substring(underscoreIndex + 1);
-        }
-        return uniqueFileName;
     }
 }

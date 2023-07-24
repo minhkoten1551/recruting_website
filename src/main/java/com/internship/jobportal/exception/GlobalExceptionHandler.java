@@ -186,4 +186,20 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
         return ResponseEntity.status(HttpStatus.UNSUPPORTED_MEDIA_TYPE)
             .body(errorDetail);
     }
+
+    @ExceptionHandler(ServiceException.class)
+    public ResponseEntity<ErrorDetail> handleServiceException(
+        ServiceException exception,
+        HttpServletRequest request
+    ) {
+        ErrorDetail errorDetail = new ErrorDetail(
+            LocalDateTime.now(),
+            HttpStatus.INTERNAL_SERVER_ERROR,
+            exception.getMessage(),
+            request.getRequestURI(),
+            String.valueOf(HttpStatus.INTERNAL_SERVER_ERROR.value())
+        );
+        return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+            .body(errorDetail);
+    }
 }

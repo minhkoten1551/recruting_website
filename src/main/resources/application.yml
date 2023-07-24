@@ -1,4 +1,15 @@
 spring:
+  data:
+    elasticsearch:
+      rest:
+        host-and-port: localhost:9200
+        username: elastic
+        password: nghtaiminh2000
+      repositories:
+        enabled: true
+
+
+
   config:
     import: application-credentials.yml
   profiles:
@@ -15,5 +26,10 @@ log4j:
   rootLogger: DEBUG, console
 
 firebase:
-  bucket-name: recruitmentmanagement-7db22.appspot.com
+  bucket-name: recruitmentmanagement-218f3.appspot.com
   private-key-path: firebase-private-key.json
+
+cloudinary:
+  cloud-name: duvtxt4er
+  api-key: 417292468218635
+  api-secret: nF3w-T3t2S3caaJhpcAPhVxIsdc

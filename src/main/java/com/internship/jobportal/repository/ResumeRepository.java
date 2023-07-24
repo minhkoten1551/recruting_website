@@ -7,6 +7,6 @@ import org.springframework.data.jpa.repository.Query;
 
 public interface ResumeRepository extends JpaRepository<Resume, Long> {
 
-    @Query("SELECT r FROM Resume r WHERE r.candidateProfileId = ?1 ORDER BY r.uploadDate DESC")
+    @Query("SELECT r FROM Resume r WHERE r.candidateProfileId = ?1 ORDER BY r.updatedDate DESC")
     List<Resume> findByCandidateId(Long id);
 }
