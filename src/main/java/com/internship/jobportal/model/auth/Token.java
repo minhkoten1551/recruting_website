@@ -7,6 +7,9 @@ import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
+
+import static jakarta.persistence.FetchType.EAGER;
+
 @Entity
 @Data
 @Builder
@@ -16,14 +19,18 @@ public class Token {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
+
+    @Column(nullable = false, unique = true)
     private String token;
+
     @Enumerated(EnumType.STRING)
     private TokenType type= TokenType.BEARER;
 
     private boolean revoked = false;
 
     private boolean expired = false;
-    @ManyToOne()
+
+    @ManyToOne(fetch = EAGER)
     @JoinColumn(name = "user_id")
     private User user;
 }

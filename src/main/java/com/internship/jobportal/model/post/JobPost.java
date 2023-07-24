@@ -16,23 +16,21 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 
-@Entity
-@Table(name = "job_post")
 @Getter
 @Setter
 @Builder
 @NoArgsConstructor
 @AllArgsConstructor
+@Entity
+@Table(
+		name = "job_post",
+		uniqueConstraints = @UniqueConstraint(
+				name = "jobPost_pk",
+				columnNames = "id"))
 public class JobPost implements Serializable {
 
 	@Id
-	@Column(name = "id")
-	@SequenceGenerator(
-		name = "job_post_id_seq",
-		sequenceName = "job_post_id_seq",
-		allocationSize = 1
-	)
-	@GeneratedValue(strategy = GenerationType.SEQUENCE, generator = "job_post_id_seq")
+	@GeneratedValue(strategy = GenerationType.IDENTITY)
 	private Long id;
 
 	@Column(name = "job_title", nullable = false, columnDefinition = "TEXT")
@@ -79,7 +77,8 @@ public class JobPost implements Serializable {
 	@JoinTable(
 		name = "job_post_tag",
 		joinColumns = @JoinColumn(name = "job_post_id"),
-		inverseJoinColumns = @JoinColumn(name = "tag_id")
+		inverseJoinColumns = @JoinColumn(name = "tag_id",
+		foreignKey = @ForeignKey(name = "post_tag_fk"))
 	)
 	private List<Tag> tags = new ArrayList<>();
 
@@ -130,4 +129,5 @@ public class JobPost implements Serializable {
 			", tags=" + tags +
 			'}';
 	}
+
 }
