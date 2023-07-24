@@ -7,7 +7,6 @@ import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.SequenceGenerator;
 import jakarta.persistence.Table;
-import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.Objects;
 import lombok.AllArgsConstructor;
@@ -42,7 +41,7 @@ public class Resume {
 	private String fileName;
 
 	@Column(name = "file_url", nullable = false, unique = true)
-	private String fileUrl;
+	private String filePath;
 
 	@Column(name = "candidate_profile_id", nullable = false)
 	private Long candidateProfileId;
@@ -66,7 +65,7 @@ public class Resume {
 		}
 		return Objects.equals(id, resume.id) && Objects.equals(resumeName,
 			resume.resumeName) && Objects.equals(fileName, resume.fileName)
-			&& Objects.equals(fileUrl, resume.fileUrl) && Objects.equals(
+			&& Objects.equals(filePath, resume.filePath) && Objects.equals(
 			candidateProfileId, resume.candidateProfileId) && Objects.equals(fileFormat,
 			resume.fileFormat) && Objects.equals(createdDate, resume.createdDate)
 			&& Objects.equals(updatedDate, resume.updatedDate);
@@ -74,7 +73,7 @@ public class Resume {
 
 	@Override
 	public int hashCode() {
-		return Objects.hash(id, resumeName, fileName, fileUrl, candidateProfileId, fileFormat,
+		return Objects.hash(id, resumeName, fileName, filePath, candidateProfileId, fileFormat,
 			createdDate, updatedDate);
 	}
 
@@ -84,7 +83,7 @@ public class Resume {
 			"id=" + id +
 			", resumeName='" + resumeName + '\'' +
 			", fileName='" + fileName + '\'' +
-			", fileUrl='" + fileUrl + '\'' +
+			", fileUrl='" + filePath + '\'' +
 			", candidateProfileId=" + candidateProfileId +
 			", fileFormat='" + fileFormat + '\'' +
 			", createdDate=" + createdDate +

@@ -178,7 +178,7 @@ public class JobPostController {
 		@RequestParam(defaultValue = "0") int page,
 		@RequestParam(defaultValue = "10") int size
 	) {
-		PaginatedResponseTemplate<List<JobPostResponse>> response = jobPostService.searchJobPosts(
+		PaginatedResponseTemplate<List<JobPostResponse>> response = jobPostService.advancedSearchJobPosts(
 			keyword, location, employmentType, salary, sortBy, sortOrder, tags, page, size
 		);
 		return ResponseEntity.ok(response);
@@ -273,12 +273,14 @@ public class JobPostController {
 		}
 	)
 	@DeleteMapping("/{id}")
-	public ResponseEntity<Void> deleteJobPost(@PathVariable Long id) {
-		boolean deleted = jobPostService.deleteJobPost(id);
-		if (deleted) {
-			return ResponseEntity.noContent().build();
+	public ResponseEntity<String> deleteJobPost(@PathVariable Long id) {
+		boolean isDeleted = jobPostService.deleteJobPost(id);
+		if (isDeleted) {
+			String successMessage = "JobPost deleted successfully";
+			return ResponseEntity.ok(successMessage);
 		} else {
-			return ResponseEntity.notFound().build();
+			String errorMessage = "JobPost could not be deleted with id: %s".formatted(id);
+			return ResponseEntity.status(HttpStatus.NOT_FOUND).body(errorMessage);
 		}
 	}
 }

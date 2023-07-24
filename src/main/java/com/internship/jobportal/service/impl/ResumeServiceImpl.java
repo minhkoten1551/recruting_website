@@ -15,7 +15,6 @@ import com.internship.jobportal.model.candidate.Resume;
 import com.internship.jobportal.repository.ResumeRepository;
 import com.internship.jobportal.service.FirebaseService;
 import com.internship.jobportal.service.ResumeService;
-import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
@@ -36,7 +35,7 @@ import org.springframework.web.multipart.MultipartFile;
 public class ResumeServiceImpl implements ResumeService {
 
 	// 10MB
-	public static final long FILE_SIZE_LIMIT = 10 * 1024 * 1024;
+	public static final long FILE_SIZE_LIMIT = 10 * 1024 * 1024; // 10MB
 	private static final String FIREBASE_FOLDER = "documents/resumes/";
 
 	private final ResumeRepository resumeRepository;
@@ -78,7 +77,7 @@ public class ResumeServiceImpl implements ResumeService {
 		Resume resume = new Resume();
 		resume.setResumeName(resumeName);
 		resume.setFileName(originalFilename);
-		resume.setFileUrl(firebasePath);
+		resume.setFilePath(firebasePath);
 		resume.setFileFormat(fileFormat);
 		resume.setCreatedDate(LocalDateTime.now());
 		resume.setUpdatedDate(LocalDateTime.now());
@@ -87,7 +86,7 @@ public class ResumeServiceImpl implements ResumeService {
 		Resume savedResume = resumeRepository.save(resume);
 
 		ResumeDto resumeDto = resumeMapper.toResumeDto(savedResume);
-		resumeDto.setViewUrl("/resumes/" + savedResume.getId() + "/view");
+		resumeDto.setViewUrl(firebaseService.generateDownloadUrl(savedResume.getFilePath()));
 
 		return ResponseTemplate.<ResumeDto>builder()
 			.code(200)
@@ -137,7 +136,7 @@ public class ResumeServiceImpl implements ResumeService {
 			firebaseService.uploadFile(file, firebasePath);
 
 			resume.setFileName(originalFilename);
-			resume.setFileUrl(firebasePath);
+			resume.setFilePath(firebasePath);
 			resume.setFileFormat(fileFormat);
 		}
 
@@ -145,7 +144,7 @@ public class ResumeServiceImpl implements ResumeService {
 		Resume updatedResume = resumeRepository.save(resume);
 
 		ResumeDto resumeDto = resumeMapper.toResumeDto(updatedResume);
-		resumeDto.setViewUrl("/resumes/" + updatedResume.getId() + "/view");
+		resumeDto.setViewUrl(firebaseService.generateDownloadUrl(updatedResume.getFilePath()));
 
 		return ResponseTemplate.<ResumeDto>builder()
 			.code(200)
@@ -169,8 +168,8 @@ public class ResumeServiceImpl implements ResumeService {
 			);
 
 		ResumeDto resumeDto = resumeMapper.toResumeDto(resume);
-		String viewUrl = "/resumes/" + id + "/view";
-		resumeDto.setViewUrl(viewUrl);
+//		String viewUrl = "/resumes/" + id + "/view";
+		resumeDto.setViewUrl(firebaseService.generateDownloadUrl(resume.getFilePath()));
 
 		return ResponseTemplate.<ResumeDto>builder()
 			.code(200)
@@ -193,9 +192,9 @@ public class ResumeServiceImpl implements ResumeService {
 		List<ResumeDto> resumeDtoList = resumeRepository.findByCandidateId(id)
 			.stream()
 			.map(resume -> {
-				String viewUrl = "/resumes/" + resume.getId() + "/view";
+//				String viewUrl = "/resumes/" + resume.getId() + "/view";
 				ResumeDto resumeDto = resumeMapper.toResumeDto(resume);
-				resumeDto.setViewUrl(viewUrl);
+				resumeDto.setViewUrl(firebaseService.generateDownloadUrl(resume.getFilePath()));
 				return resumeDto;
 			})
 			.collect(Collectors.toList());
@@ -256,7 +255,7 @@ public class ResumeServiceImpl implements ResumeService {
 			.orElseThrow(
 				() -> new ResourceNotFoundException("Resume not found with id: %s".formatted(id)));
 
-		return firebaseService.getFileAsResource(resume.getFileUrl(), resume.getFileName());
+		return firebaseService.getFileAsResource(resume.getFilePath(), resume.getFileName());
 	}
 
 	/**
@@ -273,7 +272,7 @@ public class ResumeServiceImpl implements ResumeService {
 		}
 
 		Resume resume = optionalResume.get();
-		String firebasePath = resume.getFileUrl();
+		String firebasePath = resume.getFilePath();
 
 		firebaseService.deleteFile(firebasePath);
 		resumeRepository.delete(resume);
