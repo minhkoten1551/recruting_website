@@ -1,7 +1,7 @@
 package com.internship.jobportal.model.auth;
 
-import com.internship.jobportal.model.User;
 import com.internship.jobportal.model.contanst.TokenType;
+import com.internship.jobportal.model.User;
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -18,11 +18,11 @@ public class Token {
     private Long id;
     private String token;
     @Enumerated(EnumType.STRING)
-    private TokenType type;
+    private TokenType type= TokenType.BEARER;
 
-    private boolean revoked;
+    private boolean revoked = false;
 
-    private boolean expired;
+    private boolean expired = false;
     @ManyToOne()
     @JoinColumn(name = "user_id")
     private User user;

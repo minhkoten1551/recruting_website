@@ -8,15 +8,18 @@ import com.internship.jobportal.repository.ApplicationRepository;
 import com.internship.jobportal.repository.JobPostRepository;
 import com.internship.jobportal.repository.ResumeRepository;
 import com.internship.jobportal.service.ApplicationService;
+import com.internship.jobportal.service.JobPostService;
+import com.internship.jobportal.service.ResumeService;
 import lombok.RequiredArgsConstructor;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 
-@RequiredArgsConstructor
 @Service
+@RequiredArgsConstructor
 public class ApplicationServiceImpl implements ApplicationService {
     private final ApplicationRepository applicationRepository;
+    private final JobPostService jobPostService;
+    private final ResumeService resumeService;
 
     public ResponseTemplate<ApplicationResponse> findResume(long id){
         var find = from(
@@ -45,18 +48,26 @@ public class ApplicationServiceImpl implements ApplicationService {
     }
 
 
-
-    @Autowired
-    private final JobPostRepository jobPostRepository;
-
-    @Autowired
-    private final ResumeRepository resumeRepository;
-
-
     private static ApplicationResponse from(Application application){
         return new ApplicationResponse(
                 application.getJobPost(),
                 application.getResume()
         );
+    }
+    @Override
+    public ApplicationDto createApplication(Long resumeId, Long jobPostId) {
+        JobPostResponse jobPost = jobPostService.getJobPostById(jobPostId);
+        ResumeDto resume = resumeService.getResumeById(resumeId);
+        Application application = new Application(jobPost, resume);
+        application = applicationRepository.save(application);
+        return new ApplicationDto(application.getId(), resume.getId(), jobPost.getId());
+    }
+    @Override
+    public ApplicationDto getApplicationById(Long id) {
+        Application application = applicationRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException(
+                        "Application not found with id: %s".formatted(id)
+                ));
+        return new ApplicationDto(application.getId(),application.getResume().getId(),application.getJobPost().getId());
     }
 }

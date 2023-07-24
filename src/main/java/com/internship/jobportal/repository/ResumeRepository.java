@@ -1,10 +1,9 @@
 package com.internship.jobportal.repository;
 
 import com.internship.jobportal.model.candidate.Resume;
+import java.util.List;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
-
-import java.util.List;
 
 public interface ResumeRepository extends JpaRepository<Resume, Long> {
 

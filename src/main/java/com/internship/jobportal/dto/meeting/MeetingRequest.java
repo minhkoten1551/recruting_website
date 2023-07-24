@@ -30,3 +30,5 @@ public class MeetingRequest implements Serializable {
     private String meetingLink;
     private StatusDto status;
 }
+
+

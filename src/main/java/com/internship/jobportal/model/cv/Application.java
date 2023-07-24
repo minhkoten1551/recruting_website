@@ -1,14 +1,22 @@
 package com.internship.jobportal.model.cv;
 
 import com.internship.jobportal.model.candidate.Resume;
-import com.internship.jobportal.model.post.JobPost;
+
+import com.internship.jobportal.dto.candidate.ResumeDto;
+import com.internship.jobportal.dto.post.JobPostResponse;
 import jakarta.persistence.*;
+import com.internship.jobportal.model.post.JobPost;
+
+import lombok.AllArgsConstructor;
 import lombok.Getter;
+import lombok.NoArgsConstructor;
 import lombok.Setter;
 
 @Getter
 @Setter
 @Entity
+@AllArgsConstructor
+@NoArgsConstructor
 @Table(name = "application")
 public class Application {
     @Id
@@ -23,4 +31,6 @@ public class Application {
     @JoinColumn(name = "resume_id")
     private Resume resume;
 
+    public Application(JobPostResponse jobPost, ResumeDto resume) {
+    }
 }
