@@ -4,6 +4,8 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.constraints.NotBlank;
 import lombok.*;
+import org.apache.tomcat.util.buf.UEncoder;
+import org.springframework.security.core.context.SecurityContextHolder;
 
 @Schema(
         description = "Required credentials for a login request"
@@ -26,4 +28,5 @@ public class AuthenticationRequest {
    )
     @NotBlank
     private String password;
+
 }

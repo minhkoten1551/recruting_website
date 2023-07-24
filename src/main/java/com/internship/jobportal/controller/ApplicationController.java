@@ -1,10 +1,11 @@
 package com.internship.jobportal.controller;
 
 import com.internship.jobportal.dto.ResponseTemplate;
+import com.internship.jobportal.dto.application.ApplicationResponse;
 import com.internship.jobportal.service.ApplicationService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
-import org.springframework.beans.factory.annotation.Autowired;
+import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -12,9 +13,9 @@ import org.springframework.web.bind.annotation.*;
 
 @RestController
 @RequestMapping("/api/v1/applications")
+@RequiredArgsConstructor
 public class ApplicationController {
-    @Autowired
-    private ApplicationService applicationService;
+    private final ApplicationService applicationService;
 
     @Operation(
             summary = "Get JobPost",
@@ -26,7 +27,7 @@ public class ApplicationController {
     )
     @GetMapping(path = "/{jobPostId}")
 
-    public ResponseEntity<ResponseTemplate> getJobPost(@PathVariable long jobPostId){
+    public ResponseEntity<ResponseTemplate<ApplicationResponse>> getJobPost(@PathVariable long jobPostId){
         return ResponseEntity.status(HttpStatus.CREATED)
                 .body(applicationService.findPost(jobPostId));
 
@@ -40,9 +41,8 @@ public class ApplicationController {
             description = "Successfully find Resume"
     )
     @GetMapping(path = "/{ResumeId}")
-    public ResponseEntity<ResponseTemplate> getResume(@PathVariable long resumeId) {
+    public ResponseEntity<ResponseTemplate<ApplicationResponse>> getResume(@PathVariable long resumeId) {
         return ResponseEntity.status(HttpStatus.CREATED)
                 .body(applicationService.findResume(resumeId));
-
     }
 }

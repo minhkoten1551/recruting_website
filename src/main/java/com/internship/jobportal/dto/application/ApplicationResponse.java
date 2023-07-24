@@ -12,6 +12,6 @@ import lombok.Setter;
 @NoArgsConstructor
 @AllArgsConstructor
 public class ApplicationResponse {
-    public JobPost jobPostId;
-    public Resume resumeId;
+    private JobPost jobPostId;
+    private Resume resumeId;
 }

@@ -8,7 +8,6 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
-@Repository
 public interface MeetingRepository extends JpaRepository<Meeting, Long> {
     @Query("SELECT m from Meeting m WHERE m.date = :date")
     public List<Meeting> getMeetingByDate(@Param("date") LocalDate date);

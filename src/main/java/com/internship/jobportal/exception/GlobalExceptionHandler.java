@@ -15,18 +15,19 @@ import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.validation.FieldError;
 import org.springframework.validation.ObjectError;
 import org.springframework.web.bind.MethodArgumentNotValidException;
+import org.springframework.web.bind.annotation.ControllerAdvice;
 import org.springframework.web.bind.annotation.ExceptionHandler;
-import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.context.request.WebRequest;
 import org.springframework.web.servlet.mvc.method.annotation.ResponseEntityExceptionHandler;
 
+import java.nio.file.AccessDeniedException;
 import java.time.LocalDateTime;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
 
-@RestControllerAdvice
+@ControllerAdvice
 public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
     /**
      * Handler for an existing account exception when registering for a new one
@@ -49,8 +50,8 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
                 .body(errorDetail);
     }
 
-    @ExceptionHandler(AuthenticationException.class)
-    public ResponseEntity<ErrorDetail<String>> handleExistingException(AuthenticationException ex, WebRequest request) {
+    @ExceptionHandler({AuthenticationException.class, AccessDeniedException.class})
+    public ResponseEntity<ErrorDetail<String>> handleSpringSecurityException(Exception ex, WebRequest request) {
         String message;
         String errorCode;
         if (ex instanceof UsernameNotFoundException) {
@@ -135,9 +136,9 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
             .body(errorDetail);
     }
 
-    @ExceptionHandler(ResourceNotFoundException.class)
+    @ExceptionHandler({ResourceNotFoundException.class, InvalidRoleException.class})
     public ResponseEntity<ErrorDetail> handleResourceNotFoundException(
-        ResourceNotFoundException exception,
+        Exception exception,
         WebRequest request
     ) {
         ErrorDetail errorDetail = new ErrorDetail(
@@ -151,6 +152,8 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
         return ResponseEntity.status(HttpStatus.NOT_FOUND)
             .body(errorDetail);
     }
+
+
 
     @ExceptionHandler(FileSizeLimitExceededException.class)
     public ResponseEntity<ErrorDetail> handleFileSizeLimitExceeded(
@@ -183,5 +186,4 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
         return ResponseEntity.status(HttpStatus.UNSUPPORTED_MEDIA_TYPE)
             .body(errorDetail);
     }
-
 }

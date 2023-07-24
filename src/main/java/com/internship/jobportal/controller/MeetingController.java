@@ -23,7 +23,6 @@ import java.util.List;
         name = "Meeting API",
         description = "API serves meeting-related functionalities: create, find, update, delete meeting"
 )
-
 @RestController
 @RequestMapping("/api/v1/meetings")
 @RequiredArgsConstructor
@@ -55,7 +54,7 @@ public class MeetingController {
             """
     )
     @PostMapping
-    public ResponseEntity<ResponseTemplate> createMeeting(@Valid @RequestBody MeetingRequest request){
+    public ResponseEntity<ResponseTemplate<MeetingResponse>> createMeeting(@Valid @RequestBody MeetingRequest request){
         return ResponseEntity.status(HttpStatus.CREATED)
                 .body(meetingService.createMeeting(request));
     }
@@ -112,7 +111,7 @@ public class MeetingController {
             description = "Unknown id"
     )
     @DeleteMapping(path="{id}")
-    public ResponseEntity<ResponseTemplate> deleteMeetings(@PathVariable long id){
+    public ResponseEntity<ResponseTemplate<MeetingResponse>> deleteMeetings(@PathVariable long id){
         return ResponseEntity.status(HttpStatus.CREATED)
                 .body(meetingService.delete(id));
     }
