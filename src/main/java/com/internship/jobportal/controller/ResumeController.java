@@ -23,9 +23,8 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.multipart.MultipartFile;
 
-//@Profile("!deployment")
 @RestController
-@RequestMapping("/api/v1/resumes")
+@RequestMapping(value = "/api/v1/resumes")
 @RequiredArgsConstructor
 public class ResumeController {
     private final ResumeServiceImpl resumeServiceImpl;
@@ -116,6 +115,4 @@ public class ResumeController {
             return ResponseEntity.status(HttpStatus.NOT_FOUND).body(errorMessage);
         }
     }
-
-
 }

@@ -9,6 +9,7 @@ import com.internship.jobportal.service.AuthenticationService;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -19,13 +20,13 @@ import java.util.List;
 @RequestMapping("/api/v1/accounts")
 @Tag(
         name = "Account API",
-        description = "Admin can use this endpoints to carry out any CRUD operations for accounts in the system."
+        description = "Admin can use this endpoints to carry out any CRUD operations involving accounts in the system."
 )
 @RequiredArgsConstructor
 public class AccountController {
     private final AuthenticationService authService;
     private final AccountService accountService;
-    @PostMapping("/create")
+    @PostMapping(value = "/create")
     public ResponseEntity<ResponseTemplate<AuthenticationResponse>> createInternalAcc(
             @Valid @RequestBody RegisterRequest request
     ) {

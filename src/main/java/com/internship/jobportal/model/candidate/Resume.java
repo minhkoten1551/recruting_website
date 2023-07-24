@@ -9,10 +9,8 @@ import jakarta.persistence.SequenceGenerator;
 import jakarta.persistence.Table;
 import java.time.LocalDate;
 import java.util.Objects;
-import lombok.AllArgsConstructor;
-import lombok.Getter;
-import lombok.NoArgsConstructor;
-import lombok.Setter;
+
+import lombok.*;
 
 @Entity
 @Table(name = "resume")
@@ -23,15 +21,7 @@ import lombok.Setter;
 public class Resume {
 
     @Id
-    @SequenceGenerator(
-        name = "resume_sequence_id",
-        sequenceName = "resume_sequence_id",
-        allocationSize = 1
-    )
-    @GeneratedValue(
-        strategy = GenerationType.SEQUENCE,
-        generator = "resume_sequence_id"
-    )
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
     @Column(name = "file_name", nullable = false)
     private String fileName;

@@ -4,6 +4,7 @@ import com.internship.jobportal.dto.auth.RoleDto;
 import com.internship.jobportal.dto.auth.SimpleRoleDto;
 import com.internship.jobportal.service.RoleService;
 import lombok.RequiredArgsConstructor;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -13,7 +14,7 @@ import java.util.List;
 
 @Controller
 @RequiredArgsConstructor
-@RequestMapping("/api/v1/roles")
+@RequestMapping(value = "/api/v1/roles")
 public class RoleController {
     private final RoleService roleService;
 

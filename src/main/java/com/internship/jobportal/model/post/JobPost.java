@@ -25,12 +25,8 @@ public class JobPost implements Serializable {
 
     @Id
     @Column(name = "id")
-    @SequenceGenerator(
-        name = "job_post_id_seq",
-        sequenceName = "job_post_id_seq",
-        allocationSize = 1
-    )
-    @GeneratedValue(strategy = GenerationType.AUTO, generator = "job_post_id_seq")
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+
     private Long id;
 
     @Column(name = "job_title", nullable = false)

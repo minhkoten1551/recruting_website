@@ -26,7 +26,6 @@ public class ApplicationController {
             description = "Successfully find JobPost"
     )
     @GetMapping(path = "/{jobPostId}")
-
     public ResponseEntity<ResponseTemplate<ApplicationResponse>> getJobPost(@PathVariable long jobPostId){
         return ResponseEntity.status(HttpStatus.CREATED)
                 .body(applicationService.findPost(jobPostId));

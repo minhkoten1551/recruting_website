@@ -7,6 +7,7 @@ import com.internship.jobportal.service.JobPostService;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import lombok.RequiredArgsConstructor;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -21,7 +22,7 @@ public class JobPostController {
 
     private final JobPostService jobPostService;
 
-    @GetMapping
+    @GetMapping(headers = HttpHeaders.AUTHORIZATION)
     public ResponseEntity<List<JobPostResponse>> getJobPosts(
         @RequestParam(defaultValue = "0") int page,
         @RequestParam(defaultValue = "10") int size
@@ -31,7 +32,7 @@ public class JobPostController {
         return ResponseEntity.ok(jobPostResponseDtos);
     }
 
-    @GetMapping("/{id}")
+    @GetMapping(value = "/{id}")
     public ResponseEntity<JobPostResponse> getJobPostById(@PathVariable Long id) {
         JobPostResponse jobPostResponseDto = jobPostService.getJobPostById(id);
         if (jobPostResponseDto != null) {
@@ -61,7 +62,7 @@ public class JobPostController {
     //     return ResponseEntity.ok(jobPostResponseDtoList);
     // }
 
-    @GetMapping("/filter")
+    @GetMapping(value = "/filter")
     public ResponseEntity<List<JobPostResponse>> filterPost(
         @RequestParam(value = "salary", required = false) Integer salary,
         @RequestParam(value = "min", required = false) Integer minsalary,
@@ -88,7 +89,7 @@ public class JobPostController {
         return ResponseEntity.ok(new ArrayList<>());        // return blank list if none of the condition satisfied
     }
 
-    @PostMapping
+    @PostMapping(headers = HttpHeaders.AUTHORIZATION)
     public ResponseEntity<JobPostResponse> createJobPost(
         @RequestBody JobPostRequest request,
         @RequestParam(name = "tag_ids") List<Long> tagIds
@@ -97,7 +98,7 @@ public class JobPostController {
         return ResponseEntity.status(HttpStatus.CREATED).body(jobPostResponseDto);
     }
 
-    @PutMapping("/{id}")
+    @PutMapping(value = "/{id}", headers = HttpHeaders.AUTHORIZATION)
     public ResponseEntity<JobPostResponse> updateJobPost(
         @PathVariable Long id,
         @RequestBody JobPostRequest requestDto,
@@ -111,7 +112,7 @@ public class JobPostController {
         }
     }
 
-    @DeleteMapping("/{id}")
+    @DeleteMapping(value = "/{id}")
     public ResponseEntity<Void> deleteJobPost(@PathVariable Long id) {
         boolean deleted = jobPostService.deleteJobPost(id);
         if (deleted) {

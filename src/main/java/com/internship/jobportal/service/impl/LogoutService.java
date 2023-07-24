@@ -3,6 +3,7 @@ package com.internship.jobportal.service.impl;
 import com.internship.jobportal.model.User;
 import com.internship.jobportal.model.auth.Token;
 import com.internship.jobportal.repository.auth.TokenRepository;
+import com.internship.jobportal.service.AuthenticationService;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import lombok.RequiredArgsConstructor;
@@ -21,7 +22,6 @@ import java.util.List;
 public class LogoutService implements LogoutHandler {
 
     private final TokenRepository tokenRepository;
-
     @Override
     public void logout(
         HttpServletRequest request,
@@ -32,17 +32,7 @@ public class LogoutService implements LogoutHandler {
             return; // do nothing
         }
         String jwt = authHeader.substring("bearer ".length());
-        // If the user who prompt for logout is authenticated
-        Authentication auth = SecurityContextHolder.getContext().getAuthentication();
-        if ( auth != null) {
-            User user = (User) auth.getPrincipal();
-            List<Token> savedTokens = tokenRepository.findTokensByUser(user.getId());
-            savedTokens.forEach(this::cleanUpToken);
-        } else{
-            tokenRepository.findByToken(jwt)
-                    .ifPresent(this::cleanUpToken);
-        }
-
+        tokenRepository.findByToken(jwt).ifPresent(this::cleanUpToken);
     }
     private void cleanUpToken(Token savedToken){
         savedToken.setExpired(true);

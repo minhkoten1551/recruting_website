@@ -5,15 +5,12 @@ spring:
     active: '@spring.profiles.activate@'
   application:
     name: Online Job Portal
+    version: 0.0.1
   datasource:
     driver-class-name: org.postgresql.Driver
   jpa:
     database: postgresql
     database-platform: org.hibernate.dialect.PostgreSQLDialect
-springdoc:
-  swagger-ui:
-    path: /swagger-ui.html
-    default-models-expand-depth: 1
 log4j:
   rootLogger: DEBUG, console
 
