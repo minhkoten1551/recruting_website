@@ -2,7 +2,6 @@ package com.internship.jobportal.service;
 
 import com.internship.jobportal.dto.meeting.MeetingRequest;
 import com.internship.jobportal.dto.meeting.MeetingResponse;
-import com.internship.jobportal.model.meeting.Status;
 import com.internship.jobportal.dto.ResponseTemplate;
 import org.springframework.stereotype.Service;
 
@@ -30,6 +29,7 @@ public interface MeetingService {
 
     List<MeetingResponse> getMeetingByDate(LocalDate date);
 
+    ResponseTemplate<List<MeetingResponse>> getMeetingByInterviewerEmail(String email);
 
 }
 

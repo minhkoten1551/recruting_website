@@ -44,6 +44,19 @@ public class MeetingServiceImpl implements MeetingService {
     }
 
     @Override
+    public ResponseTemplate<List<MeetingResponse>> getMeetingByInterviewerEmail(String email) {
+        List<Meeting> meetingList = meetingRepository.getMeetingByInterviewerEmail(email);
+        if (meetingList.isEmpty()) {
+            throw new ResourceNotFoundException("There is no meeting scheduled for this interviewer");
+        }
+        return ResponseTemplate.<List<MeetingResponse>>builder()
+                .code(HttpStatus.CREATED.value())
+                .messages("Created Successfully")
+                .data(meetingMapper.meetingToResponseList(meetingList))
+                .build();
+    }
+
+    @Override
     public ResponseTemplate<MeetingResponse> createMeeting(MeetingRequest request) {
         OfficeLocation officeLocation = officeLocationRepo.getReferenceById(request.getOfficeLocation()
             .getId());

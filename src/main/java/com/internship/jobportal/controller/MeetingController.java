@@ -139,4 +139,22 @@ public class MeetingController {
         return ResponseEntity.ok(meetingResponseList);
     }
 
+    @Operation(
+            summary = "Find all meetings assigned for interviewer",
+            description = "Use this endpoint for interviewer to find their assigned meetings"
+    )
+    @ApiResponse(
+            responseCode = "201",
+            description = "Successfully found"
+    )
+    @ApiResponse(
+            responseCode = "404",
+            description = "There is no meeting scheduled for this interviewer"
+    )
+    @GetMapping("/interviewer")
+    public ResponseEntity<ResponseTemplate<List<MeetingResponse>>> getMeetingByInterviewerEmail
+            (@RequestParam(value = "email") String email){
+        return ResponseEntity.ok(meetingService.getMeetingByInterviewerEmail(email));
+    }
+
 }
