@@ -19,7 +19,7 @@ public class Tag implements Serializable {
 		sequenceName = "tag_id_seq",
 		allocationSize = 1
 	)
-	@GeneratedValue(strategy = GenerationType.IDENTITY, generator = "tag_id_seq")
+	@GeneratedValue(strategy = GenerationType.SEQUENCE, generator = "tag_id_seq")
 	private Long id;
 
 	@Column(name = "name", nullable = false, unique = true)

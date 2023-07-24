@@ -37,8 +37,8 @@ public class TagController {
     }
 
     @PostMapping
-    public ResponseEntity<TagDto> createTag(@RequestBody String tagName) {
-        TagDto createdTag = tagService.createTagByName(tagName);
+    public ResponseEntity<TagDto> createTag(@RequestBody TagDto tag) {
+        TagDto createdTag = tagService.createTagByName(tag);
         return ResponseEntity.status(HttpStatus.CREATED).body(createdTag);
     }
 }

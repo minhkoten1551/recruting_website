@@ -32,7 +32,7 @@ public class JobPost implements Serializable {
 		sequenceName = "job_post_id_seq",
 		allocationSize = 1
 	)
-	@GeneratedValue(strategy = GenerationType.AUTO, generator = "job_post_id_seq")
+	@GeneratedValue(strategy = GenerationType.SEQUENCE, generator = "job_post_id_seq")
 	private Long id;
 
 	@Column(name = "job_title", nullable = false, columnDefinition = "TEXT")
