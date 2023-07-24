@@ -6,6 +6,9 @@ import com.internship.jobportal.model.meeting.Status;
 import com.internship.jobportal.dto.ResponseTemplate;
 import org.springframework.stereotype.Service;
 
+import java.time.LocalDate;
+import java.util.List;
+
 @Service
 public interface MeetingService {
 
@@ -27,7 +30,6 @@ public interface MeetingService {
 
     List<MeetingResponse> getMeetingByDate(LocalDate date);
 
-    Status findStatus(String status);
 
 }
 

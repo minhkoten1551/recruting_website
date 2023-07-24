@@ -1,38 +1,38 @@
 package com.internship.jobportal.service.impl;
 
 import com.internship.jobportal.dto.ResponseTemplate;
+import com.internship.jobportal.dto.UserDto;
+import com.internship.jobportal.dto.meeting.InterviewTypeDto;
 import com.internship.jobportal.dto.meeting.MeetingRequest;
 import com.internship.jobportal.dto.meeting.MeetingResponse;
+import com.internship.jobportal.dto.meeting.StatusDto;
+import com.internship.jobportal.dto.post.OfficeLocationDto;
+import com.internship.jobportal.exception.ResourceNotFoundException;
 import com.internship.jobportal.mapper.MeetingMapper;
 import com.internship.jobportal.model.User;
 import com.internship.jobportal.model.meeting.InterviewType;
 import com.internship.jobportal.model.meeting.Meeting;
 import com.internship.jobportal.model.meeting.Status;
 import com.internship.jobportal.model.post.OfficeLocation;
-import com.internship.jobportal.repository.UserRepository;
-import com.internship.jobportal.repository.InterviewTypeRepository;
-import com.internship.jobportal.repository.MeetingRepository;
-import com.internship.jobportal.repository.OfficeLocationRepo;
-import com.internship.jobportal.repository.StatusRepository;
+import com.internship.jobportal.repository.*;
+import com.internship.jobportal.repository.OfficeLocationRepository;
 import com.internship.jobportal.service.MeetingService;
-import jakarta.mail.internet.MimeMessage;
 import lombok.RequiredArgsConstructor;
-import org.springframework.data.domain.Example;
 import org.springframework.http.HttpStatus;
-import org.springframework.mail.javamail.JavaMailSender;
-import org.springframework.mail.javamail.MimeMessageHelper;
 import org.springframework.stereotype.Service;
+
+import java.time.*;
+import java.util.List;
 
 @RequiredArgsConstructor
 @Service
 public class MeetingServiceImpl implements MeetingService {
     private final MeetingRepository meetingRepository;
     private final StatusRepository statusRepository;
-    private final OfficeLocationRepo officeLocationRepo;
+    private final OfficeLocationRepository officeLocationRepo;
     private final UserRepository userRepository;
     private final InterviewTypeRepository interviewTypeRepository;
     private final MeetingMapper meetingMapper;
-    private final JavaMailSender mailSender;
 
     @Override
     public List<MeetingResponse> getMeetingByDate(LocalDate date) {
@@ -86,50 +86,18 @@ public class MeetingServiceImpl implements MeetingService {
         meetingResponse.setMeetingLink(request.getMeetingLink());
         meetingResponse.setStatus(request.getStatus());
 
-        ResponseTemplate<MeetingResponse> responseTemplate = new ResponseTemplate<>();
-        responseTemplate.setCode(HttpStatus.CREATED.value());
-        responseTemplate.setMessage("Created successfully!");
-        responseTemplate.setData(meetingResponse);
-
-        // send meeting's information after created
-        sendInfo(userCandidate.getEmail(), request.getTitle(), request.getPosition(),
-            request.getDate(), request.getOfficeLocation().getOfficeName(), request.getType().getType(),
-            request.getMeetingLink(), request.getStartHour(), request.getEndHour());
-
-        return responseTemplate;
-    }
-
-    private void sendInfo(String emailAddress, String title, String position, LocalDate date, String officeLocation,
-        String type, String meetingLink, LocalTime startHour, LocalTime endHour) {
-        try {
-            MimeMessage mimeMessage = mailSender.createMimeMessage();
-
-            MimeMessageHelper mimeMessageHelper = new MimeMessageHelper(mimeMessage, true);
-            mimeMessageHelper.setFrom(" ");
-            mimeMessageHelper.setTo(emailAddress);
-            mimeMessageHelper.setSubject("New Meeting Notification");
-            mimeMessageHelper.setText("This is your latest scheduled meeting: " + "\n"
-                + "Title: " + title + "\nPosition: " + position
-                + "\nDate: " + date + "\nLocation: " + officeLocation
-                + "\nTime: " + startHour + " - " + endHour
-                + "\nType: " + type
-                + "\nMeeting Link: " + meetingLink
-                + "\n\nPlease take note and be on time!");
-
-            mailSender.send(mimeMessage);
-
-            System.out.println("Email sent successfully!");
-
-        } catch (Exception e) {
-            throw new RuntimeException(e);
-        }
+        return ResponseTemplate.<MeetingResponse>builder()
+                .code(HttpStatus.CREATED.value())
+                .messages("Created Successfully")
+                .data(meetingResponse)
+                .build();
     }
 
     public ResponseTemplate<MeetingResponse> find(long id){
         var findMeeting = from(
                 meetingRepository
                         .findById(id)
-                        .orElseThrow(() -> new IllegalArgumentException(String.format("Unknown id %s", id)))
+                        .orElseThrow(() -> new ResourceNotFoundException(String.format("Unknown id %s", id)))
         );
         return ResponseTemplate.<MeetingResponse>builder()
                 .code(HttpStatus.CREATED.value())
@@ -142,7 +110,7 @@ public class MeetingServiceImpl implements MeetingService {
     public ResponseTemplate<MeetingResponse> updateMeeting(Long id, MeetingRequest request) {
         Meeting meeting = meetingRepository
             .findById(id)
-            .orElseThrow(() -> new IllegalArgumentException(String.format("Unknown ID %s", id)));
+            .orElseThrow(() -> new ResourceNotFoundException(String.format("Unknown ID %s", id)));
 
         OfficeLocation officeLocation = officeLocationRepo.getById(request.getOfficeLocation()
             .getId());
@@ -173,18 +141,17 @@ public class MeetingServiceImpl implements MeetingService {
         meetingResponse.setMeetingLink(request.getMeetingLink());
         meetingResponse.setStatus(request.getStatus());
 
-        ResponseTemplate<MeetingResponse> responseTemplate = new ResponseTemplate<>();
-        responseTemplate.setCode(HttpStatus.CREATED.value());
-        responseTemplate.setMessage("Updated successfully!");
-        responseTemplate.setData(meetingResponse);
-
-        return responseTemplate;
+        return ResponseTemplate.<MeetingResponse>builder()
+                .code(HttpStatus.CREATED.value())
+                .messages("Successfully found")
+                .data(meetingResponse)
+                .build();
     }
 
     public ResponseTemplate<MeetingResponse> delete(final Long id) {
         final Meeting foundMeeting = meetingRepository
                 .findById(id)
-                .orElseThrow(() -> new IllegalArgumentException(String.format("Unknown id %s", id)));
+                .orElseThrow(() -> new ResourceNotFoundException(String.format("Unknown id %s", id)));
 
         meetingRepository.delete(foundMeeting);
 
@@ -196,23 +163,27 @@ public class MeetingServiceImpl implements MeetingService {
                 .build();
     }
 
-    public Status findStatus(String status) {
-        return statusRepository
-                .findOne(Example.of(new Status(status)))
-                .orElseThrow(() -> new IllegalArgumentException(
-                        String.format("Unknown status %s", status,", must be match with either Scheduled, Completed or Canceled")));
-    }
-
-    private static MeetingResponse from(Meeting meeting){
+    private MeetingResponse from(Meeting meeting){
+        OfficeLocationDto getLocation = meetingMapper.toDto(meeting.getOfficeLocation());
+        UserDto getInterviewer = meetingMapper.toDto(meeting.getInterviewer());
+        UserDto getAssigned = meetingMapper.toDto(meeting.getAssignedBy());
+        UserDto getCandidate = meetingMapper.toDto(meeting.getCandidate());
+        InterviewTypeDto getType = meetingMapper.toDto(meeting.getType());
+        StatusDto getStatus = meetingMapper.toDto(meeting.getStatus());
         return new MeetingResponse(
                 meeting.getId(),
+                getLocation,
+                meeting.getTitle(),
                 meeting.getDate(),
+                meeting.getPosition(),
                 meeting.getStartHour(),
                 meeting.getEndHour(),
-                meeting.getCandidateName(),
-                meeting.getPosition(),
-                meeting.getInterviewerName(),
-                meeting.getStatus().getStatus()
+                getInterviewer,
+                getAssigned,
+                getCandidate,
+                getType,
+                meeting.getMeetingLink(),
+                getStatus
         );
     }
 }

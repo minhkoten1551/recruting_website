@@ -3,6 +3,9 @@ package com.internship.jobportal.controller;
 
 import com.internship.jobportal.dto.meeting.MeetingRequest;
 import com.internship.jobportal.dto.ResponseTemplate;
+import com.internship.jobportal.dto.meeting.MeetingResponse;
+import com.internship.jobportal.service.EmailNotificationService;
+import com.internship.jobportal.service.EmailService;
 import com.internship.jobportal.service.MeetingService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
@@ -13,6 +16,9 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+
+import java.time.LocalDate;
+import java.util.List;
 
 @Tag(
         name = "Meeting API",
@@ -26,6 +32,7 @@ public class MeetingController {
 
     private final MeetingService meetingService;
     private final EmailNotificationService emailNotificationService;
+    private final EmailService emailService;
 
     @Operation(
             summary = "Creating new meeting",
@@ -63,7 +70,7 @@ public class MeetingController {
             description = "Successfully found"
     )
     @ApiResponse(
-            responseCode = "500",
+            responseCode = "404",
             description = "Unknown id"
     )
     @GetMapping(path="/{id}")
@@ -81,19 +88,15 @@ public class MeetingController {
             description = "Successfully updated"
     )
     @ApiResponse(
-            responseCode = "500",
+            responseCode = "404",
             description = "Unknown id"
-    )
-    @ApiResponse(
-            responseCode = "500",
-            description = "Unknown status, must be match with either Scheduled, Completed or Canceled"
     )
     @PutMapping("/update/{id}")
     public ResponseEntity<ResponseTemplate<MeetingResponse>> updateMeeting(
         @PathVariable Long id, @RequestBody MeetingRequest meetingRequest) {
         ResponseTemplate<MeetingResponse> meeting = meetingService.updateMeeting(id, meetingRequest);
 
-        emailNotificationService.sendMeetingInfoById(id);
+        emailService.sendMeetingInfoById(id);
         return ResponseEntity.status(HttpStatus.CREATED)
             .body(meeting);
     }
@@ -107,7 +110,7 @@ public class MeetingController {
             description = "Successfully deleted"
     )
     @ApiResponse(
-            responseCode = "500",
+            responseCode = "404",
             description = "Unknown id"
     )
     @DeleteMapping(path="{id}")
@@ -116,6 +119,18 @@ public class MeetingController {
                 .body(meetingService.delete(id));
     }
 
+    @Operation(
+            summary = "Find meeting by date",
+            description = "Use this endpoint to find an existing meeting using date"
+    )
+    @ApiResponse(
+            responseCode = "201",
+            description = "Successfully found"
+    )
+    @ApiResponse(
+            responseCode = "404",
+            description = "There is no meeting scheduled for this date"
+    )
     @GetMapping("/date")
     public ResponseEntity<List<MeetingResponse>> getMeetingByDate(@RequestParam(value = "date") String date) {
         LocalDate meetingDate = null;

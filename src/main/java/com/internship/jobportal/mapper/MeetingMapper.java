@@ -1,12 +1,13 @@
 package com.internship.jobportal.mapper;
 
 import com.internship.jobportal.dto.AccountDto;
+import com.internship.jobportal.dto.UserDto;
 import com.internship.jobportal.dto.meeting.InterviewTypeDto;
 import com.internship.jobportal.dto.meeting.MeetingRequest;
 import com.internship.jobportal.dto.meeting.MeetingResponse;
 import com.internship.jobportal.dto.meeting.StatusDto;
 import com.internship.jobportal.dto.post.OfficeLocationDto;
-import com.internship.jobportal.model.Account;
+import com.internship.jobportal.model.User;
 import com.internship.jobportal.model.meeting.InterviewType;
 import com.internship.jobportal.model.meeting.Meeting;
 import com.internship.jobportal.model.meeting.Status;
@@ -33,7 +34,7 @@ public interface MeetingMapper {
 
     Status toStatusEntity(StatusDto statusDto);
 
-    AccountDto toDto(Account accountDto);
+    UserDto toDto(User userDto);
 
     InterviewTypeDto toDto(InterviewType interviewType);
 
