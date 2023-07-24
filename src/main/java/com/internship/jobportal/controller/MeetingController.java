@@ -74,8 +74,7 @@ public class MeetingController {
     )
     @GetMapping(path="/{id}")
     public ResponseEntity<ResponseTemplate> getMeetings(@PathVariable long id){
-        return ResponseEntity.status(HttpStatus.CREATED)
-                .body(meetingService.find(id));
+        return ResponseEntity.ok(meetingService.find(id));
     }
 
     @Operation(

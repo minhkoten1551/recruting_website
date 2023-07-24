@@ -2,6 +2,7 @@ package com.internship.jobportal.service.impl;
 
 import com.internship.jobportal.dto.ResponseTemplate;
 import com.internship.jobportal.dto.application.ApplicationResponse;
+import com.internship.jobportal.exception.ResourceNotFoundException;
 import com.internship.jobportal.model.cv.Application;
 import com.internship.jobportal.repository.ApplicationRepository;
 import com.internship.jobportal.repository.JobPostRepository;
@@ -21,7 +22,7 @@ public class ApplicationServiceImpl implements ApplicationService {
         var find = from(
                 applicationRepository
                         .findById(id)
-                        .orElseThrow(() -> new IllegalArgumentException(String.format("Unknown id %s", id)))
+                        .orElseThrow(() -> new ResourceNotFoundException(String.format("Unknown id %s", id)))
         );
         return ResponseTemplate.<ApplicationResponse>builder()
                 .code(HttpStatus.CREATED.value())
@@ -34,7 +35,7 @@ public class ApplicationServiceImpl implements ApplicationService {
         var findPost = from(
                 applicationRepository
                         .findById(id)
-                        .orElseThrow(() -> new IllegalArgumentException(String.format("Unknown id %s", id)))
+                        .orElseThrow(() -> new ResourceNotFoundException(String.format("Unknown id %s", id)))
         );
         return ResponseTemplate.<ApplicationResponse>builder()
                 .code(HttpStatus.CREATED.value())
