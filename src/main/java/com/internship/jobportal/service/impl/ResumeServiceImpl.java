@@ -155,7 +155,7 @@ public class ResumeServiceImpl implements ResumeService {
 	}
 
 	/**
-	 * This method is used to update a resume in Firebase Cloud Storage and the database
+	 * This method is used to get the details of a resume
 	 *
 	 * @param id         The id of the resume to be updated
 	 * @return A ResponseTemplate containing the resume details
@@ -179,6 +179,13 @@ public class ResumeServiceImpl implements ResumeService {
 			.build();
 	}
 
+	/**
+	 * This method is used to get all the resumes of a candidate
+	 *
+	 * @param id         The id of the resume to be updated
+	 * @return A ResponseTemplate containing the resume details
+	 * @throws ResourceNotFoundException     If the resume is not found
+	 */
 	@Override
 	public PaginatedResponseTemplate<List<ResumeDto>> getResumesByCandidateId(Long id, int page,
 		int size) {
@@ -204,6 +211,13 @@ public class ResumeServiceImpl implements ResumeService {
 			.build();
 	}
 
+	/**
+	 * This method is used to get all the resumes
+	 *
+	 * @param page The page number
+	 * @param size The page size
+	 * @return A ResponseTemplate containing the resume details
+	 */
 	@Override
 	public PaginatedResponseTemplate<List<ResumeDto>> getResumes(int page, int size) {
 		Pageable pageable = PageRequest.of(page, size);
@@ -245,6 +259,12 @@ public class ResumeServiceImpl implements ResumeService {
 		return firebaseService.getFileAsResource(resume.getFileUrl(), resume.getFileName());
 	}
 
+	/**
+	 * This method is used to delete a resume from Firebase Cloud Storage and the database
+	 * @param id: The id of the resume
+	 * @return A boolean indicating whether the resume was deleted successfully
+	 * @throws ResourceNotFoundException If the resume with the given id is not found
+	 */
 	@Override
 	public boolean deleteResumeById(Long id) {
 		Optional<Resume> optionalResume = resumeRepository.findById(id);

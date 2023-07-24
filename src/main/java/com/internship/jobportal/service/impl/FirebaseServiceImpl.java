@@ -32,6 +32,14 @@ public class FirebaseServiceImpl implements FirebaseService {
 		this.bucketName = bucketName;
 	}
 
+	/**
+	 * This method is used to get the file from Firebase Storage as a Resource
+	 *
+	 * @param filePath path of the file in Firebase Storage
+	 * @param fileName file name
+	 * @return path of the uploaded file
+	 * @throws ResourceNotFoundException if the file is not found in Firebase Storage
+	 */
 	public Resource getFileAsResource(String filePath, String fileName) {
 		BlobId blobId = BlobId.of(bucketName, filePath);
 		BlobInfo blob = firebaseStorage.get(blobId);
@@ -48,6 +56,13 @@ public class FirebaseServiceImpl implements FirebaseService {
 		);
 	}
 
+	/**
+	 * This method is used to upload a file to Firebase Storage
+	 *
+	 * @param file     file to be uploaded
+	 * @param filePath path of the file in Firebase Storage
+	 * @throws RuntimeException if an error occurs while uploading the file
+	 */
 	public void uploadFile(MultipartFile file, String filePath) {
 		BlobId blobId = BlobId.of(bucketName, filePath);
 		BlobInfo blobInfo = BlobInfo.newBuilder(blobId).build();
@@ -58,6 +73,12 @@ public class FirebaseServiceImpl implements FirebaseService {
 		}
 	}
 
+	/**
+	 * This method is used to generate a download URL for a file in Firebase Storage, with an expiration time
+	 *
+	 * @param filePath path of the file in Firebase Storage
+	 * @throws RuntimeException if an error occurs while uploading the file
+	 */
 	public String generateDownloadUrl(String filePath) {
 		BlobId blobId = BlobId.of(bucketName, filePath);
 		Blob blob = firebaseStorage.get(blobId);
@@ -76,6 +97,13 @@ public class FirebaseServiceImpl implements FirebaseService {
 		return blob.getMediaLink();
 	}
 
+	/**
+	 * This method is used to delete a file from Firebase Storage
+	 *
+	 * @param filePath path of the file in Firebase Storage
+	 *
+	 * @throws ResourceNotFoundException if the file is not found in Firebase Storage
+	 */
 	public void deleteFile(String filePath) {
 		BlobId blobId = BlobId.of(bucketName, filePath);
 		try {
