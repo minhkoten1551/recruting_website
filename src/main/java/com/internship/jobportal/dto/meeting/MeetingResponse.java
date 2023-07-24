@@ -1,29 +1,34 @@
 package com.internship.jobportal.dto.meeting;
 
+import com.internship.jobportal.dto.UserDto;
+import com.internship.jobportal.dto.post.OfficeLocationDto;
+import java.io.Serializable;
+import java.time.LocalDate;
+import java.time.LocalTime;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
-import java.time.LocalDate;
-import java.time.LocalDateTime;
-import java.time.LocalTime;
-import java.util.Date;
-
 @Getter
 @Setter
 @NoArgsConstructor
 @AllArgsConstructor
-public class MeetingResponse{
+public class MeetingResponse implements Serializable {
 
-    public long id;
-    public LocalDate date;
-    public LocalTime startHour;
-    public LocalTime endHour;
-    public String candidateName;
-    public String position;
-    public String interviewerName;
-    public String status;
+    private Long id;
+    private OfficeLocationDto officeLocation;
+    private String title;
+    private LocalDate date;
+    private String position;
+    private LocalTime startHour;
+    private LocalTime endHour;
+    private UserDto interviewer;
+    private UserDto assignedBy;
+    private UserDto candidate;
+    private InterviewTypeDto type;
+    private String meetingLink;
+    private StatusDto status;
 
 }
 
