@@ -53,14 +53,14 @@ public class RegisterRequest {
     )
     @ValidEnum(enumClass = Gender.class,
             message="'${validatedValue}' is not a valid value (['MALE', 'FEMALE'])")
-    @NotEmpty
+    @Nullable
     private String gender;
 
     @Schema(
             description = "Phone number supports only Vietnamese phone-number format"
     )
     @Nullable
-    @Pattern(regexp = "/(03|05|07|08|09|01[2|6|8|9])+([0-9]{8})\\b/",
+    @Pattern(regexp = "(03|05|07|08|09|01[2|6|8|9])+([0-9]{8})",
             message = "${validatedValue} is not a valid Vietnamese phone-number")
     private String phoneNumber;
     @Schema(

@@ -7,7 +7,6 @@ import lombok.RequiredArgsConstructor;
 import org.apache.http.entity.ContentType;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
-import org.springframework.http.HttpMethod;
 import org.springframework.http.HttpStatus;
 
 import org.springframework.security.authentication.AuthenticationProvider;
@@ -24,7 +23,6 @@ import org.springframework.security.web.authentication.logout.LogoutHandler;
 import org.springframework.security.web.util.matcher.AntPathRequestMatcher;
 
 import static org.springframework.http.HttpMethod.*;
-import static org.springframework.security.web.util.matcher.RegexRequestMatcher.regexMatcher;
 
 
 @EnableWebSecurity
@@ -38,6 +36,7 @@ public class SecurityConfig {
     @Bean
     public SecurityFilterChain securityFilter(HttpSecurity http) throws Exception {
         http.csrf(AbstractHttpConfigurer::disable)
+                .cors(AbstractHttpConfigurer::disable)
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers("/swagger-ui/**", "/javainuse-openapi/**", "/v3/api-docs/**").permitAll()
                         // Authentication
@@ -53,7 +52,7 @@ public class SecurityConfig {
                             .requestMatchers(PUT, "/api/v1/meetings/**").hasAuthority("meeting::write")
                             .requestMatchers(DELETE, "/api/v1/meetings/**").hasAuthority("meeting::delete")
                         // Job Posts
-                        .requestMatchers(GET, "/api/v1/job-posts/**").hasAuthority("jobPost::read")
+                        .requestMatchers(GET, "/api/v1/job-posts/**").permitAll()
                             .requestMatchers(PATCH,"/api/v1/job-posts/**").hasAuthority("jobPost::update")
                             .requestMatchers(PUT, "/api/v1/job-posts/**").hasAuthority("jobPost::write")
                             .requestMatchers(DELETE, "/api/v1/job-posts/**").hasAuthority("jobPost::delete")
@@ -64,7 +63,7 @@ public class SecurityConfig {
                             .requestMatchers(DELETE, "/api/v1/applications/**").hasAuthority("application::delete")
                         // Tags
                         .requestMatchers(GET, "/api/v1/tags/**").authenticated()
-                            .requestMatchers("/api/v1/tags/**").hasRole("RECRUITER")
+                            .requestMatchers("/api/v1/tags/**").hasAnyRole("ADMIN", "RECRUITER")
                         // Resumes
                         .requestMatchers(GET, "/api/v1/resumes/**").hasAnyRole("RECRUITER", "ADMIN", "CANDIDATE", "INTERVIEWER")
                             .requestMatchers("/api/v1/resumes/**").hasAnyRole("CANDIDATE", "ADMIN")
