@@ -9,6 +9,7 @@ import lombok.NoArgsConstructor;
 import lombok.Setter;
 
 import java.util.Date;
+import java.util.Set;
 
 @Getter
 @Setter
@@ -24,5 +25,5 @@ public class UserDto{
     private Gender gender;
     private String email;
     private String phoneNumber;
-
+    private Set<String> roles;
 }

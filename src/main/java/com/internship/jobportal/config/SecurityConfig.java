@@ -42,31 +42,31 @@ public class SecurityConfig {
                         .requestMatchers("/swagger-ui/**", "/javainuse-openapi/**", "/v3/api-docs/**").permitAll()
                         // Authentication
                         .requestMatchers("/api/v1/auth/refresh").permitAll()
-                            .requestMatchers("/api/v1/auth/**").permitAll()
+                        .requestMatchers("/api/v1/auth/**").permitAll()
                         // User account and Profile
                         .requestMatchers("/api/v1/accounts/**").authenticated()
                         // Security management
                         .requestMatchers("api/v1/permissions/**", "api/v1/roles/**").hasRole("ADMIN")
                         // Meetings
                         .requestMatchers(GET,"/api/v1/meetings/**").hasAuthority("meeting::read")
-                            .requestMatchers(PATCH,"/api/v1/meetings/**").hasAuthority("meeting::update")
-                            .requestMatchers(PUT, "/api/v1/meetings/**").hasAuthority("meeting::write")
-                            .requestMatchers(DELETE, "/api/v1/meetings/**").hasAuthority("meeting::delete")
+                        .requestMatchers(PATCH,"/api/v1/meetings/**").hasAuthority("meeting::update")
+                        .requestMatchers(PUT, "/api/v1/meetings/**").hasAuthority("meeting::write")
+                        .requestMatchers(DELETE, "/api/v1/meetings/**").hasAuthority("meeting::delete")
                         // Job Posts
                         .requestMatchers(GET, "/api/v1/job-posts/**").hasAuthority("jobPost::read")
-                            .requestMatchers(PATCH,"/api/v1/meetings/**").hasAuthority("jobPost::update")
-                            .requestMatchers(PUT, "/api/v1/meetings/**").hasAuthority("jobPost::write")
-                            .requestMatchers(DELETE, "/api/v1/meetings/**").hasAuthority("jobPost::delete")
+                        .requestMatchers(PATCH,"/api/v1/meetings/**").hasAuthority("jobPost::update")
+                        .requestMatchers(PUT, "/api/v1/meetings/**").hasAuthority("jobPost::write")
+                        .requestMatchers(DELETE, "/api/v1/meetings/**").hasAuthority("jobPost::delete")
                         // Applications
                         .requestMatchers(GET, "/api/v1/applications/**").hasAuthority("application::read")
-                            .requestMatchers(PUT, "/api/v1/applications/**").hasAuthority("application::write")
-                            .requestMatchers(DELETE, "/api/v1/applications/**").hasAuthority("application::delete")
+                        .requestMatchers(PUT, "/api/v1/applications/**").hasAuthority("application::write")
+                        .requestMatchers(DELETE, "/api/v1/applications/**").hasAuthority("application::delete")
                         // Tags
                         .requestMatchers(GET, "/api/v1/tags/**").authenticated()
-                            .requestMatchers("/api/v1/tags/**").hasRole("RECRUITER")
+                        .requestMatchers("/api/v1/tags/**").hasRole("RECRUITER")
                         // Resumes
                         .requestMatchers(GET, "/api/v1/resumes/**").hasAnyRole("RECRUITER", "ADMIN", "CANDIDATE", "INTERVIEWER")
-                            .requestMatchers("/api/v1/resumes/**").hasRole("CANDIDATE")
+                        .requestMatchers("/api/v1/resumes/**").hasAnyRole("CANDIDATE", "ADMIN")
                         // Other endpoints
                         .anyRequest().denyAll()
                 )
