@@ -18,12 +18,8 @@ import java.util.Objects;
 public class OfficeLocation implements Serializable {
 
     @Id
-    @SequenceGenerator(
-        name = "office_location_id_seq",
-        sequenceName = "office_location_id_seq",
-        allocationSize = 1
-    )
-    @GeneratedValue(strategy = GenerationType.IDENTITY, generator = "office_location_id_seq")
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+
     private Long id;
     private String officeName;
     private String street;

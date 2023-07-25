@@ -6,26 +6,26 @@ import com.internship.jobportal.dto.auth.AuthenticationResponse;
 import com.internship.jobportal.dto.auth.RegisterRequest;
 import com.internship.jobportal.exception.ErrorDetail;
 import com.internship.jobportal.service.AuthenticationService;
-import io.jsonwebtoken.JwtException;
 import io.jsonwebtoken.security.SignatureException;
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.media.Content;
 import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
-import jakarta.servlet.http.HttpServletRequest;
-import jakarta.servlet.http.HttpServletResponse;
+import jakarta.servlet.ServletException;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.client.HttpClientErrorException;
 import org.springframework.web.context.request.WebRequest;
 
-import java.io.IOException;
 
 @Tag(
         name = "Authentication API",
@@ -59,7 +59,7 @@ public class AuthenticationController {
                                     mediaType = "application/json",
                                     schema = @Schema(implementation = ErrorDetail.class))
                     })})
-    @PostMapping("/login")
+    @PostMapping(value = "/login")
     public ResponseEntity<ResponseTemplate<AuthenticationResponse>> authenticate(
             @Valid @RequestBody AuthenticationRequest request
     ) {
@@ -110,7 +110,7 @@ public class AuthenticationController {
                     }
             )
 
-    @PostMapping("/register")
+    @PostMapping(value = "/register")
     public ResponseEntity<ResponseTemplate<AuthenticationResponse>> register(
             @Valid @RequestBody RegisterRequest request
     ) {
@@ -133,9 +133,16 @@ public class AuthenticationController {
                     mediaType = "application/json",
                     schema = @Schema(implementation = AuthenticationResponse.class))}
     )
-    @GetMapping("/refresh")
-    public ResponseEntity<AuthenticationResponse> refreshToken( WebRequest request
+    @GetMapping(value = "/refresh")
+    public ResponseEntity<AuthenticationResponse> refreshToken(
+            WebRequest request,
+            @Parameter(description = "JWT token", required = true)
+            @RequestHeader(HttpHeaders.AUTHORIZATION)
+                String authHeader
     ) throws Exception {
+        if (authHeader == null) {
+            throw new ServletException("Required request header 'Authorization' is missing");
+        }
         AuthenticationResponse authResponse = service.refreshToken(request)
                 .orElseThrow(() -> new SignatureException("Invalid refresh token"));
         return ResponseEntity.ok(authResponse);

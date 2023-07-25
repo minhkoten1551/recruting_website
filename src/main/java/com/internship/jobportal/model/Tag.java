@@ -8,17 +8,14 @@ import lombok.*;
 @Table(name = "tag")
 @Getter
 @Setter
+@Builder
 @NoArgsConstructor
 @AllArgsConstructor
 public class Tag implements Serializable {
 
     @Id
-    @SequenceGenerator(
-        name = "tag_id_seq",
-        sequenceName = "tag_id_seq",
-        allocationSize = 1
-    )
-    @GeneratedValue(strategy = GenerationType.IDENTITY, generator = "tag_id_seq")
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+
     private Long id;
 
     @Column(name = "name", nullable = false, unique = true)

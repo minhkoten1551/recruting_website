@@ -101,7 +101,7 @@ public class JwtServiceImpl implements JwtService {
         final String username = extractUsername(token);
         User user = userRepository.findByEmailOrUsername(username, username)
                 .orElseThrow(() -> new BadCredentialsException("Cannot find an user identified with " + username));
-        return (user.getEmail().equals(userDetails.getUsername()))
+        return (user.getUsername().equals(userDetails.getUsername()))
                 && !isExpiredToken(token);
     }
 

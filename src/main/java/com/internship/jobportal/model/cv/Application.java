@@ -32,5 +32,6 @@ public class Application {
     private Resume resume;
 
     public Application(JobPostResponse jobPost, ResumeDto resume) {
+
     }
 }

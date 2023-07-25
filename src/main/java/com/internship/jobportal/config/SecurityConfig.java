@@ -3,7 +3,6 @@ package com.internship.jobportal.config;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.internship.jobportal.dto.ResponseTemplate;
 import com.internship.jobportal.exception.JwtAuthenticationEntryPoint;
-import jakarta.servlet.http.HttpServletResponse;
 import lombok.RequiredArgsConstructor;
 import org.apache.http.entity.ContentType;
 import org.springframework.context.annotation.Bean;
@@ -15,13 +14,16 @@ import org.springframework.security.authentication.AuthenticationProvider;
 import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
+import org.springframework.security.config.annotation.web.configurers.AbstractHttpConfigurer;
 import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.web.AuthenticationEntryPoint;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
 import org.springframework.security.web.authentication.logout.LogoutHandler;
+import org.springframework.security.web.util.matcher.AntPathRequestMatcher;
 
+import static org.springframework.http.HttpMethod.*;
 import static org.springframework.security.web.util.matcher.RegexRequestMatcher.regexMatcher;
 
 
@@ -33,19 +35,40 @@ public class SecurityConfig {
     private final JwtAuthFilter jwtAuthFilter;
     private final AuthenticationProvider authenticationProvider;
     private final LogoutHandler logoutHandler;
-
-
     @Bean
     public SecurityFilterChain securityFilter(HttpSecurity http) throws Exception {
-        http.csrf(csrf -> csrf
-                        .ignoringRequestMatchers("/swagger-ui/**")
-                        .disable())
+        http.csrf(AbstractHttpConfigurer::disable)
                 .authorizeHttpRequests(auth -> auth
-                        .requestMatchers("/api/v1/auth/refresh").authenticated()
-                        // User must log in before log out or getting new access token using a refresh token
-                        .requestMatchers(HttpMethod.GET, "/api/v1/meetings/**", "/api/v1/profile").permitAll()
-                        .requestMatchers(regexMatcher("/api/v1/(accounts|permissions|roles)")).hasRole("ADMIN")
-                        .anyRequest().permitAll()
+                        .requestMatchers("/swagger-ui/**", "/javainuse-openapi/**", "/v3/api-docs/**").permitAll()
+                        // Authentication
+                        .requestMatchers("/api/v1/auth/refresh").permitAll()
+                            .requestMatchers("/api/v1/auth/**").permitAll()
+                        // User account and Profile
+                        .requestMatchers("/api/v1/accounts/**").authenticated()
+                        // Security management
+                        .requestMatchers("api/v1/permissions/**", "api/v1/roles/**").hasRole("ADMIN")
+                        // Meetings
+                        .requestMatchers(GET,"/api/v1/meetings/**").hasAuthority("meeting::read")
+                            .requestMatchers(PATCH,"/api/v1/meetings/**").hasAuthority("meeting::update")
+                            .requestMatchers(PUT, "/api/v1/meetings/**").hasAuthority("meeting::write")
+                            .requestMatchers(DELETE, "/api/v1/meetings/**").hasAuthority("meeting::delete")
+                        // Job Posts
+                        .requestMatchers(GET, "/api/v1/job-posts/**").hasAuthority("jobPost::read")
+                            .requestMatchers(PATCH,"/api/v1/meetings/**").hasAuthority("jobPost::update")
+                            .requestMatchers(PUT, "/api/v1/meetings/**").hasAuthority("jobPost::write")
+                            .requestMatchers(DELETE, "/api/v1/meetings/**").hasAuthority("jobPost::delete")
+                        // Applications
+                        .requestMatchers(GET, "/api/v1/applications/**").hasAuthority("application::read")
+                            .requestMatchers(PUT, "/api/v1/applications/**").hasAuthority("application::write")
+                            .requestMatchers(DELETE, "/api/v1/applications/**").hasAuthority("application::delete")
+                        // Tags
+                        .requestMatchers(GET, "/api/v1/tags/**").authenticated()
+                            .requestMatchers("/api/v1/tags/**").hasRole("RECRUITER")
+                        // Resumes
+                        .requestMatchers(GET, "/api/v1/resumes/**").hasAnyRole("RECRUITER", "ADMIN", "CANDIDATE", "INTERVIEWER")
+                            .requestMatchers("/api/v1/resumes/**").hasRole("CANDIDATE")
+                        // Other endpoints
+                        .anyRequest().denyAll()
                 )
                 .sessionManagement(session ->
                         session.sessionCreationPolicy(SessionCreationPolicy.STATELESS)
@@ -55,18 +78,18 @@ public class SecurityConfig {
                         exception -> exception.authenticationEntryPoint(jwtAuthenticationErrorHandler()))
                 .addFilterBefore(jwtAuthFilter, UsernamePasswordAuthenticationFilter.class)
                 .logout(logout -> logout
-                        .logoutUrl("/api/v1/logout")
-                                .addLogoutHandler(logoutHandler)
-                                .logoutSuccessHandler((request, response, authentication) -> {
-                                    var result = ResponseTemplate.<String>builder()
-                                            .messages("Logout Successfully")
-                                            .code(HttpStatus.OK.value())
-                                            .build();
-                                    response.setContentType(String.valueOf(ContentType.APPLICATION_JSON));
-                                    response.setStatus(HttpStatus.OK.value());
-                                    new ObjectMapper().writeValue(response.getOutputStream(), result);
-                                    SecurityContextHolder.clearContext();
-                                })
+                        .logoutRequestMatcher(new AntPathRequestMatcher("/api/v1/logout", GET.name()))
+                        .addLogoutHandler(logoutHandler)
+                        .logoutSuccessHandler((request, response, authentication) -> {
+                            var result = ResponseTemplate.<String>builder()
+                                    .messages("Logout Successfully")
+                                    .code(HttpStatus.OK.value())
+                                    .build();
+                            response.setContentType(String.valueOf(ContentType.APPLICATION_JSON));
+                            response.setStatus(HttpStatus.OK.value());
+                            new ObjectMapper().writeValue(response.getOutputStream(), result);
+                            SecurityContextHolder.clearContext();
+                        })
                 );
         return http.build();
     }

@@ -14,7 +14,6 @@ import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.userdetails.UserDetails;
 
 import java.time.LocalDate;
-import java.time.LocalDateTime;
 import java.util.*;
 
 @Entity
@@ -26,7 +25,7 @@ import java.util.*;
 @Table(name = "account")
 public class User implements UserDetails {
     @Id
-    @GeneratedValue(strategy = GenerationType.SEQUENCE)
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
     @Column(nullable = false, unique = true)
@@ -88,7 +87,7 @@ public class User implements UserDetails {
             fetch = FetchType.EAGER,
             cascade = CascadeType.MERGE)
     @JoinTable(
-            name = "users_roles",
+            name = "user_role",
             joinColumns = @JoinColumn(name = "_user", referencedColumnName = "id"),
             inverseJoinColumns = @JoinColumn(name = "_role", referencedColumnName = "id")
     )
@@ -111,7 +110,7 @@ public class User implements UserDetails {
 
     @Override
     public String getUsername() {
-        return this.email;
+        return this.username;
     }
 
     @Override
