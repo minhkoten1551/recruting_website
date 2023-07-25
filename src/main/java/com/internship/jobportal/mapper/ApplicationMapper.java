@@ -4,7 +4,6 @@ import com.internship.jobportal.dto.application.ApplicationRequest;
 import com.internship.jobportal.dto.application.ApplicationResponse;
 import com.internship.jobportal.model.cv.Application;
 import org.mapstruct.Mapper;
-import org.mapstruct.Mapping;
 import org.mapstruct.factory.Mappers;
 
 import java.util.List;
