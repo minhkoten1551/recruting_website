@@ -1,33 +1,20 @@
 package com.internship.jobportal.mapper;
 
-import com.internship.jobportal.dto.post.ApplicationDto;
-import com.internship.jobportal.dto.post.ApplicationResponse;
+import com.internship.jobportal.dto.application.ApplicationRequest;
+import com.internship.jobportal.dto.application.ApplicationResponse;
 import com.internship.jobportal.model.cv.Application;
 import org.mapstruct.Mapper;
+import org.mapstruct.Mapping;
 import org.mapstruct.factory.Mappers;
+
+import java.util.List;
 
 @Mapper(componentModel = "spring")
 public interface ApplicationMapper {
+    ApplicationMapper INSTANCE = Mappers.getMapper(ApplicationMapper.class);
 
-    ApplicationDto toDto(Application application);
+    ApplicationRequest applicationToRequest(Application application);
+    ApplicationResponse applicationToResponse(Application application);
 
-    Application toEntity(ApplicationDto dto);
-
-//    ApplicationMapper INSTANCE = Mappers.getMapper(ApplicationMapper.class);
-
-//    static Application toEntity(ApplicationDto applicationDto, JobPostResponse jobPost, CVDto cv) {
-//        Application application = new Application();
-//        application.setJobPost(jobPost);
-//        application.setCv(cv);
-//        return application;
-//    }
-//    default ApplicationResponse toApplicationResponse(Application application) {
-//        ApplicationResponse response = new ApplicationResponse();
-//        response.setId(application.getId());
-//        response.setJobPostId(application.getJobPost().getId());
-//        response.setCvId(application.getCv().getId());
-//        return response;
-//    }
-
-    //ApplicationResponse toApplicationResponse(Application application);
+    List<ApplicationResponse> applicationToResponseList(List<Application> applicationList);
 }
