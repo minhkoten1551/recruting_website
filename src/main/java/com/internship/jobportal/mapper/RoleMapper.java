@@ -31,6 +31,9 @@ public abstract class RoleMapper {
     @IterableMapping(elementTargetType = Role.class, qualifiedByName = "nameToRole")
     public abstract  Set<Role> roleNamesToRoles(Set<String> role);
 
+    @IterableMapping(elementTargetType = String.class, qualifiedByName = "roleToName")
+    public abstract  Set<String> rolesToNames(Set<Role> roles);
+
     @Named("toRoleDtoList")
     public List<RoleDto> toRoleDtoList(List<Role> roles){
         return roles.stream()
@@ -42,5 +45,10 @@ public abstract class RoleMapper {
     public Role nameToRole(String roleString) {
         return roleRepository.findByName(roleString.toUpperCase())
                 .orElseThrow(() -> new ResourceNotFoundException("Unknown role name: " + roleString));
+    }
+
+    @Named("roleToName")
+    public String roleToName(Role role) {
+        return role.getName();
     }
 }

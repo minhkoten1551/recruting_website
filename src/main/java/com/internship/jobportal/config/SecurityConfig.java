@@ -54,9 +54,10 @@ public class SecurityConfig {
                             .requestMatchers(DELETE, "/api/v1/meetings/**").hasAuthority("meeting::delete")
                         // Job Posts
                         .requestMatchers(GET, "/api/v1/job-posts/**").hasAuthority("jobPost::read")
-                            .requestMatchers(PATCH,"/api/v1/meetings/**").hasAuthority("jobPost::update")
-                            .requestMatchers(PUT, "/api/v1/meetings/**").hasAuthority("jobPost::write")
-                            .requestMatchers(DELETE, "/api/v1/meetings/**").hasAuthority("jobPost::delete")
+                            .requestMatchers(PATCH,"/api/v1/job-posts/**").hasAuthority("jobPost::update")
+                            .requestMatchers(PUT, "/api/v1/job-posts/**").hasAuthority("jobPost::write")
+                            .requestMatchers(DELETE, "/api/v1/job-posts/**").hasAuthority("jobPost::delete")
+                            .requestMatchers(POST, "/api/v1/job-posts/**").hasAuthority("jobPost::write")
                         // Applications
                         .requestMatchers(GET, "/api/v1/applications/**").hasAuthority("application::read")
                             .requestMatchers(PUT, "/api/v1/applications/**").hasAuthority("application::write")
@@ -66,7 +67,7 @@ public class SecurityConfig {
                             .requestMatchers("/api/v1/tags/**").hasRole("RECRUITER")
                         // Resumes
                         .requestMatchers(GET, "/api/v1/resumes/**").hasAnyRole("RECRUITER", "ADMIN", "CANDIDATE", "INTERVIEWER")
-                            .requestMatchers("/api/v1/resumes/**").hasRole("CANDIDATE")
+                            .requestMatchers("/api/v1/resumes/**").hasAnyRole("CANDIDATE", "ADMIN")
                         // Other endpoints
                         .anyRequest().denyAll()
                 )
