@@ -27,6 +27,7 @@ import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RequestPart;
@@ -136,6 +137,39 @@ public class ResumeController {
 		}
 		ResponseTemplate<ResumeDto> savedResume = resumeService.saveResume(file, resumeName);
 		return ResponseEntity.status(HttpStatus.CREATED).body(savedResume);
+	}
+
+	@Operation(summary = "Update a resume", description = "Update a resume by its ID",
+		parameters = {
+			@Parameter(name = "id", description = "ID of the resume to be updated", required = true),
+			@Parameter(name = "file", description = "Resume file", required = false),
+			@Parameter(name = "resumeName", description = "Name of the resume", required = false)},
+		requestBody = @RequestBody(
+			content = @Content(mediaType = "multipart/form-data", schema = @Schema(implementation = MultipartFile.class))
+		),
+		responses = {
+			@ApiResponse(responseCode = "200", description = "Resume updated",
+				content = @Content(mediaType = "application/json", schema = @Schema(implementation = ResumeDto.class))),
+			@ApiResponse(responseCode = "400", description = "Bad request",
+				content = @Content(mediaType = "application/json", schema = @Schema(implementation = ErrorDetail.class))),
+			@ApiResponse(responseCode = "404", description = "Resume not found",
+				content = @Content(mediaType = "application/json", schema = @Schema(implementation = ErrorDetail.class))),
+			@ApiResponse(responseCode = "415", description = "Unsupported media type",
+				content = @Content(mediaType = "application/json", schema = @Schema(implementation = ErrorDetail.class))),
+			@ApiResponse(responseCode = "413", description = "Request payload too large",
+				content = @Content(mediaType = "application/json", schema = @Schema(implementation = ErrorDetail.class))),
+		}
+	)
+	@PutMapping("/{id}")
+	public ResponseEntity<ResponseTemplate<ResumeDto>> updateResume(
+		@PathVariable Long id,
+		@RequestPart(name = "file", required = false) MultipartFile file,
+		@RequestPart(name = "resumeName", required = false) String resumeName) {
+		if (file == null && resumeName == null) {
+			throw new IllegalArgumentException("File and resume name cannot be both null");
+		}
+		ResponseTemplate<ResumeDto> updatedResume = resumeService.updateResume(id, file, resumeName);
+		return ResponseEntity.ok(updatedResume);
 	}
 
 	@Operation(summary = "View a resume", description = "View a resume as a PDF file",

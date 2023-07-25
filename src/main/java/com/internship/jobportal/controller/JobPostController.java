@@ -178,7 +178,7 @@ public class JobPostController {
 		@RequestParam(defaultValue = "0") int page,
 		@RequestParam(defaultValue = "10") int size
 	) {
-		PaginatedResponseTemplate<List<JobPostResponse>> response = jobPostService.searchJobPosts(
+		PaginatedResponseTemplate<List<JobPostResponse>> response = jobPostService.advancedSearchJobPosts(
 			keyword, location, employmentType, salary, sortBy, sortOrder, tags, page, size
 		);
 		return ResponseEntity.ok(response);
@@ -189,7 +189,10 @@ public class JobPostController {
 			content = @Content(mediaType = "multipart/form-data", schema = @Schema(implementation = MultipartFile.class))
 		),
 //		requestBody = @RequestBody(content = @Content(mediaType = "application/json", schema = @Schema(implementation = JobPostRequest.class))),
-		parameters = @Parameter(name = "tagIds", description = "List of tag IDs to be associated with the job post", required = true),
+		parameters = {
+			@Parameter(name = "data", description = "Job post data"),
+			@Parameter(name = "icon", description = "Icon image of the job post"),
+		},
 		responses = {
 			@ApiResponse(responseCode = "201", description = "Successfully created a job post, the data field of the response contains JobPostResponse object",
 				content = @Content(mediaType = "application/json", schema = @Schema(implementation = ResponseTemplate.class))),
@@ -223,7 +226,7 @@ public class JobPostController {
 		parameters = {
 			@Parameter(name = "id", description = "ID of the job post to be updated", required = true),
 			@Parameter(name = "data", description = "Job post data"),
-			@Parameter(name = "file", description = "Icon image of the job post"),
+			@Parameter(name = "icon", description = "Icon image of the job post"),
 		},
 		responses = {
 			@ApiResponse(responseCode = "200", description = "Successfully updated a job post, the data field of the response contain a JobPostResponse object", content = {
@@ -270,12 +273,14 @@ public class JobPostController {
 		}
 	)
 	@DeleteMapping("/{id}")
-	public ResponseEntity<Void> deleteJobPost(@PathVariable Long id) {
-		boolean deleted = jobPostService.deleteJobPost(id);
-		if (deleted) {
-			return ResponseEntity.noContent().build();
+	public ResponseEntity<String> deleteJobPost(@PathVariable Long id) {
+		boolean isDeleted = jobPostService.deleteJobPost(id);
+		if (isDeleted) {
+			String successMessage = "JobPost deleted successfully";
+			return ResponseEntity.ok(successMessage);
 		} else {
-			return ResponseEntity.notFound().build();
+			String errorMessage = "JobPost could not be deleted with id: %s".formatted(id);
+			return ResponseEntity.status(HttpStatus.NOT_FOUND).body(errorMessage);
 		}
 	}
 }
