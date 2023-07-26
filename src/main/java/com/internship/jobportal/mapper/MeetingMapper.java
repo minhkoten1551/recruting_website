@@ -4,8 +4,10 @@ import com.internship.jobportal.dto.meeting.MeetingRequest;
 import com.internship.jobportal.dto.meeting.MeetingResponse;
 import com.internship.jobportal.model.auth.Role;
 import com.internship.jobportal.model.meeting.Meeting;
+
 import java.util.List;
 import java.util.Set;
+
 import org.mapstruct.InjectionStrategy;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
