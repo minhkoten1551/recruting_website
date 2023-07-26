@@ -17,7 +17,6 @@ import lombok.Setter;
 @Setter
 @NoArgsConstructor
 @AllArgsConstructor
-
 public class MeetingRequest implements Serializable {
     private Long officeLocationId;
     private String title;
