@@ -7,8 +7,6 @@ import org.mapstruct.factory.Mappers;
 
 @Mapper(componentModel = "spring")
 public interface OfficeLocationMapper {
-    OfficeLocationMapper INSTANCE = Mappers.getMapper(OfficeLocationMapper.class);
-
     OfficeLocationDto toOfficeLocationDto(OfficeLocation officeLocation);
 
     OfficeLocation toOfficeLocationEntity(OfficeLocationDto officeLocationDto);

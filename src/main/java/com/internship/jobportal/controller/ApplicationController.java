@@ -1,7 +1,7 @@
 package com.internship.jobportal.controller;
 
 import com.internship.jobportal.dto.ResponseTemplate;
-import com.internship.jobportal.dto.application.ApplicationResponse;
+import com.internship.jobportal.dto.post.ApplicationResponse;
 import com.internship.jobportal.service.ApplicationService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;

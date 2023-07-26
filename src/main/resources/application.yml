@@ -10,8 +10,8 @@ spring:
   mail:
     host: smtp.gmail.com
     port: 587
-    username: phongvugia17@gmail.com
-    password: pxgyslgcazphqopv
+    username: lccongthanh1102@gmail.com
+    password: czckwxwwfjloymcp
     properties:
       mail:
         smtp:
@@ -43,3 +43,11 @@ cloudinary:
   cloud-name: duvtxt4er
   api-key: 417292468218635
   api-secret: nF3w-T3t2S3caaJhpcAPhVxIsdc
+
+springdoc:
+  default-consumes-media-type: application/json
+  default-produces-media-type: application/json
+  cache:
+    disabled: false
+  swagger-ui:
+    use-root-path: true

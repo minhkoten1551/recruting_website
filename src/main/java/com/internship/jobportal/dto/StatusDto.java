@@ -1,4 +1,4 @@
-package com.internship.jobportal.dto.meeting;
+package com.internship.jobportal.dto;
 
 import java.io.Serializable;
 import lombok.AllArgsConstructor;

@@ -55,12 +55,13 @@ public class SecurityConfig {
                         // Meetings
                         .requestMatchers(GET,"/api/v1/meetings/**").hasAuthority("meeting::read")
                             .requestMatchers(PATCH,"/api/v1/meetings/**").hasAuthority("meeting::update")
-                            .requestMatchers(PUT, "/api/v1/meetings/**").hasAuthority("meeting::write")
+                            .requestMatchers(PUT, "/api/v1/meetings/**").hasAuthority("meeting::update")
                             .requestMatchers(DELETE, "/api/v1/meetings/**").hasAuthority("meeting::delete")
+                            .requestMatchers(POST, "/api/v1/meetings/**").hasAuthority("meeting::write")
                         // Job Posts
                         .requestMatchers(GET, "/api/v1/job-posts/**").permitAll()
                             .requestMatchers(PATCH,"/api/v1/job-posts/**").hasAuthority("jobPost::update")
-                            .requestMatchers(PUT, "/api/v1/job-posts/**").hasAuthority("jobPost::write")
+                            .requestMatchers(PUT, "/api/v1/job-posts/**").hasAuthority("jobPost::update")
                             .requestMatchers(DELETE, "/api/v1/job-posts/**").hasAuthority("jobPost::delete")
                             .requestMatchers(POST, "/api/v1/job-posts/**").hasAuthority("jobPost::write")
                         // Applications

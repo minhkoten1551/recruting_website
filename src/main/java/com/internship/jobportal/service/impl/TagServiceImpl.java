@@ -38,7 +38,7 @@ public class TagServiceImpl implements TagService {
 			.orElseThrow(() -> new ResourceNotFoundException(
 				"Tag not found with id: %s".formatted(id)
 			));
-		return tagMapper.INSTANCE.toTagDto(tag);
+		return tagMapper.toTagDto(tag);
 	}
 
 	@Override
