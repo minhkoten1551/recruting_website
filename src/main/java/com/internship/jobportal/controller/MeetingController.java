@@ -12,6 +12,7 @@ import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
+
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
@@ -95,7 +96,7 @@ public class MeetingController {
         @PathVariable Long id, @RequestBody MeetingRequest meetingRequest) {
         ResponseTemplate<MeetingResponse> meeting = meetingService.updateMeeting(id, meetingRequest);
 
-        emailService.sendMeetingInfoById(id);
+//        emailService.sendMeetingInfoById(id);
         return ResponseEntity.status(HttpStatus.CREATED)
             .body(meeting);
     }

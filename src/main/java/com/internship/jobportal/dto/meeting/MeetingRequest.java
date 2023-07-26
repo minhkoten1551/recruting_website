@@ -2,6 +2,7 @@ package com.internship.jobportal.dto.meeting;
 
 import com.internship.jobportal.dto.UserDto;
 import com.internship.jobportal.dto.post.OfficeLocationDto;
+
 import java.io.Serializable;
 import java.time.LocalDate;
 import java.time.LocalTime;
@@ -17,17 +18,16 @@ import lombok.Setter;
 @Setter
 @NoArgsConstructor
 @AllArgsConstructor
-
 public class MeetingRequest implements Serializable {
-    private OfficeLocationDto officeLocation;
+    private Long officeLocationId;
     private String title;
     private LocalDate date;
     private String position;
     private LocalTime startHour;
     private LocalTime endHour;
-    private UserDto interviewer;
-    private UserDto assignedBy;
-    private UserDto candidate;
+    private Long interviewerId;
+    private Long assignedById;
+    private Long candidateId;
     private InterviewType type;
     private String meetingLink;
     private MeetingStatus status;

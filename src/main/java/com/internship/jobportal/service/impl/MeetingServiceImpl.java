@@ -30,6 +30,7 @@ import java.util.List;
 @RequiredArgsConstructor
 @Service
 public class MeetingServiceImpl implements MeetingService {
+
     private final MeetingRepository meetingRepository;
     private final OfficeLocationRepository officeLocationRepo;
     private final UserRepository userRepository;
@@ -68,54 +69,44 @@ public class MeetingServiceImpl implements MeetingService {
 
     @Override
     public ResponseTemplate<MeetingResponse> createMeeting(MeetingRequest request) {
-        OfficeLocation officeLocation = officeLocationRepo.getReferenceById(request.getOfficeLocation()
-            .getId());
-        User userInterviewer = userRepository.getReferenceById(request.getInterviewer().getId());
-        User userRecruiter = userRepository.getReferenceById(request.getAssignedBy()
-            .getId());
-        User userCandidate = userRepository.getReferenceById(request.getCandidate().getId());
 
-        Meeting meeting = new Meeting();
+        OfficeLocation officeLocation = officeLocationRepo.getReferenceById(request.getOfficeLocationId());
+        User userInterviewer = userRepository.getReferenceById(request.getInterviewerId());
+        User userRecruiter = userRepository.getReferenceById(request.getAssignedById());
+        User userCandidate = userRepository.getReferenceById(request.getCandidateId());
 
-        meeting.setOfficeLocation(officeLocation);
+        Meeting meeting = meetingMapper.toMeetingEntity(request);
+
+        meeting.setOfficeLocation(officeLocationRepo.findById(
+            request.getOfficeLocationId()).get());
         meeting.setTitle(request.getTitle());
         meeting.setDate(request.getDate());
         meeting.setPosition(request.getPosition());
         meeting.setStartHour(request.getStartHour());
         meeting.setEndHour(request.getEndHour());
-        meeting.setInterviewer(userInterviewer);
-        meeting.setAssignedBy(userRecruiter);
-        meeting.setCandidate(userCandidate);
+        meeting.setInterviewer(userRepository.findById(
+            request.getInterviewerId()).get());
+        meeting.setCandidate(userRepository.findById(
+            request.getCandidateId()).get());
+        meeting.setAssignedBy(userRepository.findById(
+            request.getAssignedById()).get());
         meeting.setType(request.getType());
         meeting.setMeetingLink(request.getMeetingLink());
         meeting.setStatus(request.getStatus());
 
-        meetingRepository.save(meeting);
+        Meeting savedMeeting = meetingRepository.save(meeting);
 
-        MeetingResponse meetingResponse = new MeetingResponse();
-
-        meetingResponse.setOfficeLocation(request.getOfficeLocation());
-        meetingResponse.setTitle(request.getTitle());
-        meetingResponse.setDate(request.getDate());
-        meetingResponse.setPosition(request.getPosition());
-        meetingResponse.setStartHour(request.getStartHour());
-        meetingResponse.setEndHour(request.getEndHour());
-        meetingResponse.setInterviewer(request.getInterviewer());
-        meetingResponse.setAssignedBy(request.getAssignedBy());
-        meetingResponse.setCandidate(request.getCandidate());
-        meetingResponse.setType(request.getType());
-        meetingResponse.setMeetingLink(request.getMeetingLink());
-        meetingResponse.setStatus(request.getStatus());
+        MeetingResponse meetingToResponse = meetingMapper.meetingToResponse(savedMeeting);
 
         // send meeting's information after created
         sendInfo(userCandidate.getEmail(), request.getTitle(), request.getPosition(),
-            request.getDate(), request.getOfficeLocation().getOfficeName(), String.valueOf(request.getType()),
+            request.getDate(), officeLocation.getOfficeName(), String.valueOf(request.getType()),
             request.getMeetingLink(), request.getStartHour(), request.getEndHour());
 
         return ResponseTemplate.<MeetingResponse>builder()
                 .code(HttpStatus.CREATED.value())
                 .messages("Created Successfully")
-                .data(meetingResponse)
+                .data(meetingToResponse)
                 .build();
     }
 
@@ -164,43 +155,44 @@ public class MeetingServiceImpl implements MeetingService {
             .findById(id)
             .orElseThrow(() -> new ResourceNotFoundException(String.format("Unknown ID %s", id)));
 
-        OfficeLocation officeLocation = officeLocationRepo.getById(request.getOfficeLocation()
-            .getId());
-        User userCandidate = userRepository.getReferenceById(request.getCandidate().getId());
+        if (request.getOfficeLocationId() != null) {
+            meeting.setOfficeLocation(
+                officeLocationRepo.findById(request.getOfficeLocationId()).get()
+            );
+        }
+        if (request.getTitle() != null) {
+            meeting.setTitle(request.getTitle());
+        }
+        if (request.getDate() != null) {
+            meeting.setDate(request.getDate());
+        }
+        if (request.getPosition() != null) {
+            meeting.setPosition(request.getPosition());
+        }
+        if (request.getStartHour() != null) {
+            meeting.setStartHour(request.getStartHour());
+        }
+        if (request.getEndHour() != null) {
+            meeting.setEndHour(request.getEndHour());
+        }
+        if (request.getType() != null) {
+            meeting.setType(request.getType());
+        }
+        if (request.getMeetingLink() != null) {
+            meeting.setMeetingLink(request.getMeetingLink());
+        }
+        if (request.getStatus() != null) {
+            meeting.setStatus(request.getStatus());
+        }
 
-        meeting.setOfficeLocation(officeLocation);
-        meeting.setTitle(request.getTitle());
-        meeting.setDate(request.getDate());
-        meeting.setPosition(request.getPosition());
-        meeting.setStartHour(request.getStartHour());
-        meeting.setEndHour(request.getEndHour());
-        meeting.setType(request.getType());
-        meeting.setMeetingLink(request.getMeetingLink());
-        meeting.setStatus(request.getStatus());
-
-        meetingRepository.save(meeting);
-
-        MeetingResponse meetingResponse = new MeetingResponse();
-
-        meetingResponse.setOfficeLocation(request.getOfficeLocation());
-        meetingResponse.setTitle(request.getTitle());
-        meetingResponse.setDate(request.getDate());
-        meetingResponse.setPosition(request.getPosition());
-        meetingResponse.setStartHour(request.getStartHour());
-        meetingResponse.setEndHour(request.getEndHour());
-        meetingResponse.setType(request.getType());
-        meetingResponse.setMeetingLink(request.getMeetingLink());
-        meetingResponse.setStatus(request.getStatus());
-
-        sendInfo(userCandidate.getEmail(), request.getTitle(), request.getPosition(),
-            request.getDate(), request.getOfficeLocation().getOfficeName(), String.valueOf(request.getType()),
-            request.getMeetingLink(), request.getStartHour(), request.getEndHour());
+        // Update to database
+        Meeting updatedMeeting = meetingRepository.save(meeting);
 
         return ResponseTemplate.<MeetingResponse>builder()
-                .code(HttpStatus.CREATED.value())
-                .messages("Successfully found")
-                .data(meetingResponse)
-                .build();
+            .code(HttpStatus.CREATED.value())
+            .messages("Created Successfully")
+            .data(meetingMapper.meetingToResponse(updatedMeeting))
+            .build();
     }
 
     public ResponseTemplate<MeetingResponse> delete(final Long id) {

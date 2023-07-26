@@ -2,6 +2,7 @@ package com.internship.jobportal.controller;
 
 import com.internship.jobportal.service.TagService;
 import com.internship.jobportal.dto.TagDto;
+
 import lombok.RequiredArgsConstructor;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -31,6 +32,16 @@ public class TagController {
     public ResponseEntity<TagDto> getTagById(@PathVariable Long id) {
         TagDto tag = tagService.getTagById(id);
         return ResponseEntity.ok(tag);
+    }
+
+    @GetMapping("/search")
+    public ResponseEntity<List<TagDto>> searchTag(@RequestParam(value = "name", required = false) String name) {
+        if (name == null) {
+            return ResponseEntity.ok(tagService.getTags());
+        } else {
+            List<TagDto> tags = tagService.getTagsByName(name);
+            return ResponseEntity.ok(tags);
+        }
     }
 
     @PostMapping

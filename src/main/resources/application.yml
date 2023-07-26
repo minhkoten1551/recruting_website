@@ -19,7 +19,6 @@ spring:
           starttls.enable: true
 
 
-
   config:
     import: application-credentials.yml
   profiles:

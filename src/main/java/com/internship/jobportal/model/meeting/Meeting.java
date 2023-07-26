@@ -10,6 +10,7 @@ import java.io.Serializable;
 import java.time.LocalDate;
 import java.time.LocalTime;
 import java.util.Objects;
+
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -48,7 +49,7 @@ public class Meeting implements Serializable {
     @JoinColumn(name = "assigned_by_recruiter_id", referencedColumnName = "id")
     private User assignedBy;
 
-    @OneToOne(fetch = FetchType.LAZY)
+    @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "candidate_id", referencedColumnName = "id")
     private User candidate;
 
@@ -59,14 +60,14 @@ public class Meeting implements Serializable {
     private LocalTime endHour;
 
     @Enumerated(EnumType.STRING)
-    @Column(nullable = false)
+    @Column(nullable = true)
     private InterviewType type;
 
     @Column(name = "link")
     private String meetingLink;
 
     @Enumerated(EnumType.STRING)
-    @Column(nullable = false)
+    @Column(nullable = true)
     private MeetingStatus status;
 
     @Override
