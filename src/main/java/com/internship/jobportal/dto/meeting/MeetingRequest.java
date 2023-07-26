@@ -2,6 +2,7 @@ package com.internship.jobportal.dto.meeting;
 
 import com.internship.jobportal.dto.UserDto;
 import com.internship.jobportal.dto.post.OfficeLocationDto;
+
 import java.io.Serializable;
 import java.time.LocalDate;
 import java.time.LocalTime;
