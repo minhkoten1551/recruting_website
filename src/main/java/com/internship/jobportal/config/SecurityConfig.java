@@ -75,7 +75,7 @@ public class SecurityConfig {
                         .requestMatchers(GET, "/api/v1/resumes/**").hasAnyRole("RECRUITER", "ADMIN", "CANDIDATE", "INTERVIEWER")
                             .requestMatchers("/api/v1/resumes/**").hasAnyRole("CANDIDATE", "ADMIN")
                         // Other endpoints
-                        .anyRequest().denyAll()
+                        .anyRequest().permitAll()
                 )
                 .sessionManagement(session ->
                         session.sessionCreationPolicy(SessionCreationPolicy.STATELESS)

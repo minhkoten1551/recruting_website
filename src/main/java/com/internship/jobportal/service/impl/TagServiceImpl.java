@@ -5,17 +5,13 @@ import static java.util.Arrays.stream;
 import com.internship.jobportal.dto.PaginatedResponseTemplate;
 import com.internship.jobportal.dto.ResponseTemplate;
 import com.internship.jobportal.dto.TagDto;
-import com.internship.jobportal.dto.post.JobPostResponse;
 import com.internship.jobportal.exception.DuplicateResourceException;
 import com.internship.jobportal.exception.ResourceNotFoundException;
-import com.internship.jobportal.mapper.JobPostMapper;
 import com.internship.jobportal.mapper.TagMapper;
 import com.internship.jobportal.model.Tag;
 import com.internship.jobportal.repository.TagRepository;
 import com.internship.jobportal.service.TagService;
-import java.util.Optional;
 import lombok.RequiredArgsConstructor;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Primary;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
@@ -34,6 +30,7 @@ public class TagServiceImpl implements TagService {
 	private final TagRepository tagRepository;
 	private final TagMapper tagMapper;
 
+	@Override
 	public PaginatedResponseTemplate<List<TagDto>> getTags(int page, int size) {
 		Pageable pageable = PageRequest.of(page - 1, size);
 		Page<Tag> tagPage = tagRepository.findAll(pageable);
@@ -94,7 +91,8 @@ public class TagServiceImpl implements TagService {
 
 	@Override
 	public TagDto createTag(TagDto tag) {
-		// check if tag already exists
+		tag.setName(sanitizeTagName(tag.getName()));
+
 		if (tagRepository.existsTagByNameEqualsIgnoreCase(tag.getName())) {
 			throw new DuplicateResourceException(
 				"Tag with name %s already exists".formatted(tag.getName()));
@@ -105,12 +103,18 @@ public class TagServiceImpl implements TagService {
 		return tagMapper.toTagDto(savedTag);
 	}
 
+	@Override
 	public boolean deleteTag(Long id) {
 		if (tagRepository.existsById(id)) {
 			throw new ResourceNotFoundException("Tag not found with id: %s".formatted(id));
 		}
 		tagRepository.deleteById(id);
 		return true;
+	}
+
+	// sanitize tag names
+	public String sanitizeTagName(String tagName) {
+		return tagName.trim().toLowerCase();
 	}
 
 }

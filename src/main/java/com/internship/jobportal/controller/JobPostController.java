@@ -5,19 +5,20 @@ import com.internship.jobportal.dto.post.JobPostRequest;
 import com.internship.jobportal.dto.post.JobPostResponse;
 import com.internship.jobportal.dto.PaginatedResponseTemplate;
 import com.internship.jobportal.exception.ErrorDetail;
+import com.internship.jobportal.exception.IllegalArgumentException;
 import com.internship.jobportal.model.post.JobPost;
 import com.internship.jobportal.service.JobPostService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
-import io.swagger.v3.oas.annotations.Parameters;
 import io.swagger.v3.oas.annotations.media.Content;
 import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
-import io.swagger.v3.oas.annotations.parameters.RequestBody;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import io.swagger.v3.oas.annotations.tags.Tags;
+import jakarta.validation.Valid;
 import jakarta.validation.constraints.Max;
+import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Positive;
 import jakarta.validation.constraints.Size;
@@ -27,6 +28,8 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
+import org.springframework.validation.BindingResult;
+import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -47,6 +50,7 @@ import org.springframework.web.multipart.MultipartFile;
 	@ApiResponse(responseCode = "403", description = "Accessing the resource you were trying to reach is forbidden",
 		content = @Content(mediaType = "application/json", schema = @Schema(implementation = ErrorDetail.class))),
 })
+@Validated
 public class JobPostController {
 
 	private final JobPostService jobPostService;
@@ -63,9 +67,10 @@ public class JobPostController {
 	)
 	@GetMapping
 	public ResponseEntity<PaginatedResponseTemplate<List<JobPostResponse>>> getJobPosts(
-		@RequestParam(defaultValue = "0") int page,
-		@RequestParam(defaultValue = "10") int size
+		@RequestParam(defaultValue = "1") @Min(1) @Max(1000) int page,
+		@RequestParam(defaultValue = "10") @Min(1) @Max(50) int size
 	) {
+
 		PaginatedResponseTemplate<List<JobPostResponse>> jobPostResponseDtoList = jobPostService.getJobPosts(
 			page, size);
 
@@ -99,10 +104,10 @@ public class JobPostController {
 
 	@GetMapping("/salary/range")
 	public ResponseEntity<List<JobPostResponse>> getPostBySalaryRange(
-		@RequestParam(value = "min", required = false) Integer minsalary,
-		@RequestParam(value = "max", required = false) Integer maxsalary) {
+		@RequestParam(value = "minSalary", required = false) Integer minSalary,
+		@RequestParam(value = "max", required = false) Integer maxSalary) {
 		List<JobPostResponse> jobPostResponseDtoList = jobPostService.getPostBySalaryRange(
-			minsalary, maxsalary);
+			minSalary, maxSalary);
 		return ResponseEntity.ok(jobPostResponseDtoList);
 	}
 
@@ -174,17 +179,28 @@ public class JobPostController {
 	)
 	@GetMapping("/search")
 	public ResponseEntity<PaginatedResponseTemplate<List<JobPostResponse>>> searchJobPosts(
-		@RequestParam(required = false) @Size(max = 100) String keyword,
-		@RequestParam(required = false) String location,
-		@RequestParam(required = false) @Pattern(regexp = "Full-time|Part-time|Contract") String employmentType,
-		@RequestParam(required = false) @Positive Integer salary,
-		@RequestParam(value = "sortBy", required = false) @Pattern(regexp = "createdDate|expectedSalary") String sortBy,
-		@RequestParam(value = "sortOrder", required = false) @Pattern(regexp = "asc|desc") String sortOrder,
+		@RequestParam(required = false) @Size(
+			max = 100,
+			message = "Keyword must be less than 100 characters"
+		)
+		String keyword,
+		@RequestParam(required = false) @Size(max = 100, message = "Location must be less than 100 characters"
+		) String location,
+		@RequestParam(required = false) @Size(max = 100) String employmentType,
+		@RequestParam(required = false) @Positive @Max(1000000) Integer salary,
+		@RequestParam(value = "sortBy", required = false)
+		@Pattern(
+			regexp = "createdDate|expectedSalary",
+			message = "Sort by must be either createdDate or expectedSalary"
+		)
+		String sortBy,
+		@RequestParam(value = "sortOrder", required = false)
+		@Pattern(regexp = "asc|desc", message = "Sort order must be either asc or desc")
+		String sortOrder,
 		@RequestParam(value = "tags", required = false) List<String> tags,
-		@RequestParam(defaultValue = "1") @Positive int page,
-		@RequestParam(defaultValue = "10") @Positive @Max(50) int size
+		@RequestParam(defaultValue = "1") @Min(1) @Max(10000) int page,
+		@RequestParam(defaultValue = "10") @Min(1) @Max(50) int size
 	) {
-
 		PaginatedResponseTemplate<List<JobPostResponse>> response = jobPostService.searchJobPosts(
 			keyword, location, employmentType, salary, sortBy, sortOrder, tags, page, size
 		);
@@ -207,7 +223,7 @@ public class JobPostController {
 	)
 	@PostMapping(consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
 	public ResponseEntity<ResponseTemplate<JobPostResponse>> createJobPost(
-		@RequestPart(name = "data")  JobPostRequest request,
+		@RequestPart(name = "data") @Valid JobPostRequest request,
 		@RequestPart(value = "icon") MultipartFile iconImage
 	) {
 		if (iconImage == null) {
@@ -242,9 +258,10 @@ public class JobPostController {
 	@PutMapping(value = "/{id}", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
 	public ResponseEntity<ResponseTemplate<JobPostResponse>> updateJobPost(
 		@PathVariable(name = "id") Long id,
-		@RequestPart(name = "data") JobPostRequest request,
+		@RequestPart(name = "data") @Valid JobPostRequest request,
 		@RequestPart(name = "icon", required = false) MultipartFile iconImage
 	) {
+
 		ResponseTemplate<JobPostResponse> updatedJobPost = jobPostService.updateJobPost(id,
 			request, iconImage);
 

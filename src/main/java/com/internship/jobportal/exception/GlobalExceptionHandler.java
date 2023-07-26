@@ -2,6 +2,8 @@ package com.internship.jobportal.exception;
 
 import io.jsonwebtoken.JwtException;
 import jakarta.servlet.http.HttpServletRequest;
+import jakarta.validation.ConstraintViolationException;
+import java.util.ArrayList;
 import org.apache.tomcat.util.http.fileupload.impl.FileSizeLimitExceededException;
 import org.jetbrains.annotations.NotNull;
 import org.springframework.http.HttpHeaders;
@@ -36,6 +38,7 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
      * Existing email and Existing username
      * @author Le Thanh
      */
+
     @ExceptionHandler(ExistingException.class)
     public ResponseEntity<ErrorDetail<String>> handleExistingException(Exception exception, WebRequest request) {
 
@@ -201,5 +204,41 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
         );
         return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
             .body(errorDetail);
+    }
+
+    @ExceptionHandler(IllegalArgumentException.class)
+    public ResponseEntity<ErrorDetail> handleIllegalArgumentException(
+    		IllegalArgumentException exception,
+    		HttpServletRequest request
+    ) {
+    	ErrorDetail errorDetail = new ErrorDetail(
+    			LocalDateTime.now(),
+    			HttpStatus.BAD_REQUEST,
+    			exception.getMessage(),
+    			request.getRequestURI(),
+    			String.valueOf(HttpStatus.BAD_REQUEST.value())
+    	);
+    	return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+    			.body(errorDetail);
+    }
+
+    @ExceptionHandler(ConstraintViolationException.class)
+    public ResponseEntity<ErrorDetail> handleConstraintViolationException(
+    		ConstraintViolationException exception,
+    		HttpServletRequest request
+    ) {
+        List<String> errors = new ArrayList<>();
+        exception.getConstraintViolations().forEach((error) -> {
+            errors.add(error.getMessage());
+        });
+    	ErrorDetail errorDetail = new ErrorDetail(
+    			LocalDateTime.now(),
+    			HttpStatus.BAD_REQUEST,
+                errors,
+    			request.getRequestURI(),
+    			String.valueOf(HttpStatus.BAD_REQUEST.value())
+    	);
+    	return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+    			.body(errorDetail);
     }
 }

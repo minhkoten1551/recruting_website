@@ -15,6 +15,8 @@ import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import io.swagger.v3.oas.annotations.tags.Tags;
 import jakarta.validation.constraints.Max;
+import jakarta.validation.constraints.Min;
+import jakarta.validation.constraints.Size;
 import java.util.List;
 import java.util.Objects;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -24,6 +26,8 @@ import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
+import org.springframework.validation.BindingResult;
+import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -46,6 +50,7 @@ import org.springframework.web.multipart.MultipartFile;
 	@ApiResponse(responseCode = "403", description = "Accessing the resource you were trying to reach is forbidden",
 		content = @Content(mediaType = "application/json", schema = @Schema(implementation = ErrorDetail.class))),
 })
+@Validated
 public class ResumeController {
 
 	private final ResumeService resumeService;
@@ -79,9 +84,14 @@ public class ResumeController {
 	)
 	@GetMapping
 	public ResponseEntity<PaginatedResponseTemplate<List<ResumeDto>>> getAllResumes(
-		@RequestParam(defaultValue = "0") int page,
-		@RequestParam(defaultValue = "10") int size
+		@RequestParam(defaultValue = "1") @Min(1) @Max(10000) int page,
+		@RequestParam(defaultValue = "10") @Min(1) @Max(50) int size,
+		BindingResult errors
 	) {
+		if (errors.hasErrors()) {
+			throw new IllegalArgumentException(errors.toString());
+		}
+
 		PaginatedResponseTemplate<List<ResumeDto>> resumes = resumeService.getResumes(page, size);
 		return ResponseEntity.ok(resumes);
 	}
@@ -97,9 +107,14 @@ public class ResumeController {
 	@GetMapping("/candidate/{candidateId}/resumes")
 	public ResponseEntity<PaginatedResponseTemplate<List<ResumeDto>>> getAllResumesOfUser(
 		@PathVariable Long candidateId,
-		@RequestParam(defaultValue = "0") int page,
-		@RequestParam(defaultValue = "10") int size
+		@RequestParam(defaultValue = "1") @Min(1) @Max(10000) int page,
+		@RequestParam(defaultValue = "10") @Min(1) @Max(50) int size,
+		BindingResult errors
 	) {
+		if (errors.hasErrors()) {
+			throw new IllegalArgumentException(errors.toString());
+		}
+
 		PaginatedResponseTemplate<List<ResumeDto>> resumes = resumeService.getResumesByCandidateId(
 			candidateId, page, size);
 		return ResponseEntity.ok(resumes);
@@ -126,9 +141,12 @@ public class ResumeController {
 	@PostMapping(value = "/upload", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
 	public ResponseEntity<ResponseTemplate<ResumeDto>> saveResume(
 		@RequestPart(name = "file") MultipartFile file,
-		@RequestPart(name = "resumeName") @Max(100) String resumeName) {
-		if (file.isEmpty()) {
-			throw new IllegalArgumentException("File cannot be empty");
+		@RequestPart(name = "resumeName") @Size(
+			max = 50, message = "Resume name must be less than 50 characters")
+		String resumeName
+	) {
+		if (file.isEmpty() || resumeName.isEmpty()) {
+			throw new IllegalArgumentException("File and resume name cannot be empty");
 		}
 		ResponseTemplate<ResumeDto> savedResume = resumeService.saveResume(file, resumeName);
 		return ResponseEntity.status(HttpStatus.CREATED).body(savedResume);
@@ -148,15 +166,21 @@ public class ResumeController {
 				content = @Content(mediaType = "application/json", schema = @Schema(implementation = ErrorDetail.class))),
 		}
 	)
-	@PutMapping(value ="/{id}", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+	@PutMapping(value = "/{id}", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
 	public ResponseEntity<ResponseTemplate<ResumeDto>> updateResume(
 		@PathVariable Long id,
 		@RequestPart(name = "file", required = false) MultipartFile file,
-		@RequestPart(name = "resumeName", required = false) @Max(100) String resumeName) {
+		@RequestPart(name = "resumeName", required = false) @Size(
+			max = 50,
+			message = "Resume name must be less than 50 characters"
+		) String resumeName
+	) {
+
 		if (file == null && resumeName == null) {
 			throw new IllegalArgumentException("File and resume name cannot be both null");
 		}
-		ResponseTemplate<ResumeDto> updatedResume = resumeService.updateResume(id, file, resumeName);
+		ResponseTemplate<ResumeDto> updatedResume = resumeService.updateResume(id, file,
+			resumeName);
 		return ResponseEntity.ok(updatedResume);
 	}
 
