@@ -9,6 +9,8 @@ import com.internship.jobportal.dto.meeting.StatusDto;
 import com.internship.jobportal.dto.post.OfficeLocationDto;
 import com.internship.jobportal.exception.ResourceNotFoundException;
 import com.internship.jobportal.mapper.MeetingMapper;
+import com.internship.jobportal.mapper.OfficeLocationMapper;
+import com.internship.jobportal.mapper.UserMapper;
 import com.internship.jobportal.model.User;
 import com.internship.jobportal.model.meeting.InterviewType;
 import com.internship.jobportal.model.meeting.Meeting;
@@ -16,6 +18,7 @@ import com.internship.jobportal.model.meeting.Status;
 import com.internship.jobportal.model.post.OfficeLocation;
 import com.internship.jobportal.repository.*;
 import com.internship.jobportal.repository.OfficeLocationRepository;
+import com.internship.jobportal.repository.auth.UserRepository;
 import com.internship.jobportal.service.MeetingService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
@@ -32,7 +35,10 @@ public class MeetingServiceImpl implements MeetingService {
     private final OfficeLocationRepository officeLocationRepo;
     private final UserRepository userRepository;
     private final InterviewTypeRepository interviewTypeRepository;
+
     private final MeetingMapper meetingMapper;
+    private final UserMapper userMapper;
+    private final OfficeLocationMapper officeMapper;
 
     @Override
     public List<MeetingResponse> getMeetingByDate(LocalDate date) {
@@ -177,10 +183,12 @@ public class MeetingServiceImpl implements MeetingService {
     }
 
     private MeetingResponse from(Meeting meeting){
-        OfficeLocationDto getLocation = meetingMapper.toDto(meeting.getOfficeLocation());
-        UserDto getInterviewer = meetingMapper.toDto(meeting.getInterviewer());
-        UserDto getAssigned = meetingMapper.toDto(meeting.getAssignedBy());
-        UserDto getCandidate = meetingMapper.toDto(meeting.getCandidate());
+        OfficeLocationDto getLocation = officeMapper.toOfficeLocationDto(meeting.getOfficeLocation());
+
+        UserDto getInterviewer = userMapper.toUserDto(meeting.getInterviewer());
+        UserDto getAssigned = userMapper.toUserDto(meeting.getAssignedBy());
+        UserDto getCandidate = userMapper.toUserDto(meeting.getCandidate());
+
         InterviewTypeDto getType = meetingMapper.toDto(meeting.getType());
         StatusDto getStatus = meetingMapper.toDto(meeting.getStatus());
         return new MeetingResponse(
