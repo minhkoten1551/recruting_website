@@ -24,6 +24,7 @@ import org.springframework.mail.javamail.MimeMessageHelper;
 import org.springframework.stereotype.Service;
 
 import java.time.*;
+import java.util.ArrayList;
 import java.util.List;
 
 @RequiredArgsConstructor
@@ -36,6 +37,12 @@ public class MeetingServiceImpl implements MeetingService {
     private final OfficeLocationMapper officeLocationMapper;
     private final MeetingMapper meetingMapper;
     private final JavaMailSender mailSender;
+
+    public List<Meeting> getAllMeetings(){
+        List<Meeting> meetings = new ArrayList<>();
+        meetings.addAll(meetingRepository.findAll());
+        return meetings;
+    }
 
     @Override
     public List<MeetingResponse> getMeetingByDate(LocalDate date) {
