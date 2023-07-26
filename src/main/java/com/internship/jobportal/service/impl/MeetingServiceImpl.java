@@ -5,7 +5,7 @@ import com.internship.jobportal.dto.UserDto;
 import com.internship.jobportal.dto.meeting.InterviewTypeDto;
 import com.internship.jobportal.dto.meeting.MeetingRequest;
 import com.internship.jobportal.dto.meeting.MeetingResponse;
-import com.internship.jobportal.dto.meeting.StatusDto;
+import com.internship.jobportal.dto.StatusDto;
 import com.internship.jobportal.dto.post.OfficeLocationDto;
 import com.internship.jobportal.exception.ResourceNotFoundException;
 import com.internship.jobportal.mapper.MeetingMapper;

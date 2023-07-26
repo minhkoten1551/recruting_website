@@ -1,11 +1,10 @@
 package com.internship.jobportal.mapper;
 
-import com.internship.jobportal.dto.AccountDto;
 import com.internship.jobportal.dto.UserDto;
 import com.internship.jobportal.dto.meeting.InterviewTypeDto;
 import com.internship.jobportal.dto.meeting.MeetingRequest;
 import com.internship.jobportal.dto.meeting.MeetingResponse;
-import com.internship.jobportal.dto.meeting.StatusDto;
+import com.internship.jobportal.dto.StatusDto;
 import com.internship.jobportal.dto.post.OfficeLocationDto;
 import com.internship.jobportal.model.User;
 import com.internship.jobportal.model.meeting.InterviewType;
