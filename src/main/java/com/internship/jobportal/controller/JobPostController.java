@@ -20,6 +20,7 @@ import java.time.LocalDateTime;
 import java.util.ArrayList;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
@@ -186,12 +187,20 @@ public class JobPostController {
 
 	@Operation(summary = "Create a job post", description = "Create a new job post",
 		requestBody = @RequestBody(
-			content = @Content(mediaType = "multipart/form-data", schema = @Schema(implementation = MultipartFile.class))
+			content = @Content(
+					mediaType = "multipart/form-data",
+					schema = @Schema(implementation = MultipartFile.class))
 		),
 //		requestBody = @RequestBody(content = @Content(mediaType = "application/json", schema = @Schema(implementation = JobPostRequest.class))),
 		parameters = {
-			@Parameter(name = "data", description = "Job post data"),
-			@Parameter(name = "icon", description = "Icon image of the job post"),
+			@Parameter(
+					name = "data",
+					description = "Job post data"
+			),
+			@Parameter(
+					name = "icon",
+					description = "Icon image of the job post",
+					content = @Content(mediaType = MediaType.APPLICATION_OCTET_STREAM_VALUE)),
 		},
 		responses = {
 			@ApiResponse(responseCode = "201", description = "Successfully created a job post, the data field of the response contains JobPostResponse object",
@@ -209,7 +218,7 @@ public class JobPostController {
 	@PostMapping()
 	public ResponseEntity<ResponseTemplate<JobPostResponse>> createJobPost(
 		@RequestPart(name = "data") JobPostRequest request,
-		@RequestPart(value = "icon") MultipartFile iconImage
+		@Parameter(description = "File to upload") @RequestPart(value = "icon") MultipartFile iconImage
 	) {
 		if (iconImage == null) {
 			throw new IllegalArgumentException("File cannot be empty");
