@@ -1,20 +1,24 @@
 package com.internship.jobportal.dto;
 
-import com.internship.jobportal.model.auth.Role;
-import io.swagger.v3.oas.annotations.media.Schema;
+
+import com.internship.jobportal.model.contanst.Gender;
+import lombok.AllArgsConstructor;
+import lombok.Builder;
 import lombok.Getter;
+import lombok.NoArgsConstructor;
 import lombok.Setter;
 
-import java.util.List;
+import java.util.Date;
+import java.util.Set;
 
-@Schema(
-        description = "Brief information to an account"
-)
 @Getter
 @Setter
+@NoArgsConstructor
+@AllArgsConstructor
+@Builder
 public class AccountDto {
+    private Long id;
     private String username;
-    private String fullName;
     private String email;
-    private List<Role> roles;
+    private Set<String> roles;
 }

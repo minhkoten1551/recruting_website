@@ -14,6 +14,7 @@ import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.userdetails.UserDetails;
 
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.*;
 
 @Entity
@@ -49,8 +50,7 @@ public class User implements UserDetails {
     @Column(name = "last_name", nullable = false)
     private String lastName;
 
-    @DateTimeFormat(pattern="dd/MM/yyyy")
-    private Date dob;
+    private LocalDate dob;
 
     // Optional fields----------------------------------------------------------------
     @Column(name = "email_notfi_enabled")

@@ -17,6 +17,7 @@ import org.springframework.validation.ObjectError;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ControllerAdvice;
 import org.springframework.web.bind.annotation.ExceptionHandler;
+import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.context.request.WebRequest;
 import org.springframework.web.servlet.mvc.method.annotation.ResponseEntityExceptionHandler;
 
@@ -80,7 +81,8 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
     }
 
     @ExceptionHandler(JwtException.class)
-    public ResponseEntity<ErrorDetail<String>> handleExistingException(JwtException ex, WebRequest request) {
+    @ResponseStatus(HttpStatus.UNAUTHORIZED)
+    public ResponseEntity<ErrorDetail<String>> handleJWTException(JwtException ex, WebRequest request) {
         ErrorDetail<String> errorDetail = new ErrorDetail<String>(
                 LocalDateTime.now(),
                 HttpStatus.UNAUTHORIZED,
@@ -114,7 +116,7 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
                 HttpStatus.BAD_REQUEST,
                 errors,
                 request.getDescription(false),
-                "INVALID_REGISTRATION_FORM"
+                "INVALID_PARAMETER"
         );
         return ResponseEntity.badRequest()
                 .body(errorDetailsList);
@@ -131,6 +133,22 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
             exception.getMessage(),
             request.getDescription(false),
             String.valueOf(HttpStatus.CONFLICT.value())
+        );
+        return ResponseEntity.status(HttpStatus.CONFLICT)
+            .body(errorDetail);
+    }
+
+    @ExceptionHandler(ClassCastException.class)
+    public ResponseEntity<ErrorDetail> handleConversionException(
+        ClassCastException exception,
+        WebRequest request
+    ) {
+        ErrorDetail errorDetail = new ErrorDetail(
+            LocalDateTime.now(),
+            HttpStatus.BAD_REQUEST,
+            exception.getMessage(),
+            request.getDescription(false),
+            String.valueOf(HttpStatus.BAD_REQUEST.value())
         );
         return ResponseEntity.status(HttpStatus.CONFLICT)
             .body(errorDetail);

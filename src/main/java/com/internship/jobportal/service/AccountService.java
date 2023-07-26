@@ -1,16 +1,18 @@
 package com.internship.jobportal.service;
 
 import com.internship.jobportal.dto.ProfileDto;
-import com.internship.jobportal.dto.UserDto;
+import com.internship.jobportal.dto.AccountDto;
 
 import java.util.List;
 import java.util.Map;
 
 public interface AccountService {
 
-    List<UserDto> getAccounts();
+    List<AccountDto> getAccounts();
 
-    ProfileDto editProfile(Long id, Map<Object, Object> fields);
+    public ProfileDto editProfile(String name, Map<String, Object> fields);
 
-    UserDto getAccount(Long id);
+    AccountDto getAccount(Long id);
+
+    void deleteAccount(Long id);
 }

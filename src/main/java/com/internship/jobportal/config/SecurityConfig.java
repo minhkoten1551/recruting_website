@@ -2,7 +2,6 @@ package com.internship.jobportal.config;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.internship.jobportal.dto.ResponseTemplate;
-import com.internship.jobportal.exception.JwtAuthenticationEntryPoint;
 import lombok.RequiredArgsConstructor;
 import org.apache.http.entity.ContentType;
 import org.springframework.context.annotation.Bean;
@@ -17,7 +16,6 @@ import org.springframework.security.config.annotation.web.configuration.EnableWe
 import org.springframework.security.config.annotation.web.configurers.AbstractHttpConfigurer;
 import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.core.context.SecurityContextHolder;
-import org.springframework.security.web.AuthenticationEntryPoint;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
 import org.springframework.security.web.authentication.logout.LogoutHandler;
@@ -75,14 +73,12 @@ public class SecurityConfig {
                         .requestMatchers(GET, "/api/v1/resumes/**").hasAnyRole("RECRUITER", "ADMIN", "CANDIDATE", "INTERVIEWER")
                             .requestMatchers("/api/v1/resumes/**").hasAnyRole("CANDIDATE", "ADMIN")
                         // Other endpoints
-                        .anyRequest().denyAll()
+                        .anyRequest().permitAll()
                 )
                 .sessionManagement(session ->
                         session.sessionCreationPolicy(SessionCreationPolicy.STATELESS)
                 )
                 .authenticationProvider(authenticationProvider)
-                .exceptionHandling(
-                        exception -> exception.authenticationEntryPoint(jwtAuthenticationErrorHandler()))
                 .addFilterBefore(jwtAuthFilter, UsernamePasswordAuthenticationFilter.class)
                 .logout(logout -> logout
                         .logoutRequestMatcher(new AntPathRequestMatcher("/api/v1/logout", GET.name()))
@@ -99,10 +95,6 @@ public class SecurityConfig {
                         })
                 );
         return http.build();
-    }
-    @Bean
-    public AuthenticationEntryPoint jwtAuthenticationErrorHandler() {
-        return new JwtAuthenticationEntryPoint();
     }
     @Bean
     public CorsConfigurationSource corsConfigurationSource() {
