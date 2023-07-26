@@ -1,6 +1,6 @@
 package com.internship.jobportal.dto.meeting;
 
-import com.internship.jobportal.dto.AccountDto;
+import com.internship.jobportal.dto.StatusDto;
 import com.internship.jobportal.dto.UserDto;
 import com.internship.jobportal.dto.post.OfficeLocationDto;
 import java.io.Serializable;
