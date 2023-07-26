@@ -29,7 +29,8 @@ public abstract class RoleMapper {
     public abstract  Set<Role> roleNamesToRoles(Set<String> roles);
 
     @IterableMapping(elementTargetType = String.class, qualifiedByName = "roleToName")
-    public abstract Set<String> rolesToRoleNames(Set<Role> roles);
+    public abstract  Set<String> rolesToNames(Set<Role> roles);
+
     @Named("toRoleDtoList")
     public List<RoleDto> toRoleDtoList(List<Role> roles){
         return roles.stream()

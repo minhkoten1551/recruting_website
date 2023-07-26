@@ -34,7 +34,6 @@ import org.springframework.web.context.request.WebRequest;
 @RestController
 @RequestMapping("api/v1/auth")
 @RequiredArgsConstructor
-@Slf4j
 public class AuthenticationController {
     private final AuthenticationService service;
 
