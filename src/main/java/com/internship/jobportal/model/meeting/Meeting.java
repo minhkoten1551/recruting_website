@@ -1,6 +1,8 @@
 package com.internship.jobportal.model.meeting;
 
 import com.internship.jobportal.model.User;
+import com.internship.jobportal.model.contanst.InterviewType;
+import com.internship.jobportal.model.contanst.MeetingStatus;
 import com.internship.jobportal.model.post.OfficeLocation;
 import jakarta.persistence.*;
 
@@ -56,16 +58,16 @@ public class Meeting implements Serializable {
     @Column(name = "end_hour")
     private LocalTime endHour;
 
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "type_id", referencedColumnName = "id")
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false)
     private InterviewType type;
 
     @Column(name = "link")
     private String meetingLink;
 
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "status_id", referencedColumnName = "id")
-    private Status status;
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false)
+    private MeetingStatus status;
 
     @Override
     public int hashCode() {

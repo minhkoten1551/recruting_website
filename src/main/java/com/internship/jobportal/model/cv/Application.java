@@ -4,6 +4,7 @@ import com.internship.jobportal.model.candidate.Resume;
 
 import com.internship.jobportal.dto.candidate.ResumeDto;
 import com.internship.jobportal.dto.post.JobPostResponse;
+import com.internship.jobportal.model.contanst.ApplicationStatus;
 import jakarta.persistence.*;
 import com.internship.jobportal.model.post.JobPost;
 
@@ -31,6 +32,9 @@ public class Application {
     @JoinColumn(name = "resume_id")
     private Resume resume;
 
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false)
+    private ApplicationStatus status;
     public Application(JobPostResponse jobPost, ResumeDto resume) {
 
     }

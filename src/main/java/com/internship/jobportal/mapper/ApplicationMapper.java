@@ -1,7 +1,7 @@
 package com.internship.jobportal.mapper;
 
-import com.internship.jobportal.dto.application.ApplicationRequest;
-import com.internship.jobportal.dto.application.ApplicationResponse;
+import com.internship.jobportal.dto.post.ApplicationRequest;
+import com.internship.jobportal.dto.post.ApplicationResponse;
 import com.internship.jobportal.model.cv.Application;
 import org.mapstruct.Mapper;
 import org.mapstruct.factory.Mappers;
@@ -16,4 +16,5 @@ public interface ApplicationMapper {
     ApplicationResponse applicationToResponse(Application application);
 
     List<ApplicationResponse> applicationToResponseList(List<Application> applicationList);
+
 }
