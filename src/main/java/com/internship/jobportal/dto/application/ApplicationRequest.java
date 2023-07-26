@@ -1,6 +1,8 @@
-package com.internship.jobportal.dto.application;
+package com.internship.jobportal.dto.post;
 
-import jakarta.validation.constraints.NotBlank;
+import com.internship.jobportal.dto.StatusDto;
+import com.internship.jobportal.model.candidate.Resume;
+import com.internship.jobportal.model.post.JobPost;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -11,9 +13,8 @@ import lombok.Setter;
 @NoArgsConstructor
 @AllArgsConstructor
 public class ApplicationRequest {
-    @NotBlank
-    private Long jobPostId;
+    private JobPost jobPostId;
+    private Resume resumeId;
+    private StatusDto statusDto;
 
-    @NotBlank
-    private Long resumeId;
 }

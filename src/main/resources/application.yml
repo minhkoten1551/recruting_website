@@ -7,9 +7,16 @@ spring:
         password: nghtaiminh2000
       repositories:
         enabled: true
-#  web:
-#    cors:
-#      allowed-origins: "*"
+  mail:
+    host: smtp.gmail.com
+    port: 587
+    username: phongvugia17@gmail.com
+    password: pxgyslgcazphqopv
+    properties:
+      mail:
+        smtp:
+          auth: true
+          starttls.enable: true
 
 
 
