@@ -26,6 +26,7 @@ import org.springframework.core.io.Resource;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
@@ -89,7 +90,7 @@ public class ResumeServiceImpl implements ResumeService {
 		resumeDto.setViewUrl(firebaseService.generateDownloadUrl(savedResume.getFilePath()));
 
 		return ResponseTemplate.<ResumeDto>builder()
-			.code(200)
+			.code(HttpStatus.CREATED.value())
 			.messages("Resume uploaded successfully")
 			.data(resumeDto)
 			.build();
@@ -147,7 +148,7 @@ public class ResumeServiceImpl implements ResumeService {
 		resumeDto.setViewUrl(firebaseService.generateDownloadUrl(updatedResume.getFilePath()));
 
 		return ResponseTemplate.<ResumeDto>builder()
-			.code(200)
+			.code(HttpStatus.OK.value())
 			.messages("Resume updated successfully")
 			.data(resumeDto)
 			.build();
@@ -172,7 +173,7 @@ public class ResumeServiceImpl implements ResumeService {
 		resumeDto.setViewUrl(firebaseService.generateDownloadUrl(resume.getFilePath()));
 
 		return ResponseTemplate.<ResumeDto>builder()
-			.code(200)
+			.code(HttpStatus.OK.value())
 			.messages("Resume retrieved successfully")
 			.data(resumeDto)
 			.build();
@@ -200,7 +201,7 @@ public class ResumeServiceImpl implements ResumeService {
 			.collect(Collectors.toList());
 
 		return PaginatedResponseTemplate.<List<ResumeDto>>builder()
-			.code(200)
+			.code(HttpStatus.OK.value())
 			.message("Resumes retrieved successfully")
 			.totalElements((long) resumeDtoList.size())
 			.pageNumber(page)
