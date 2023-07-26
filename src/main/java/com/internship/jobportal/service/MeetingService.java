@@ -30,7 +30,7 @@ public interface MeetingService {
 
     List<MeetingResponse> getMeetingByDate(LocalDate date);
 
-    ResponseTemplate<List<MeetingResponse>> getMeetingByInterviewerEmail(String email);
+    ResponseTemplate<List<MeetingResponse>> getMeetingByInterviewerId(Long id);
 
     List<Meeting> getAllMeetings();
 

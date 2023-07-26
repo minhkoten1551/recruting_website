@@ -152,12 +152,11 @@ public class MeetingController {
             responseCode = "404",
             description = "There is no meeting scheduled for this interviewer"
     )
-    @GetMapping("/interviewer")
-    public ResponseEntity<ResponseTemplate<List<MeetingResponse>>> getMeetingByInterviewerEmail
-            (@RequestParam(value = "email") String email){
-        return ResponseEntity.ok(meetingService.getMeetingByInterviewerEmail(email));
+    @GetMapping("/interviewer/{id}")
+    public ResponseEntity<ResponseTemplate<List<MeetingResponse>>> getMeetingByInterviewerId
+            (@PathVariable Long id){
+        return ResponseEntity.ok(meetingService.getMeetingByInterviewerId(id));
     }
-
 
     @GetMapping
     public ResponseEntity<List<Meeting>> getAllMeetings(){
