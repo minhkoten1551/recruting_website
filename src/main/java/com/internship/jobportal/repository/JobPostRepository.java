@@ -1,6 +1,7 @@
 package com.internship.jobportal.repository;
 
 import com.internship.jobportal.model.post.JobPost;
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.List;
 import org.springframework.data.domain.Page;
@@ -32,8 +33,8 @@ public interface JobPostRepository extends JpaRepository<JobPost, Long> {
     @Query(value = "SELECT jp FROM JobPost jp JOIN jp.officeLocation ol WHERE ol.officeName ILIKE %:officeName%")
     public List<JobPost> getPostByLocationName(@Param("officeName") String officeName);
 
-    @Query(value = "SELECT jp FROM JobPost jp WHERE jp.createdDate >= :createdAt")
-    public List<JobPost> getPostByCreatedTime(@Param("createdAt") LocalDateTime createdAt);
+    @Query(value = "SELECT jp FROM JobPost jp WHERE jp.createdDate >= :createdDate")
+    public List<JobPost> getPostByCreatedTime(@Param("createdDate") LocalDateTime createdDate);
 
     Page<JobPost> findAll(Specification<JobPost> specification, Pageable pageable);
 }

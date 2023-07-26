@@ -29,7 +29,7 @@ public interface JobPostService {
 
 	List<JobPostResponse> getPostByLocationName(String officeName);
 
-	List<JobPostResponse> getPostByCreatedDate(LocalDateTime createdAt);
+	List<JobPostResponse> getPostByCreatedDate(LocalDate createdDate);
 
 	ResponseTemplate<JobPostResponse> createJobPost(JobPostRequest jobPostRequest,
 		MultipartFile imageFile);

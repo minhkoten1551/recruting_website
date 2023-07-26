@@ -2,6 +2,7 @@ package com.internship.jobportal.dto;
 
 
 import com.internship.jobportal.model.contanst.Gender;
+import java.util.Set;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Getter;
@@ -24,5 +25,6 @@ public class UserDto{
     private Gender gender;
     private String email;
     private String phoneNumber;
+    private Set<String> roles;
 
 }

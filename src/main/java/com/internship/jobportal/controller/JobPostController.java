@@ -111,8 +111,8 @@ public class JobPostController {
 	@GetMapping("/date")
 	public ResponseEntity<List<JobPostResponse>> getPostByCreatedDate(
 		@RequestParam(value = "created", required = false)
-		LocalDateTime created) {
-		List<JobPostResponse> jobPostResponseDtoList = jobPostService.getPostByCreatedDate(created);
+		String created) {
+		List<JobPostResponse> jobPostResponseDtoList = jobPostService.getPostByCreatedDate(LocalDate.parse(created));
 		return ResponseEntity.ok(jobPostResponseDtoList);
 	}
 
@@ -135,7 +135,7 @@ public class JobPostController {
 		@RequestParam(value = "minSalary", required = false) Integer minSalary,
 		@RequestParam(value = "maxSalary", required = false) Integer maxSalary,
 		@RequestParam(value = "location", required = false) String location,
-		@RequestParam(value = "created", required = false) String created
+		@RequestParam(value = "createdDate", required = false) String createdDate
 	) {
 		if (minSalary != null && maxSalary != null) {
 			List<JobPostResponse> jobPostResponseList = jobPostService.getPostBySalaryRange(minSalary, maxSalary);
@@ -149,9 +149,9 @@ public class JobPostController {
 		} else if (location != null) {
 			List<JobPostResponse> jobPostResponseList = jobPostService.getPostByLocationName(location);
 			return ResponseEntity.ok(jobPostResponseList);
-		} else if (created != null) {
+		} else if (createdDate != null) {
 			List<JobPostResponse> jobPostResponseList = jobPostService.getPostByCreatedDate(
-				LocalDate.parse(created).atStartOfDay());
+				LocalDate.parse(createdDate));
 			return ResponseEntity.ok(jobPostResponseList);
 		} else if (salary != null) {
 			List<JobPostResponse> jobPostResponseList = jobPostService.postGetPostBySalary(salary);

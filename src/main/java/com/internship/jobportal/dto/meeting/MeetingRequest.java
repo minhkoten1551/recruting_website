@@ -19,15 +19,15 @@ import lombok.Setter;
 @AllArgsConstructor
 
 public class MeetingRequest implements Serializable {
-    private OfficeLocationDto officeLocation;
+    private Long officeLocationId;
     private String title;
     private LocalDate date;
     private String position;
     private LocalTime startHour;
     private LocalTime endHour;
-    private UserDto interviewer;
-    private UserDto assignedBy;
-    private UserDto candidate;
+    private Long interviewerId;
+    private Long assignedById;
+    private Long candidateId;
     private InterviewType type;
     private String meetingLink;
     private MeetingStatus status;
