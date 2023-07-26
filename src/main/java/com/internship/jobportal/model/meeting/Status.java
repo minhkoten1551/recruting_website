@@ -16,7 +16,6 @@ import lombok.Setter;
 @Entity
 @Table(name = "status")
 public class Status implements Serializable {
-
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name = "id", updatable = false, nullable = false)
