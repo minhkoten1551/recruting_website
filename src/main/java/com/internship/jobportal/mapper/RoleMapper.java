@@ -7,10 +7,7 @@ import com.internship.jobportal.exception.ResourceNotFoundException;
 import com.internship.jobportal.model.auth.Role;
 import com.internship.jobportal.repository.auth.RoleRepository;
 import com.internship.jobportal.repository.auth.UserRepository;
-import org.mapstruct.IterableMapping;
-import org.mapstruct.Mapper;
-import org.mapstruct.Mapping;
-import org.mapstruct.Named;
+import org.mapstruct.*;
 import org.springframework.beans.factory.annotation.Autowired;
 
 import java.util.List;
@@ -29,7 +26,7 @@ public abstract class RoleMapper {
     public abstract RoleDto toRoleDto(Role role);
 
     @IterableMapping(elementTargetType = Role.class, qualifiedByName = "nameToRole")
-    public abstract  Set<Role> roleNamesToRoles(Set<String> role);
+    public abstract  Set<Role> roleNamesToRoles(Set<String> roles);
 
     @IterableMapping(elementTargetType = String.class, qualifiedByName = "roleToName")
     public abstract  Set<String> rolesToNames(Set<Role> roles);

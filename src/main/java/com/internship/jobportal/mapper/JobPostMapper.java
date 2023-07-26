@@ -3,8 +3,9 @@ package com.internship.jobportal.mapper;
 import com.internship.jobportal.dto.post.JobPostRequest;
 import com.internship.jobportal.dto.post.JobPostResponse;
 import com.internship.jobportal.model.post.JobPost;
-//import com.internship.jobportal.model.post.JobPostEs;
 import java.util.List;
+
+//import com.internship.jobportal.model.post.JobPostEs;
 import org.mapstruct.InjectionStrategy;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
