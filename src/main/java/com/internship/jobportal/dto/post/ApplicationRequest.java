@@ -1,7 +1,7 @@
 package com.internship.jobportal.dto.post;
 
-import com.internship.jobportal.dto.StatusDto;
 import com.internship.jobportal.model.candidate.Resume;
+import com.internship.jobportal.model.contanst.ApplicationStatus;
 import com.internship.jobportal.model.post.JobPost;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
@@ -15,6 +15,6 @@ import lombok.Setter;
 public class ApplicationRequest {
     private JobPost jobPostId;
     private Resume resumeId;
-    private StatusDto statusDto;
+    private ApplicationStatus status;
 
 }

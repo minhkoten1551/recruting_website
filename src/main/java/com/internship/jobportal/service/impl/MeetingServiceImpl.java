@@ -2,17 +2,15 @@ package com.internship.jobportal.service.impl;
 
 import com.internship.jobportal.dto.ResponseTemplate;
 import com.internship.jobportal.dto.UserDto;
-import com.internship.jobportal.dto.meeting.InterviewTypeDto;
 import com.internship.jobportal.dto.meeting.MeetingRequest;
 import com.internship.jobportal.dto.meeting.MeetingResponse;
-import com.internship.jobportal.dto.StatusDto;
 import com.internship.jobportal.dto.post.OfficeLocationDto;
 import com.internship.jobportal.exception.ResourceNotFoundException;
 import com.internship.jobportal.mapper.MeetingMapper;
+import com.internship.jobportal.mapper.OfficeLocationMapper;
+import com.internship.jobportal.mapper.UserMapper;
 import com.internship.jobportal.model.User;
-import com.internship.jobportal.model.meeting.InterviewType;
 import com.internship.jobportal.model.meeting.Meeting;
-import com.internship.jobportal.model.meeting.Status;
 import com.internship.jobportal.model.post.OfficeLocation;
 import com.internship.jobportal.repository.*;
 import com.internship.jobportal.repository.OfficeLocationRepository;
@@ -32,10 +30,10 @@ import java.util.List;
 @Service
 public class MeetingServiceImpl implements MeetingService {
     private final MeetingRepository meetingRepository;
-    private final StatusRepository statusRepository;
     private final OfficeLocationRepository officeLocationRepo;
     private final UserRepository userRepository;
-    private final InterviewTypeRepository interviewTypeRepository;
+    private final UserMapper userMapper;
+    private final OfficeLocationMapper officeLocationMapper;
     private final MeetingMapper meetingMapper;
     private final JavaMailSender mailSender;
 
@@ -65,12 +63,10 @@ public class MeetingServiceImpl implements MeetingService {
     public ResponseTemplate<MeetingResponse> createMeeting(MeetingRequest request) {
         OfficeLocation officeLocation = officeLocationRepo.getReferenceById(request.getOfficeLocation()
             .getId());
-        Status status = statusRepository.getReferenceById(request.getStatus().getId());
         User userInterviewer = userRepository.getReferenceById(request.getInterviewer().getId());
         User userRecruiter = userRepository.getReferenceById(request.getAssignedBy()
             .getId());
         User userCandidate = userRepository.getReferenceById(request.getCandidate().getId());
-        InterviewType type = interviewTypeRepository.getReferenceById(request.getType().getId());
 
         Meeting meeting = new Meeting();
 
@@ -83,9 +79,9 @@ public class MeetingServiceImpl implements MeetingService {
         meeting.setInterviewer(userInterviewer);
         meeting.setAssignedBy(userRecruiter);
         meeting.setCandidate(userCandidate);
-        meeting.setType(type);
+        meeting.setType(request.getType());
         meeting.setMeetingLink(request.getMeetingLink());
-        meeting.setStatus(status);
+        meeting.setStatus(request.getStatus());
 
         meetingRepository.save(meeting);
 
@@ -106,7 +102,7 @@ public class MeetingServiceImpl implements MeetingService {
 
         // send meeting's information after created
         sendInfo(userCandidate.getEmail(), request.getTitle(), request.getPosition(),
-            request.getDate(), request.getOfficeLocation().getOfficeName(), request.getType().getType(),
+            request.getDate(), request.getOfficeLocation().getOfficeName(), String.valueOf(request.getType()),
             request.getMeetingLink(), request.getStartHour(), request.getEndHour());
 
         return ResponseTemplate.<MeetingResponse>builder()
@@ -163,8 +159,6 @@ public class MeetingServiceImpl implements MeetingService {
 
         OfficeLocation officeLocation = officeLocationRepo.getById(request.getOfficeLocation()
             .getId());
-        Status status = statusRepository.getById(request.getStatus().getId());
-        InterviewType type = interviewTypeRepository.getReferenceById(request.getType().getId());
         User userCandidate = userRepository.getReferenceById(request.getCandidate().getId());
 
         meeting.setOfficeLocation(officeLocation);
@@ -173,9 +167,9 @@ public class MeetingServiceImpl implements MeetingService {
         meeting.setPosition(request.getPosition());
         meeting.setStartHour(request.getStartHour());
         meeting.setEndHour(request.getEndHour());
-        meeting.setType(type);
+        meeting.setType(request.getType());
         meeting.setMeetingLink(request.getMeetingLink());
-        meeting.setStatus(status);
+        meeting.setStatus(request.getStatus());
 
         meetingRepository.save(meeting);
 
@@ -192,7 +186,7 @@ public class MeetingServiceImpl implements MeetingService {
         meetingResponse.setStatus(request.getStatus());
 
         sendInfo(userCandidate.getEmail(), request.getTitle(), request.getPosition(),
-            request.getDate(), request.getOfficeLocation().getOfficeName(), request.getType().getType(),
+            request.getDate(), request.getOfficeLocation().getOfficeName(), String.valueOf(request.getType()),
             request.getMeetingLink(), request.getStartHour(), request.getEndHour());
 
         return ResponseTemplate.<MeetingResponse>builder()
@@ -218,12 +212,10 @@ public class MeetingServiceImpl implements MeetingService {
     }
 
     private MeetingResponse from(Meeting meeting){
-        OfficeLocationDto getLocation = meetingMapper.toDto(meeting.getOfficeLocation());
-        UserDto getInterviewer = meetingMapper.toDto(meeting.getInterviewer());
-        UserDto getAssigned = meetingMapper.toDto(meeting.getAssignedBy());
-        UserDto getCandidate = meetingMapper.toDto(meeting.getCandidate());
-        InterviewTypeDto getType = meetingMapper.toDto(meeting.getType());
-        StatusDto getStatus = meetingMapper.toDto(meeting.getStatus());
+        OfficeLocationDto getLocation = officeLocationMapper.toOfficeLocationDto(meeting.getOfficeLocation());
+        UserDto getInterviewer = userMapper.toUserDto(meeting.getInterviewer());
+        UserDto getAssigned = userMapper.toUserDto(meeting.getAssignedBy());
+        UserDto getCandidate = userMapper.toUserDto(meeting.getCandidate());
         return new MeetingResponse(
                 meeting.getId(),
                 getLocation,
@@ -235,9 +227,9 @@ public class MeetingServiceImpl implements MeetingService {
                 getInterviewer,
                 getAssigned,
                 getCandidate,
-                getType,
+                meeting.getType(),
                 meeting.getMeetingLink(),
-                getStatus
+                meeting.getStatus()
         );
     }
 }
