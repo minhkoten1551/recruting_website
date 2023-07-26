@@ -33,6 +33,7 @@ import org.springframework.data.elasticsearch.core.ElasticsearchOperations;
 
 
 import org.springframework.data.jpa.domain.Specification;
+import org.springframework.http.HttpStatus;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
@@ -90,7 +91,7 @@ public class JobPostServiceImpl implements JobPostService {
 			.toList();
 
 		return PaginatedResponseTemplate.<List<JobPostResponse>>builder()
-			.code(200)
+			.code(HttpStatus.OK.value())
 			.message("Get Job Posts Successfully")
 			.totalElements(jobPostPage.getTotalElements())
 			.pageNumber(jobPostPage.getNumber())
@@ -121,8 +122,8 @@ public class JobPostServiceImpl implements JobPostService {
 		}
 
 		return ResponseTemplate.<JobPostResponse>builder()
+			.code(HttpStatus.OK.value())
 			.messages("Get Job Post Successfully")
-			.code(200)
 			.data(jobPostToResponse)
 			.build();
 	}
@@ -209,7 +210,7 @@ public class JobPostServiceImpl implements JobPostService {
 		String iconImageUrl = cloudinaryService.getTransformedImageUrl(publicId, 200, 200);
 		jobPostToResponse.setIconImageUrl(iconImageUrl);
 		return ResponseTemplate.<JobPostResponse>builder()
-			.code(201)
+			.code(HttpStatus.CREATED.value())
 			.messages("Create Job Post Successfully")
 			.data(jobPostToResponse)
 			.build();
@@ -281,7 +282,7 @@ public class JobPostServiceImpl implements JobPostService {
 		JobPost updatedJobPost = jobPostRepository.save(jobPost);
 
 		return ResponseTemplate.<JobPostResponse>builder()
-			.code(200)
+			.code(HttpStatus.OK.value())
 			.messages("Update Job Post Successfully")
 			.data(jobPostMapper.toJobPostToResponse(updatedJobPost))
 			.build();
@@ -371,9 +372,9 @@ public class JobPostServiceImpl implements JobPostService {
 			sort = Sort.by(direction, sortByProperties);
 		}
 		// Pagination
-		Pageable pageable = PageRequest.of(page, size);
+		Pageable pageable = PageRequest.of(page - 1, size);
 		if (sort != null) {
-			pageable = PageRequest.of(page, size, sort);
+			pageable = PageRequest.of(page - 1, size, sort);
 		}
 
 		// Perform the search with the built specification, sorting, and pagination
@@ -395,7 +396,7 @@ public class JobPostServiceImpl implements JobPostService {
 			.toList();
 
 		return PaginatedResponseTemplate.<List<JobPostResponse>>builder()
-			.code(200)
+			.code(HttpStatus.OK.value())
 			.message("Search Job Posts Successfully")
 			.totalElements(jobPosts.getTotalElements())
 			.pageNumber(page)

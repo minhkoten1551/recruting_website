@@ -14,6 +14,7 @@ import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import io.swagger.v3.oas.annotations.tags.Tags;
+import jakarta.validation.constraints.Max;
 import java.util.List;
 import java.util.Objects;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -107,12 +108,6 @@ public class ResumeController {
 	@Operation(
 		summary = "Upload a resume",
 		description = "Upload a resume as a PDF file",
-		parameters = {
-			@Parameter(name = "file", description = "Resume file", required = true),
-			@Parameter(name = "resumeName", description = "Name of the resume", required = true)},
-		requestBody = @RequestBody(
-			content = @Content(mediaType = "multipart/form-data", schema = @Schema(implementation = MultipartFile.class))
-		),
 		responses = {
 			@ApiResponse(responseCode = "201", description = "Resume created",
 				content = @Content(mediaType = "application/json", schema = @Schema(implementation = ResumeDto.class))),
@@ -128,25 +123,18 @@ public class ResumeController {
 
 		}
 	)
-	@PostMapping("/upload")
+	@PostMapping(value = "/upload", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
 	public ResponseEntity<ResponseTemplate<ResumeDto>> saveResume(
 		@RequestPart(name = "file") MultipartFile file,
-		@RequestPart(name = "resumeName") String resumeName) {
+		@RequestPart(name = "resumeName") @Max(100) String resumeName) {
 		if (file.isEmpty()) {
-			throw new IllegalArgumentException("	File cannot be empty");
+			throw new IllegalArgumentException("File cannot be empty");
 		}
 		ResponseTemplate<ResumeDto> savedResume = resumeService.saveResume(file, resumeName);
 		return ResponseEntity.status(HttpStatus.CREATED).body(savedResume);
 	}
 
 	@Operation(summary = "Update a resume", description = "Update a resume by its ID",
-		parameters = {
-			@Parameter(name = "id", description = "ID of the resume to be updated", required = true),
-			@Parameter(name = "file", description = "Resume file", required = false),
-			@Parameter(name = "resumeName", description = "Name of the resume", required = false)},
-		requestBody = @RequestBody(
-			content = @Content(mediaType = "multipart/form-data", schema = @Schema(implementation = MultipartFile.class))
-		),
 		responses = {
 			@ApiResponse(responseCode = "200", description = "Resume updated",
 				content = @Content(mediaType = "application/json", schema = @Schema(implementation = ResumeDto.class))),
@@ -160,11 +148,11 @@ public class ResumeController {
 				content = @Content(mediaType = "application/json", schema = @Schema(implementation = ErrorDetail.class))),
 		}
 	)
-	@PutMapping("/{id}")
+	@PutMapping(value ="/{id}", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
 	public ResponseEntity<ResponseTemplate<ResumeDto>> updateResume(
 		@PathVariable Long id,
 		@RequestPart(name = "file", required = false) MultipartFile file,
-		@RequestPart(name = "resumeName", required = false) String resumeName) {
+		@RequestPart(name = "resumeName", required = false) @Max(100) String resumeName) {
 		if (file == null && resumeName == null) {
 			throw new IllegalArgumentException("File and resume name cannot be both null");
 		}

@@ -9,6 +9,7 @@ import com.internship.jobportal.model.post.JobPost;
 import com.internship.jobportal.service.JobPostService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
+import io.swagger.v3.oas.annotations.Parameters;
 import io.swagger.v3.oas.annotations.media.Content;
 import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
@@ -16,10 +17,15 @@ import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.parameters.RequestBody;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import io.swagger.v3.oas.annotations.tags.Tags;
+import jakarta.validation.constraints.Max;
+import jakarta.validation.constraints.Pattern;
+import jakarta.validation.constraints.Positive;
+import jakarta.validation.constraints.Size;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
@@ -168,16 +174,17 @@ public class JobPostController {
 	)
 	@GetMapping("/search")
 	public ResponseEntity<PaginatedResponseTemplate<List<JobPostResponse>>> searchJobPosts(
-		@RequestParam(required = false) String keyword,
+		@RequestParam(required = false) @Size(max = 100) String keyword,
 		@RequestParam(required = false) String location,
-		@RequestParam(required = false) String employmentType,
-		@RequestParam(required = false) Integer salary,
-		@RequestParam(value = "sortBy", required = false) String sortBy,
-		@RequestParam(value = "sortOrder", required = false) String sortOrder,
+		@RequestParam(required = false) @Pattern(regexp = "Full-time|Part-time|Contract") String employmentType,
+		@RequestParam(required = false) @Positive Integer salary,
+		@RequestParam(value = "sortBy", required = false) @Pattern(regexp = "createdDate|expectedSalary") String sortBy,
+		@RequestParam(value = "sortOrder", required = false) @Pattern(regexp = "asc|desc") String sortOrder,
 		@RequestParam(value = "tags", required = false) List<String> tags,
-		@RequestParam(defaultValue = "0") int page,
-		@RequestParam(defaultValue = "10") int size
+		@RequestParam(defaultValue = "1") @Positive int page,
+		@RequestParam(defaultValue = "10") @Positive @Max(50) int size
 	) {
+
 		PaginatedResponseTemplate<List<JobPostResponse>> response = jobPostService.searchJobPosts(
 			keyword, location, employmentType, salary, sortBy, sortOrder, tags, page, size
 		);
@@ -185,14 +192,6 @@ public class JobPostController {
 	}
 
 	@Operation(summary = "Create a job post", description = "Create a new job post",
-		requestBody = @RequestBody(
-			content = @Content(mediaType = "multipart/form-data", schema = @Schema(implementation = MultipartFile.class))
-		),
-//		requestBody = @RequestBody(content = @Content(mediaType = "application/json", schema = @Schema(implementation = JobPostRequest.class))),
-		parameters = {
-			@Parameter(name = "data", description = "Job post data"),
-			@Parameter(name = "icon", description = "Icon image of the job post"),
-		},
 		responses = {
 			@ApiResponse(responseCode = "201", description = "Successfully created a job post, the data field of the response contains JobPostResponse object",
 				content = @Content(mediaType = "application/json", schema = @Schema(implementation = ResponseTemplate.class))),
@@ -206,9 +205,9 @@ public class JobPostController {
 				content = @Content(mediaType = "application/json", schema = @Schema(implementation = ErrorDetail.class))),
 		}
 	)
-	@PostMapping()
+	@PostMapping(consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
 	public ResponseEntity<ResponseTemplate<JobPostResponse>> createJobPost(
-		@RequestPart(name = "data") JobPostRequest request,
+		@RequestPart(name = "data")  JobPostRequest request,
 		@RequestPart(value = "icon") MultipartFile iconImage
 	) {
 		if (iconImage == null) {
@@ -222,12 +221,6 @@ public class JobPostController {
 	}
 
 	@Operation(summary = "Update a job post", description = "Update an existing job post by its ID",
-		requestBody = @RequestBody(content = @Content(mediaType = "application/json", schema = @Schema(implementation = JobPostRequest.class))),
-		parameters = {
-			@Parameter(name = "id", description = "ID of the job post to be updated", required = true),
-			@Parameter(name = "data", description = "Job post data"),
-			@Parameter(name = "icon", description = "Icon image of the job post"),
-		},
 		responses = {
 			@ApiResponse(responseCode = "200", description = "Successfully updated a job post, the data field of the response contain a JobPostResponse object", content = {
 				@Content(mediaType = "application/json", schema = @Schema(implementation = ResponseTemplate.class)),
@@ -246,7 +239,7 @@ public class JobPostController {
 			})
 		}
 	)
-	@PutMapping("/{id}")
+	@PutMapping(value = "/{id}", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
 	public ResponseEntity<ResponseTemplate<JobPostResponse>> updateJobPost(
 		@PathVariable(name = "id") Long id,
 		@RequestPart(name = "data") JobPostRequest request,
