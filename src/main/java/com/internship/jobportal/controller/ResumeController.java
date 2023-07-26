@@ -128,7 +128,7 @@ public class ResumeController {
 
 		}
 	)
-	@PostMapping("/upload")
+	@PostMapping(value = "/upload", consumes = "application/octet-stream")
 	public ResponseEntity<ResponseTemplate<ResumeDto>> saveResume(
 		@RequestPart(name = "file") MultipartFile file,
 		@RequestPart(name = "resumeName") String resumeName) {
