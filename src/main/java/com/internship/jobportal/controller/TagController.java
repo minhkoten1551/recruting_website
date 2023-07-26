@@ -33,6 +33,16 @@ public class TagController {
         return ResponseEntity.ok(tag);
     }
 
+    @GetMapping("/search")
+    public ResponseEntity<List<TagDto>> searchTag(@RequestParam(value = "name", required = false) String name) {
+        if (name == null) {
+            return ResponseEntity.ok(tagService.getTags());
+        } else {
+            List<TagDto> tags = tagService.getTagsByName(name);
+            return ResponseEntity.ok(tags);
+        }
+    }
+
     @PostMapping
     public ResponseEntity<TagDto> createTag(@RequestBody TagDto tag) {
         TagDto createdTag = tagService.createTagByName(tag);

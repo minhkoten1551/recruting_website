@@ -23,6 +23,12 @@ public interface JobPostRepository extends JpaRepository<JobPost, Long> {
         @Param("maxSalary") Integer maxSalary
     );
 
+    @Query(value = "SELECT jp FROM JobPost jp WHERE jp.expectedSalary >= :minSalary")
+    public List<JobPost> getPostByMinSalary(@Param("minSalary") Integer minSalary);
+
+    @Query(value = "SELECT jp FROM JobPost jp WHERE jp.expectedSalary <= :maxSalary")
+    public List<JobPost> getPostByMaxSalary(@Param("maxSalary") Integer maxSalary);
+
     @Query(value = "SELECT jp FROM JobPost jp JOIN jp.officeLocation ol WHERE ol.officeName ILIKE %:officeName%")
     public List<JobPost> getPostByLocationName(@Param("officeName") String officeName);
 

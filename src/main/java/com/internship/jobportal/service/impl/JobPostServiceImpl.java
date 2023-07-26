@@ -146,6 +146,18 @@ public class JobPostServiceImpl implements JobPostService {
 	}
 
 	@Override
+	public List<JobPostResponse> getPostByMinSalary(Integer minSalary) {
+		List<JobPost> jobPostList = jobPostRepository.getPostByMinSalary(minSalary);
+		return jobPostMapper.toJobPostToResponseList(jobPostList);
+	}
+
+	@Override
+	public List<JobPostResponse> getPostByMaxSalary(Integer maxSalary) {
+		List<JobPost> jobPostList = jobPostRepository.getPostByMaxSalary(maxSalary);
+		return jobPostMapper.toJobPostToResponseList(jobPostList);
+	}
+
+	@Override
 	public List<JobPostResponse> getPostByLocationName(String officeName) {
 		List<JobPost> jobPostList = jobPostRepository.getPostByLocationName(officeName);
 		if (jobPostList.isEmpty()) {

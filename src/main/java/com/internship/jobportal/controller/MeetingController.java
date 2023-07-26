@@ -94,7 +94,7 @@ public class MeetingController {
         @PathVariable Long id, @RequestBody MeetingRequest meetingRequest) {
         ResponseTemplate<MeetingResponse> meeting = meetingService.updateMeeting(id, meetingRequest);
 
-        emailService.sendMeetingInfoById(id);
+//        emailService.sendMeetingInfoById(id);
         return ResponseEntity.status(HttpStatus.CREATED)
             .body(meeting);
     }

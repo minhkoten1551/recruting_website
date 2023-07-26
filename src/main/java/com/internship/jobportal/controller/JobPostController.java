@@ -16,6 +16,7 @@ import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.parameters.RequestBody;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import io.swagger.v3.oas.annotations.tags.Tags;
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import lombok.RequiredArgsConstructor;
@@ -115,36 +116,49 @@ public class JobPostController {
 		return ResponseEntity.ok(jobPostResponseDtoList);
 	}
 
+	@Operation(
+		summary = "Filter job posts",
+		description = "Filter job posts based on salary range, location's name or created date"
+	)
+	@ApiResponse(
+		responseCode = "200",
+		description = "Filtered job posts returned",
+		content = {
+			@Content(
+				mediaType = "application/json"
+			)
+		}
+	)
 	@GetMapping("/filter")
 	public ResponseEntity<List<JobPostResponse>> filterPost(
 		@RequestParam(value = "salary", required = false) Integer salary,
-		@RequestParam(value = "min", required = false) Integer minsalary,
-		@RequestParam(value = "max", required = false) Integer maxsalary,
+		@RequestParam(value = "minSalary", required = false) Integer minSalary,
+		@RequestParam(value = "maxSalary", required = false) Integer maxSalary,
 		@RequestParam(value = "location", required = false) String location,
 		@RequestParam(value = "created", required = false) String created
 	) {
-		List<JobPost> jobPostList;
-
-		if (minsalary != null && maxsalary != null) {
-			List<JobPostResponse> jobPostResponseDtoList = jobPostService.getPostBySalaryRange(
-				minsalary, maxsalary);
-			return ResponseEntity.ok(jobPostResponseDtoList);
+		if (minSalary != null && maxSalary != null) {
+			List<JobPostResponse> jobPostResponseList = jobPostService.getPostBySalaryRange(minSalary, maxSalary);
+			return ResponseEntity.ok(jobPostResponseList);
+		} else if (minSalary != null) {
+			List<JobPostResponse> jobPostResponseList = jobPostService.getPostByMinSalary(minSalary);
+			return ResponseEntity.ok(jobPostResponseList);
+		} else if (maxSalary != null) {
+			List<JobPostResponse> jobPostResponseList = jobPostService.getPostByMaxSalary(maxSalary);
+			return ResponseEntity.ok(jobPostResponseList);
 		} else if (location != null) {
-			List<JobPostResponse> jobPostResponseDtoList = jobPostService.getPostByLocationName(
-				location);
-			return ResponseEntity.ok(jobPostResponseDtoList);
+			List<JobPostResponse> jobPostResponseList = jobPostService.getPostByLocationName(location);
+			return ResponseEntity.ok(jobPostResponseList);
 		} else if (created != null) {
-			List<JobPostResponse> jobPostResponseDtoList = jobPostService.getPostByCreatedDate(
-				LocalDateTime.parse(created));
-			return ResponseEntity.ok(jobPostResponseDtoList);
+			List<JobPostResponse> jobPostResponseList = jobPostService.getPostByCreatedDate(
+				LocalDate.parse(created).atStartOfDay());
+			return ResponseEntity.ok(jobPostResponseList);
 		} else if (salary != null) {
-			List<JobPostResponse> jobPostResponseDtoList = jobPostService.postGetPostBySalary(
-				salary);
-			return ResponseEntity.ok(jobPostResponseDtoList);
+			List<JobPostResponse> jobPostResponseList = jobPostService.postGetPostBySalary(salary);
+			return ResponseEntity.ok(jobPostResponseList);
 		}
 
-		return ResponseEntity.ok(
-			new ArrayList<>());        // return blank list if none of the condition satisfied
+		return ResponseEntity.ok(new ArrayList<>());
 	}
 
 	@Operation(summary = "Search job posts", description = "Search job posts based on various criteria",

@@ -46,7 +46,7 @@ public class Meeting implements Serializable {
     @JoinColumn(name = "assigned_by_recruiter_id", referencedColumnName = "id")
     private User assignedBy;
 
-    @OneToOne(fetch = FetchType.LAZY)
+    @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "candidate_id", referencedColumnName = "id")
     private User candidate;
 
