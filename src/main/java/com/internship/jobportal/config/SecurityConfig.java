@@ -1,11 +1,9 @@
 package com.internship.jobportal.config;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.google.common.collect.ImmutableList;
 import com.internship.jobportal.dto.ResponseTemplate;
 import com.internship.jobportal.exception.JwtAuthenticationEntryPoint;
 import lombok.RequiredArgsConstructor;
-import org.apache.http.HttpHeaders;
 import org.apache.http.entity.ContentType;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -29,7 +27,6 @@ import org.springframework.web.cors.CorsConfigurationSource;
 import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
 
 import java.util.Arrays;
-import java.util.List;
 
 import static org.springframework.http.HttpMethod.*;
 
