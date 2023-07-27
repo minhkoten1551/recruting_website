@@ -1,0 +1,35 @@
+package com.internship.jobportal.service;
+
+import com.internship.jobportal.dto.meeting.MeetingRequest;
+import com.internship.jobportal.dto.meeting.MeetingResponse;
+import com.internship.jobportal.dto.ResponseTemplate;
+import org.springframework.stereotype.Service;
+
+import java.time.LocalDate;
+import java.util.List;
+
+@Service
+public interface MeetingService {
+
+    /**
+     * Create new meeting
+     *
+     * @param request           information of meeting to be created
+     * @return MeetingResponse  access MeetingResponse for new meeting
+     * @throws IllegalArgumentException the status is an external status
+     * @author Tuan Nghiep
+     */
+    ResponseTemplate<MeetingResponse> createMeeting(MeetingRequest request);
+
+    ResponseTemplate<MeetingResponse> find(long id);
+
+    ResponseTemplate<MeetingResponse> updateMeeting(Long id, MeetingRequest request);
+
+    ResponseTemplate<MeetingResponse> delete(final Long id);
+
+    List<MeetingResponse> getMeetingByDate(LocalDate date);
+
+    ResponseTemplate<List<MeetingResponse>> getMeetingByInterviewerEmail(String email);
+
+}
+

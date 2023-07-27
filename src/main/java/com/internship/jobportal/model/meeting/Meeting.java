@@ -1,0 +1,93 @@
+package com.internship.jobportal.model.meeting;
+
+import com.internship.jobportal.model.User;
+import com.internship.jobportal.model.post.OfficeLocation;
+import jakarta.persistence.*;
+
+import java.io.Serializable;
+import java.time.LocalDate;
+import java.time.LocalTime;
+import java.util.Objects;
+import lombok.AllArgsConstructor;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
+
+@Getter
+@Setter
+@NoArgsConstructor
+@AllArgsConstructor
+@Entity
+@Table(name = "meetings")
+public class Meeting implements Serializable {
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @Column(name = "id", updatable = false)
+    private Long id;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "meeting_location_id", referencedColumnName = "id")
+    private OfficeLocation officeLocation;
+
+    @Column(name = "meeting_title")
+    private String title;
+
+    @Column(name = "date")
+    private LocalDate date;
+
+    @Column(name = "position")
+    private String position;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "interviewer_id", referencedColumnName = "id")
+    private User interviewer;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "assigned_by_recruiter_id", referencedColumnName = "id")
+    private User assignedBy;
+
+    @OneToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "candidate_id", referencedColumnName = "id")
+    private User candidate;
+
+    @Column(name = "start_hour")
+    private LocalTime startHour;
+
+    @Column(name = "end_hour")
+    private LocalTime endHour;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "type_id", referencedColumnName = "id")
+    private InterviewType type;
+
+    @Column(name = "link")
+    private String meetingLink;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "status_id", referencedColumnName = "id")
+    private Status status;
+
+    @Override
+    public int hashCode() {
+        return Objects.hash(id, officeLocation, title, date, position,
+            interviewer, assignedBy, candidate, startHour, endHour, type, meetingLink,  status);
+    }
+
+    @Override
+    public String toString() {
+        return "Meeting {" +
+            "id=" + id +
+            ", officeLocation=" + officeLocation +
+            ", title=" + title +
+            ", time=" + date +
+            ", position=" + position +
+            ", interviewer=" + interviewer +
+            ", assigned_by=" + assignedBy +
+            ", candidate=" + candidate +
+            ", startHour=" + startHour +
+            ", endHour=" + endHour +
+            ", type=" + type +
+            ", meetingLink=" + meetingLink +
+            ", status=" + status + "}";
+    }
+}

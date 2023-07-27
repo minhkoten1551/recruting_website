@@ -1,0 +1,31 @@
+package com.internship.jobportal.model;
+
+import jakarta.persistence.*;
+import java.io.Serializable;
+import lombok.*;
+
+@Entity
+@Table(name = "tag")
+@Getter
+@Setter
+@Builder
+@NoArgsConstructor
+@AllArgsConstructor
+public class Tag implements Serializable {
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+
+    private Long id;
+
+    @Column(name = "name", nullable = false, unique = true)
+    private String name;
+
+    @Override
+    public String toString() {
+        return "Tag{" +
+            "id=" + id +
+            ", name='" + name + '\'' +
+            '}';
+    }
+}
