@@ -59,14 +59,14 @@ public class Meeting implements Serializable {
     private LocalTime endHour;
 
     @Enumerated(EnumType.STRING)
-    @Column(nullable = true)
+    @Column(nullable = false)
     private InterviewType type;
 
     @Column(name = "link")
     private String meetingLink;
 
     @Enumerated(EnumType.STRING)
-    @Column(nullable = true)
+    @Column(nullable = false)
     private MeetingStatus status;
 
     @Override
