@@ -12,7 +12,6 @@ import org.springframework.format.annotation.DateTimeFormat;
 
 import javax.annotation.Nullable;
 import java.time.LocalDate;
-import java.time.LocalDateTime;
 
 @Getter
 @Setter
@@ -48,4 +47,6 @@ public class ProfileDto {
     @Pattern(regexp = "(03|05|07|08|09|01[2|6|8|9])([0-9]{8})",
             message = "${validatedValue} is not a valid Vietnamese phone-number")
     private String phoneNumber;
+    @Email
+    private String email;
 }

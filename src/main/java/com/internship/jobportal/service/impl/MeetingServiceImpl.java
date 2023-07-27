@@ -1,10 +1,8 @@
 package com.internship.jobportal.service.impl;
 
-import com.internship.jobportal.dto.ProfileDto;
 import com.internship.jobportal.dto.ResponseTemplate;
 import com.internship.jobportal.dto.meeting.MeetingRequest;
 import com.internship.jobportal.dto.meeting.MeetingResponse;
-import com.internship.jobportal.dto.post.OfficeLocationDto;
 import com.internship.jobportal.exception.ResourceNotFoundException;
 import com.internship.jobportal.mapper.MeetingMapper;
 import com.internship.jobportal.mapper.OfficeLocationMapper;
@@ -33,15 +31,13 @@ public class MeetingServiceImpl implements MeetingService {
     private final MeetingRepository meetingRepository;
     private final OfficeLocationRepository officeLocationRepo;
     private final UserRepository userRepository;
-    private final UserMapper userMapper;
-    private final OfficeLocationMapper officeLocationMapper;
     private final MeetingMapper meetingMapper;
     private final JavaMailSender mailSender;
 
-    public List<Meeting> getAllMeetings(){
+    public List<MeetingResponse> getAllMeetings(){
         List<Meeting> meetings = new ArrayList<>();
         meetings.addAll(meetingRepository.findAll());
-        return meetings;
+        return meetingMapper.meetingToResponseList(meetings);
     }
 
     @Override
@@ -135,16 +131,16 @@ public class MeetingServiceImpl implements MeetingService {
         }
     }
 
+    @Override
     public ResponseTemplate<MeetingResponse> find(long id){
-        var findMeeting = from(
-                meetingRepository
+        Meeting meeting = meetingRepository
                         .findById(id)
-                        .orElseThrow(() -> new ResourceNotFoundException(String.format("Unknown id %s", id)))
-        );
+                        .orElseThrow(() -> new ResourceNotFoundException(String.format("Unknown id %s", id)));
+        MeetingResponse meetingToResponse = meetingMapper.meetingToResponse(meeting);
         return ResponseTemplate.<MeetingResponse>builder()
                 .code(HttpStatus.CREATED.value())
                 .messages("Successfully found")
-                .data(findMeeting)
+                .data(meetingToResponse)
                 .build();
     }
 
@@ -194,21 +190,15 @@ public class MeetingServiceImpl implements MeetingService {
             .build();
     }
 
-    public ResponseTemplate<MeetingResponse> delete(final Long id) {
-        final Meeting foundMeeting = meetingRepository
+    @Override
+    public boolean delete(final Long id) {
+        Meeting meeting = meetingRepository
                 .findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException(String.format("Unknown id %s", id)));
 
-        meetingRepository.delete(foundMeeting);
-
-        var deleteMeeting = from(foundMeeting);
-        return ResponseTemplate.<MeetingResponse>builder()
-                .code(HttpStatus.CREATED.value())
-                .messages("Successfully deleted")
-                .data(deleteMeeting)
-                .build();
+        meetingRepository.delete(meeting);
+        return true;
     }
-
 }
 
 
