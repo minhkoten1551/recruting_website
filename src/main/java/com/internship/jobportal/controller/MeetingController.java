@@ -113,10 +113,16 @@ public class MeetingController {
             responseCode = "404",
             description = "Unknown id"
     )
-    @DeleteMapping(path="{id}")
-    public ResponseEntity<ResponseTemplate<MeetingResponse>> deleteMeetings(@PathVariable long id){
-        return ResponseEntity.status(HttpStatus.CREATED)
-                .body(meetingService.delete(id));
+    @DeleteMapping(path="/{id}")
+    public ResponseEntity<String> deleteMeetings(@PathVariable long id){
+        boolean isDeleted = meetingService.delete(id);
+        if (isDeleted) {
+            String successMessage = "Meeting deleted successfully";
+            return ResponseEntity.ok(successMessage);
+        } else {
+            String errorMessage = "Meeting could not be deleted with id: %s".formatted(id);
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(errorMessage);
+        }
     }
 
     @Operation(

@@ -26,7 +26,7 @@ public interface MeetingService {
 
     ResponseTemplate<MeetingResponse> updateMeeting(Long id, MeetingRequest request);
 
-    ResponseTemplate<MeetingResponse> delete(final Long id);
+    boolean delete(final Long id);
 
     List<MeetingResponse> getMeetingByDate(LocalDate date);
 
