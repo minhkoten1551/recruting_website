@@ -19,6 +19,7 @@ spring:
           starttls.enable: true
 
 
+
   config:
     import: application-credentials.yml
   profiles:
@@ -42,3 +43,11 @@ cloudinary:
   cloud-name: duvtxt4er
   api-key: 417292468218635
   api-secret: nF3w-T3t2S3caaJhpcAPhVxIsdc
+
+springdoc:
+  default-consumes-media-type: application/json
+  default-produces-media-type: application/json
+  cache:
+    disabled: false
+  swagger-ui:
+    use-root-path: true

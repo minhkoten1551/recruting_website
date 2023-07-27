@@ -21,6 +21,7 @@ import java.time.LocalDateTime;
 import java.util.ArrayList;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
@@ -200,10 +201,21 @@ public class JobPostController {
 
 	@Operation(summary = "Create a job post", description = "Create a new job post",
 		requestBody = @RequestBody(
-			content = @Content(mediaType = "multipart/form-data", schema = @Schema(implementation = MultipartFile.class))
+			content = @Content(
+					mediaType = "multipart/form-data",
+					schema = @Schema(implementation = MultipartFile.class))
 		),
 //		requestBody = @RequestBody(content = @Content(mediaType = "application/json", schema = @Schema(implementation = JobPostRequest.class))),
-		parameters = @Parameter(name = "tagIds", description = "List of tag IDs to be associated with the job post", required = true),
+		parameters = {
+			@Parameter(
+					name = "data",
+					description = "Job post data"
+			),
+			@Parameter(
+					name = "icon",
+					description = "Icon image of the job post",
+					content = @Content(mediaType = MediaType.APPLICATION_OCTET_STREAM_VALUE)),
+		},
 		responses = {
 			@ApiResponse(responseCode = "201", description = "Successfully created a job post, the data field of the response contains JobPostResponse object",
 				content = @Content(mediaType = "application/json", schema = @Schema(implementation = ResponseTemplate.class))),
@@ -220,7 +232,7 @@ public class JobPostController {
 	@PostMapping()
 	public ResponseEntity<ResponseTemplate<JobPostResponse>> createJobPost(
 		@RequestPart(name = "data") JobPostRequest request,
-		@RequestPart(value = "icon") MultipartFile iconImage
+		@Parameter(description = "File to upload") @RequestPart(value = "icon") MultipartFile iconImage
 	) {
 		if (iconImage == null) {
 			throw new IllegalArgumentException("File cannot be empty");
@@ -237,7 +249,7 @@ public class JobPostController {
 		parameters = {
 			@Parameter(name = "id", description = "ID of the job post to be updated", required = true),
 			@Parameter(name = "data", description = "Job post data"),
-			@Parameter(name = "file", description = "Icon image of the job post"),
+			@Parameter(name = "icon", description = "Icon image of the job post"),
 		},
 		responses = {
 			@ApiResponse(responseCode = "200", description = "Successfully updated a job post, the data field of the response contain a JobPostResponse object", content = {
@@ -284,12 +296,14 @@ public class JobPostController {
 		}
 	)
 	@DeleteMapping("/{id}")
-	public ResponseEntity<Void> deleteJobPost(@PathVariable Long id) {
-		boolean deleted = jobPostService.deleteJobPost(id);
-		if (deleted) {
-			return ResponseEntity.noContent().build();
+	public ResponseEntity<String> deleteJobPost(@PathVariable Long id) {
+		boolean isDeleted = jobPostService.deleteJobPost(id);
+		if (isDeleted) {
+			String successMessage = "JobPost deleted successfully";
+			return ResponseEntity.ok(successMessage);
 		} else {
-			return ResponseEntity.notFound().build();
+			String errorMessage = "JobPost could not be deleted with id: %s".formatted(id);
+			return ResponseEntity.status(HttpStatus.NOT_FOUND).body(errorMessage);
 		}
 	}
 }
