@@ -89,7 +89,7 @@ public class ResumeController {
 		@RequestParam(defaultValue = "10") @Min(1) @Max(50) int size
 	) {
 
-		PaginatedResponseTemplate<List<ResumeDto>> resumes = resumeService.getResumes(paginationDto.getPage(), paginationDto.getSize());
+		PaginatedResponseTemplate<List<ResumeDto>> resumes = resumeService.getResumes(page, size);
 		return ResponseEntity.ok(resumes);
 	}
 

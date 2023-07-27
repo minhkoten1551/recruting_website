@@ -1,6 +1,6 @@
 package com.internship.jobportal.dto.meeting;
 
-import com.internship.jobportal.dto.UserDto;
+import com.internship.jobportal.dto.ProfileDto;
 import com.internship.jobportal.dto.post.OfficeLocationDto;
 import java.io.Serializable;
 import java.time.LocalDate;
@@ -26,9 +26,9 @@ public class MeetingResponse implements Serializable {
     private String position;
     private LocalTime startHour;
     private LocalTime endHour;
-    private UserDto interviewer;
-    private UserDto assignedBy;
-    private UserDto candidate;
+    private ProfileDto interviewer;
+    private ProfileDto assignedBy;
+    private ProfileDto candidate;
     private InterviewType type;
     private String meetingLink;
     private MeetingStatus status;

@@ -7,6 +7,7 @@ import com.internship.jobportal.exception.ResourceNotFoundException;
 import com.internship.jobportal.model.auth.Role;
 import com.internship.jobportal.repository.auth.RoleRepository;
 import com.internship.jobportal.repository.auth.UserRepository;
+import lombok.RequiredArgsConstructor;
 import org.mapstruct.*;
 import org.springframework.beans.factory.annotation.Autowired;
 
@@ -16,8 +17,8 @@ import java.util.stream.Collectors;
 
 
 @Mapper(componentModel = "spring", uses = {PermissionMapper.class, RoleRepository.class})
+@RequiredArgsConstructor
 public abstract class RoleMapper {
-    @Autowired
     private RoleRepository roleRepository;
     public abstract Role toRole(SimpleRoleDto simpleRoleDto);
 
@@ -42,11 +43,6 @@ public abstract class RoleMapper {
     public Role nameToRole(String roleString) {
         return roleRepository.findByName(roleString.toUpperCase())
             .orElseThrow(() -> new ResourceNotFoundException("Unknown role name: " + roleString));
-    }
-
-    @Named("roleToName")
-    public String roleToName(Role role) {
-        return role.getName();
     }
 
     @Named("roleToName")

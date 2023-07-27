@@ -1,7 +1,7 @@
 package com.internship.jobportal.service.impl;
 
+import com.internship.jobportal.dto.ProfileDto;
 import com.internship.jobportal.dto.ResponseTemplate;
-import com.internship.jobportal.dto.UserDto;
 import com.internship.jobportal.dto.meeting.MeetingRequest;
 import com.internship.jobportal.dto.meeting.MeetingResponse;
 import com.internship.jobportal.dto.post.OfficeLocationDto;
@@ -209,27 +209,6 @@ public class MeetingServiceImpl implements MeetingService {
                 .build();
     }
 
-    private MeetingResponse from(Meeting meeting){
-        OfficeLocationDto getLocation = officeLocationMapper.toOfficeLocationDto(meeting.getOfficeLocation());
-        UserDto getInterviewer = userMapper.toUserDto(meeting.getInterviewer());
-        UserDto getAssigned = userMapper.toUserDto(meeting.getAssignedBy());
-        UserDto getCandidate = userMapper.toUserDto(meeting.getCandidate());
-        return new MeetingResponse(
-                meeting.getId(),
-                getLocation,
-                meeting.getTitle(),
-                meeting.getDate(),
-                meeting.getPosition(),
-                meeting.getStartHour(),
-                meeting.getEndHour(),
-                getInterviewer,
-                getAssigned,
-                getCandidate,
-                meeting.getType(),
-                meeting.getMeetingLink(),
-                meeting.getStatus()
-        );
-    }
 }
 
 
