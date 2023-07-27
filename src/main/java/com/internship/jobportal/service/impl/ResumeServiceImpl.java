@@ -11,6 +11,7 @@ import com.internship.jobportal.exception.FileFormatException;
 import com.internship.jobportal.exception.FileSizeLimitExceededException;
 import com.internship.jobportal.exception.ResourceNotFoundException;
 import com.internship.jobportal.mapper.ResumeMapper;
+import com.internship.jobportal.model.User;
 import com.internship.jobportal.model.candidate.Resume;
 import com.internship.jobportal.repository.ResumeRepository;
 import com.internship.jobportal.service.FirebaseService;
@@ -27,6 +28,8 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
@@ -83,7 +86,9 @@ public class ResumeServiceImpl implements ResumeService {
 		resume.setCreatedDate(LocalDateTime.now());
 		resume.setUpdatedDate(LocalDateTime.now());
 		// TODO: Replace this with the current user's id once the CandidateProfileService is implemented
-		resume.setCandidateProfileId(1L);
+		Authentication auth = SecurityContextHolder.getContext().getAuthentication();
+		User user = ((User) auth.getPrincipal());
+		resume.setCandidateProfileId(user.getId());
 		Resume savedResume = resumeRepository.save(resume);
 
 		ResumeDto resumeDto = resumeMapper.toResumeDto(savedResume);
@@ -189,8 +194,10 @@ public class ResumeServiceImpl implements ResumeService {
 	@Override
 	public PaginatedResponseTemplate<List<ResumeDto>> getResumesByCandidateId(Long id, int page,
 		int size) {
-		// TODO: Update this once the CandidateProfileService is implemented, the current function will cause an error
-		List<ResumeDto> resumeDtoList = resumeRepository.findByCandidateId(id)
+		Pageable pageable = PageRequest.of(page - 1, size);
+		Page<Resume> resumePage = resumeRepository.findAllByCandidateProfileIdOrderByUpdatedDateDesc(
+			id, pageable);
+		List<ResumeDto> resumeDtoList = resumePage
 			.stream()
 			.map(resume -> {
 //				String viewUrl = "/resumes/" + resume.getId() + "/view";
@@ -203,10 +210,10 @@ public class ResumeServiceImpl implements ResumeService {
 		return PaginatedResponseTemplate.<List<ResumeDto>>builder()
 			.code(HttpStatus.OK.value())
 			.message("Resumes retrieved successfully")
-			.totalElements((long) resumeDtoList.size())
+			.totalElements(resumePage.getTotalElements())
 			.pageNumber(page)
 			.pageSize(size)
-			.totalPages((int) Math.ceil((double) resumeDtoList.size() / size))
+			.totalPages(resumePage.getTotalPages())
 			.data(resumeDtoList)
 			.build();
 	}

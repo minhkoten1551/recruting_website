@@ -85,12 +85,8 @@ public class ResumeController {
 	@GetMapping
 	public ResponseEntity<PaginatedResponseTemplate<List<ResumeDto>>> getAllResumes(
 		@RequestParam(defaultValue = "1") @Min(1) @Max(10000) int page,
-		@RequestParam(defaultValue = "10") @Min(1) @Max(50) int size,
-		BindingResult errors
+		@RequestParam(defaultValue = "10") @Min(1) @Max(50) int size
 	) {
-		if (errors.hasErrors()) {
-			throw new IllegalArgumentException(errors.toString());
-		}
 
 		PaginatedResponseTemplate<List<ResumeDto>> resumes = resumeService.getResumes(page, size);
 		return ResponseEntity.ok(resumes);
@@ -108,12 +104,8 @@ public class ResumeController {
 	public ResponseEntity<PaginatedResponseTemplate<List<ResumeDto>>> getAllResumesOfUser(
 		@PathVariable Long candidateId,
 		@RequestParam(defaultValue = "1") @Min(1) @Max(10000) int page,
-		@RequestParam(defaultValue = "10") @Min(1) @Max(50) int size,
-		BindingResult errors
+		@RequestParam(defaultValue = "10") @Min(1) @Max(50) int size
 	) {
-		if (errors.hasErrors()) {
-			throw new IllegalArgumentException(errors.toString());
-		}
 
 		PaginatedResponseTemplate<List<ResumeDto>> resumes = resumeService.getResumesByCandidateId(
 			candidateId, page, size);
