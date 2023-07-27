@@ -159,6 +159,14 @@ public class MeetingController {
         return ResponseEntity.ok(meetingService.getMeetingByInterviewerId(id));
     }
 
+    @Operation(
+            summary = "Find all meetings assigned for interviewer",
+            description = "Use this endpoint for interviewer to find their assigned meetings"
+    )
+    @ApiResponse(
+            responseCode = "201",
+            description = "Successfully get all meetings"
+    )
     @GetMapping
     public ResponseEntity<List<Meeting>> getAllMeetings(){
         return ResponseEntity.ok(meetingService.getAllMeetings());
