@@ -31,80 +31,83 @@ import org.springframework.web.multipart.MultipartFile;
 @Service
 @RequiredArgsConstructor
 public class AccountServiceImpl implements AccountService {
-    private final static String AVATAR_FOLDER = "avatar/";
-    private final UserRepository userRepository;
-    private final CloudinaryService cloudinaryService;
-    private final UserMapper userMapper;
 
-    // TODO: add pagination and filter for this service
-    @Override
-    public List<AccountDto> getAccounts() {
-        return userRepository.findAll()
-                .stream()
-                .map(userMapper::toUserDto)
-                .collect(Collectors.toList());
-    }
+	private final static String AVATAR_FOLDER = "avatar/";
+	private final UserRepository userRepository;
+	private final CloudinaryService cloudinaryService;
+	private final UserMapper userMapper;
 
-    @Override
-    public ProfileDto editProfile(final String name, Map<String, Object> fields, MultipartFile avatarImage) {
-        var savedProfile = userRepository.findByUsername(name)
-                .orElseThrow(() -> new ResourceNotFoundException("User not found with name: " + name));
-        fields.forEach((key, value) -> {
-            Field field = ReflectionUtils.findField(User.class, key.toString());
-            field.setAccessible(true);
-            Class<?> type = field.getType();
-            if (type.equals(LocalDate.class)) {
-                value = LocalDate.parse((String)value);
-            } else if (type.equals(Gender.class)) {
-                value = Gender.valueOf((String)value);
-            }
-            ReflectionUtils.setField(field, savedProfile, value);
-        });
+	// TODO: add pagination and filter for this service
+	@Override
+	public List<AccountDto> getAccounts() {
+		return userRepository.findAll()
+			.stream()
+			.map(userMapper::toUserDto)
+			.collect(Collectors.toList());
+	}
 
-        if (avatarImage != null) {
-            String fileFormat = getFileExtension(
-                Objects.requireNonNull(avatarImage.getOriginalFilename()));
+	@Override
+	public ProfileDto editProfile(final String name, Map<String, Object> fields,
+		MultipartFile avatarImage) {
+		var savedProfile = userRepository.findByUsername(name)
+			.orElseThrow(() -> new ResourceNotFoundException("User not found with name: " + name));
+		fields.forEach((key, value) -> {
+			Field field = ReflectionUtils.findField(User.class, key.toString());
+			field.setAccessible(true);
+			Class<?> type = field.getType();
+			if (type.equals(LocalDate.class)) {
+				value = LocalDate.parse((String) value);
+			} else if (type.equals(Gender.class)) {
+				value = Gender.valueOf((String) value);
+			}
+			ReflectionUtils.setField(field, savedProfile, value);
+		});
 
-            if (!isSupportedImageFormat(fileFormat)) {
-                throw new FileFormatException(
-                    "Unsupported file format: %s.".formatted(fileFormat)
-                );
-            }
-            String uploadImageId = cloudinaryService.uploadImage(avatarImage, AVATAR_FOLDER);
-            savedProfile.setAvatarImagePath(uploadImageId);
-        }
+		if (avatarImage != null) {
+			String fileFormat = getFileExtension(avatarImage.getOriginalFilename());
+			long maxSize = 5 * 1024 * 1024; // 5MB
+			if (avatarImage.getSize() > maxSize) {
+				throw new FileFormatException(
+					"Image size must be less than 5MB."
+				);
+			}
+			if (!isSupportedImageFormat(fileFormat)) {
+				throw new FileFormatException(
+					"Unsupported file format: %s.".formatted(fileFormat)
+				);
+			}
+			String uploadImageId = cloudinaryService.uploadImage(avatarImage, AVATAR_FOLDER);
+			savedProfile.setAvatarImagePath(uploadImageId);
+		}
 
-        User savedUser = userRepository.save(savedProfile);
+		User savedUser = userRepository.save(savedProfile);
 
-        ProfileDto profileDto = userMapper.toProfileDto(savedUser);
-        profileDto.setAvatarImageUrl(cloudinaryService.getTransformedImageUrl(savedUser.getAvatarImagePath(), 200, 200));
+		ProfileDto profileDto = userMapper.toProfileDto(savedUser);
+		profileDto.setAvatarImageUrl(
+			cloudinaryService.getTransformedImageUrl(savedUser.getAvatarImagePath(), 200, 200));
 
-        return profileDto;
-    }
+		return profileDto;
+	}
 
-    @Override
-    public AccountDto getAccount(Long id) {
-        var savedUser = userRepository.findById(id).orElseThrow(
-                () -> new ResourceNotFoundException("User not found with id: " + id)
-        );
-        return userMapper.toUserDto(savedUser);
-    }
+	@Override
+	public AccountDto getAccount(Long id) {
+		var savedUser = userRepository.findById(id).orElseThrow(
+			() -> new ResourceNotFoundException("User not found with id: " + id)
+		);
+		return userMapper.toUserDto(savedUser);
+	}
 
-    @Override
-    public void deleteAccount(Long id) {
-        Optional<User> userOptional = userRepository.findById(id);
-        if (userOptional.isEmpty()) {
-            throw new ResourceNotFoundException("Account not found with id: " + id);
-        }
+	@Override
+	public void deleteAccount(Long id) {
+		User user = userRepository.findById(id).orElseThrow(
+			() -> new ResourceNotFoundException("User not found with id: " + id));
 
-        User user = userOptional.get();
-
-        // delete the user's avatar image from Cloudinary (if it exists)
-        String avatarImagePath = user.getAvatarImagePath();
-        if (avatarImagePath != null && !avatarImagePath.isEmpty()) {
-            cloudinaryService.deleteImage(avatarImagePath);
-        }
-        // delete the user from the database
-        userRepository.deleteById(id);
-    }
+		// delete the user's avatar image from Cloudinary (if it exists)
+		String avatarImagePath = user.getAvatarImagePath();
+		if (avatarImagePath != null && !avatarImagePath.isEmpty()) {
+			cloudinaryService.deleteImage(avatarImagePath);
+		}
+		// delete the user from the database
+		userRepository.deleteById(id);
+	}
 }

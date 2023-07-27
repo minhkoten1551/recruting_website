@@ -22,19 +22,22 @@ import org.springframework.web.multipart.MultipartFile;
 @RequestMapping("/api/v1/profile")
 @RequiredArgsConstructor
 public class ProfileController {
-    private final AccountService accountService;
-    @PatchMapping
-    public ResponseEntity<ResponseTemplate<ProfileDto>> editProfile(
-            @Valid @RequestPart(value = "data") ProfileDto profileDto,
-            @RequestPart(required = false, value = "avatar") MultipartFile avatarImage,
-            Principal principal
-    ) {
-        var savedProfile = accountService.editProfile(principal.getName(), DtoUtil.filterNullValue(profileDto), avatarImage);
-        var result = ResponseTemplate.<ProfileDto>builder()
-                .code(HttpStatus.OK.value())
-                .data(savedProfile)
-                .messages("Updated Successfully")
-                .build();
-        return ResponseEntity.ok(result);
-    }
+
+	private final AccountService accountService;
+
+	@PatchMapping
+	public ResponseEntity<ResponseTemplate<ProfileDto>> editProfile(
+		@Valid @RequestPart(value = "data") ProfileDto profileDto,
+		@RequestPart(required = false, value = "avatar") MultipartFile avatarImage,
+		Principal principal
+	) {
+		var savedProfile = accountService.editProfile(principal.getName(),
+			DtoUtil.filterNullValue(profileDto), avatarImage);
+		var result = ResponseTemplate.<ProfileDto>builder()
+			.code(HttpStatus.OK.value())
+			.data(savedProfile)
+			.messages("Updated Successfully")
+			.build();
+		return ResponseEntity.ok(result);
+	}
 }
