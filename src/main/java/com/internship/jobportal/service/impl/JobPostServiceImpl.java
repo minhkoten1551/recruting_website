@@ -19,7 +19,9 @@ import com.internship.jobportal.service.CloudinaryService;
 import com.internship.jobportal.service.JobPostService;
 import com.internship.jobportal.model.post.JobPost;
 
+import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.time.format.DateTimeParseException;
 import java.util.Objects;
 import java.util.Optional;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -28,9 +30,6 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
-
-import org.springframework.data.elasticsearch.core.ElasticsearchOperations;
-
 
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.security.core.Authentication;
@@ -138,10 +137,25 @@ public class JobPostServiceImpl implements JobPostService {
 
 	@Override
 	public List<JobPostResponse> getPostBySalaryRange(Integer minSalary, Integer maxSalary) {
+		if (minSalary > maxSalary) {
+			throw new IllegalArgumentException("Minimum Salary Cannot be Higher than Maximum Salary!");
+		}
 		List<JobPost> jobPostList = jobPostRepository.getPostBySalaryRange(minSalary, maxSalary);
 		if (jobPostList.isEmpty()) {
 			throw new ResourceNotFoundException("No Job Post Found within Salary Range!");
 		}
+		return jobPostMapper.toJobPostToResponseList(jobPostList);
+	}
+
+	@Override
+	public List<JobPostResponse> getPostByMinSalary(Integer minSalary) {
+		List<JobPost> jobPostList = jobPostRepository.getPostByMinSalary(minSalary);
+		return jobPostMapper.toJobPostToResponseList(jobPostList);
+	}
+
+	@Override
+	public List<JobPostResponse> getPostByMaxSalary(Integer maxSalary) {
+		List<JobPost> jobPostList = jobPostRepository.getPostByMaxSalary(maxSalary);
 		return jobPostMapper.toJobPostToResponseList(jobPostList);
 	}
 
@@ -156,12 +170,17 @@ public class JobPostServiceImpl implements JobPostService {
 	}
 
 	@Override
-	public List<JobPostResponse> getPostByCreatedDate(LocalDateTime createdAt) {
-		List<JobPost> jobPostList = jobPostRepository.getPostByCreatedTime(createdAt);
-		if (jobPostList.isEmpty()) {
-			throw new ResourceNotFoundException("No Job Post Found after: " + createdAt);
+	public List<JobPostResponse> getPostByCreatedDate(LocalDate createdDate) {
+		try {
+			LocalDateTime createdAt = createdDate.atStartOfDay();
+			List<JobPost> jobPostList = jobPostRepository.getPostByCreatedTime(createdAt);
+			if (jobPostList.isEmpty()) {
+				throw new ResourceNotFoundException("No Job Post Found after: " + createdDate);
+			}
+			return jobPostMapper.toJobPostToResponseList(jobPostList);
+		} catch (DateTimeParseException e) {
+			throw new IllegalArgumentException("Invalid Date Format: Should be YYYY-MM-DD");
 		}
-		return jobPostMapper.toJobPostToResponseList(jobPostList);
 	}
 
 	/**

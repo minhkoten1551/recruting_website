@@ -64,8 +64,8 @@ public class RegisterRequest {
             message = "${validatedValue} is not a valid Vietnamese phone-number")
     private String phoneNumber;
     @Schema(
-            description = "Roles attached to the new account." +
-                    "If the field is left null, the default role is CANDIDATE"
+        description = "Roles attached to the new account." +
+            "If the field is left null, the default role is CANDIDATE"
     )
     @Nullable
     private Set<String> roles = Set.of("candidate");

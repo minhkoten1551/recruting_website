@@ -83,12 +83,12 @@ public class User implements UserDetails {
 
     // Authorization information of the account---------------------------------------------
     @ManyToMany(
-            fetch = FetchType.EAGER,
-            cascade = CascadeType.MERGE)
+        fetch = FetchType.EAGER,
+        cascade = CascadeType.MERGE)
     @JoinTable(
-            name = "user_role",
-            joinColumns = @JoinColumn(name = "_user", referencedColumnName = "id"),
-            inverseJoinColumns = @JoinColumn(name = "_role", referencedColumnName = "id")
+        name = "user_role",
+        joinColumns = @JoinColumn(name = "_user", referencedColumnName = "id"),
+        inverseJoinColumns = @JoinColumn(name = "_role", referencedColumnName = "id")
     )
     private Set<Role> roles;
 
@@ -99,9 +99,9 @@ public class User implements UserDetails {
         for(var role : roles){
             authorities.add(new SimpleGrantedAuthority("ROLE_" + role.getName()));
             role.getPermissions().forEach(
-                    permission -> {
-                        authorities.add(new SimpleGrantedAuthority(permission.getCode()));
-                    }
+                permission -> {
+                    authorities.add(new SimpleGrantedAuthority(permission.getCode()));
+                }
             );
         }
         return authorities;

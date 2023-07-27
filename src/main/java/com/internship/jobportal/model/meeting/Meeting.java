@@ -1,6 +1,8 @@
 package com.internship.jobportal.model.meeting;
 
 import com.internship.jobportal.model.User;
+import com.internship.jobportal.model.contanst.InterviewType;
+import com.internship.jobportal.model.contanst.MeetingStatus;
 import com.internship.jobportal.model.post.OfficeLocation;
 import jakarta.persistence.*;
 
@@ -8,6 +10,7 @@ import java.io.Serializable;
 import java.time.LocalDate;
 import java.time.LocalTime;
 import java.util.Objects;
+
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -46,7 +49,7 @@ public class Meeting implements Serializable {
     @JoinColumn(name = "assigned_by_recruiter_id", referencedColumnName = "id")
     private User assignedBy;
 
-    @OneToOne(fetch = FetchType.LAZY)
+    @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "candidate_id", referencedColumnName = "id")
     private User candidate;
 
@@ -56,16 +59,16 @@ public class Meeting implements Serializable {
     @Column(name = "end_hour")
     private LocalTime endHour;
 
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "type_id", referencedColumnName = "id")
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = true)
     private InterviewType type;
 
     @Column(name = "link")
     private String meetingLink;
 
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "status_id", referencedColumnName = "id")
-    private Status status;
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = true)
+    private MeetingStatus status;
 
     @Override
     public int hashCode() {

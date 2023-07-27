@@ -45,7 +45,7 @@ public class EmailNotificationServiceImpl implements EmailNotificationService {
         if (!meetingList.isEmpty()) {
             for (Meeting meeting : meetingList) {
                 sendInfo(email, meeting.getTitle(), meeting.getPosition(), meeting.getDate(),
-                    meeting.getOfficeLocation().getOfficeName(), meeting.getType().getType(),
+                    meeting.getOfficeLocation().getOfficeName(), String.valueOf(meeting.getType()),
                     meeting.getMeetingLink(), meeting.getStartHour(), meeting.getEndHour());
             }
         } else {
@@ -61,7 +61,7 @@ public class EmailNotificationServiceImpl implements EmailNotificationService {
             for (Meeting meeting : meetingList) {
                 sendInfo(meeting.getCandidate().getEmail(), meeting.getTitle(),
                     meeting.getPosition(), meeting.getDate(), meeting.getOfficeLocation().getOfficeName(),
-                    meeting.getType().getType(), meeting.getMeetingLink(),
+                        String.valueOf(meeting.getType()), meeting.getMeetingLink(),
                     meeting.getStartHour(), meeting.getEndHour());
             }
         } else {

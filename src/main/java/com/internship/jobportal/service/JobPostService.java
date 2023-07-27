@@ -23,9 +23,14 @@ public interface JobPostService {
 
 	List<JobPostResponse> getPostBySalaryRange(Integer minSalary, Integer maxSalary);
 
+	List<JobPostResponse> getPostByMinSalary(Integer minSalary);
+
+	List<JobPostResponse> getPostByMaxSalary(Integer maxSalary);
+
 	List<JobPostResponse> getPostByLocationName(String officeName);
 
-	List<JobPostResponse> getPostByCreatedDate(LocalDateTime createdAt);
+	List<JobPostResponse> getPostByCreatedDate(LocalDate createdDate);
+
 
 	ResponseTemplate<JobPostResponse> createJobPost(JobPostRequest jobPostRequest,
 		MultipartFile imageFile);

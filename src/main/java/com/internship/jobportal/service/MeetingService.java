@@ -3,6 +3,7 @@ package com.internship.jobportal.service;
 import com.internship.jobportal.dto.meeting.MeetingRequest;
 import com.internship.jobportal.dto.meeting.MeetingResponse;
 import com.internship.jobportal.dto.ResponseTemplate;
+import com.internship.jobportal.model.meeting.Meeting;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDate;
@@ -29,7 +30,9 @@ public interface MeetingService {
 
     List<MeetingResponse> getMeetingByDate(LocalDate date);
 
-    ResponseTemplate<List<MeetingResponse>> getMeetingByInterviewerEmail(String email);
+    ResponseTemplate<List<MeetingResponse>> getMeetingByInterviewerId(Long id);
+
+    List<Meeting> getAllMeetings();
 
 }
 

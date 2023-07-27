@@ -1,11 +1,13 @@
 package com.internship.jobportal.dto.meeting;
 
-import com.internship.jobportal.dto.StatusDto;
 import com.internship.jobportal.dto.UserDto;
 import com.internship.jobportal.dto.post.OfficeLocationDto;
 import java.io.Serializable;
 import java.time.LocalDate;
 import java.time.LocalTime;
+
+import com.internship.jobportal.model.contanst.InterviewType;
+import com.internship.jobportal.model.contanst.MeetingStatus;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -27,9 +29,9 @@ public class MeetingResponse implements Serializable {
     private UserDto interviewer;
     private UserDto assignedBy;
     private UserDto candidate;
-    private InterviewTypeDto type;
+    private InterviewType type;
     private String meetingLink;
-    private StatusDto status;
+    private MeetingStatus status;
 
 }
 
