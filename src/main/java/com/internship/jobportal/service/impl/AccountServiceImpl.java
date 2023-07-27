@@ -25,27 +25,27 @@ public class AccountServiceImpl implements AccountService {
     @Override
     public List<UserDto> getAccounts() {
         return userRepository.findAll()
-            .stream()
-            .map(userMapper::toUserDto)
-            .collect(Collectors.toList());
+                .stream()
+                .map(userMapper::toUserDto)
+                .collect(Collectors.toList());
     }
 
     @Override
-    public ProfileDto editProfile(Long id, Map<Object, Object> fields) {
-        var savedProfile = userRepository.findById(id)
-            .orElseThrow(() -> new ResourceNotFoundException("Profile not found with id: " + id));
-        fields.forEach((key, value) -> {
-            Field field = ReflectionUtils.findField(ProfileDto.class, (String) key);
-            field.setAccessible(true);
-            ReflectionUtils.setField(field, savedProfile, value);
-        });
-        return userMapper.toProfileDto(userRepository.save(savedProfile));
+        public ProfileDto editProfile(Long id, Map<Object, Object> fields) {
+            var savedProfile = userRepository.findById(id)
+                    .orElseThrow(() -> new ResourceNotFoundException("Profile not found with id: " + id));
+            fields.forEach((key, value) -> {
+                Field field = ReflectionUtils.findField(ProfileDto.class, (String) key);
+                field.setAccessible(true);
+                ReflectionUtils.setField(field, savedProfile, value);
+            });
+            return userMapper.toProfileDto(userRepository.save(savedProfile));
     }
 
     @Override
     public UserDto getAccount(Long id) {
         var savedUser = userRepository.findById(id).orElseThrow(
-            () -> new ResourceNotFoundException("User not found with id: " + id)
+                () -> new ResourceNotFoundException("User not found with id: " + id)
         );
         return userMapper.toUserDto(savedUser);
     }

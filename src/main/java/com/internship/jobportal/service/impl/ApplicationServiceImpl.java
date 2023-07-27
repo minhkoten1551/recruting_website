@@ -1,9 +1,10 @@
 package com.internship.jobportal.service.impl;
 
 import com.internship.jobportal.dto.ResponseTemplate;
-import com.internship.jobportal.dto.post.ApplicationDto;
+import com.internship.jobportal.dto.StatusDto;
 import com.internship.jobportal.dto.post.ApplicationRequest;
 import com.internship.jobportal.dto.post.ApplicationResponse;
+import com.internship.jobportal.dto.post.ApplicationDto;
 import com.internship.jobportal.exception.ResourceNotFoundException;
 import com.internship.jobportal.model.candidate.Resume;
 import com.internship.jobportal.model.cv.Application;

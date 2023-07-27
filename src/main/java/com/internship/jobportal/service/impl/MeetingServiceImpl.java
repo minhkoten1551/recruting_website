@@ -30,7 +30,6 @@ import java.util.List;
 @RequiredArgsConstructor
 @Service
 public class MeetingServiceImpl implements MeetingService {
-
     private final MeetingRepository meetingRepository;
     private final OfficeLocationRepository officeLocationRepo;
     private final UserRepository userRepository;

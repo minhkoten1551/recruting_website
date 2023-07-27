@@ -69,7 +69,7 @@ public class JobPostServiceImpl implements JobPostService {
 	 * @return The list of job posts and metadata of the pagination
 	 */
 	public PaginatedResponseTemplate<List<JobPostResponse>> getJobPosts(int page, int size) {
-		Sort sortByCreatedDate = Sort.by(Sort.Direction.DESC, "createdAt");
+		Sort sortByCreatedDate = Sort.by(Sort.Direction.DESC, "createdDate");
 		Pageable pageable = PageRequest.of(page, size, sortByCreatedDate);
 		Page<JobPost> jobPostPage = jobPostRepository.findAll(pageable);
 
@@ -279,6 +279,7 @@ public class JobPostServiceImpl implements JobPostService {
 		if (jobPostRequest.getEndDate() != null) {
 			jobPost.setEndDate(jobPostRequest.getEndDate());
 		}
+
 		Optional<Integer> expectedSalaryOpt = Optional.of(jobPostRequest.getExpectedSalary());
 		expectedSalaryOpt.ifPresent(jobPost::setExpectedSalary);
 
@@ -329,14 +330,14 @@ public class JobPostServiceImpl implements JobPostService {
 
 	/**
 	 * This method is used to search for job posts by keyword, location, employment type, salary,
-	 * tags, and sort the results by createdAt or expectedSalary with pagination. It uses the Spring
+	 * tags, and sort the results by createdDate or expectedSalary with pagination. It uses the Spring
 	 * Data JPA Specification to build the query.
 	 *
 	 * @param keyword:        The search keyword on job title (case-insensitive)
 	 * @param location:       The location of the job (City)
 	 * @param employmentType: The employment type of the job
 	 * @param salary:         The minimum salary
-	 * @param sortBy:         The field need to sorted (createdAt, expectedSalary)
+	 * @param sortBy:         The field need to sorted (createdDate, expectedSalary)
 	 * @param sortDirection:  Descending by default (asc, desc)
 	 * @param tags:           The list of tag names to filter
 	 * @param page:           The page number for pagination
@@ -368,7 +369,7 @@ public class JobPostServiceImpl implements JobPostService {
 				builder.equal(root.get("employmentType"), employmentType));
 		}
 
-		if (salary != null) {
+		if (salary != null && salary > 0) {
 			specification = specification.and((root, query, builder) ->
 				builder.greaterThanOrEqualTo(root.get("expectedSalary"), salary));
 		}

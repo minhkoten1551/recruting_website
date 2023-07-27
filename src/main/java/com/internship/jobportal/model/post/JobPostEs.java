@@ -11,6 +11,7 @@
 //import lombok.Getter;
 //import lombok.NoArgsConstructor;
 //import lombok.Setter;
+//import org.springframework.context.annotation.Profile;
 //import org.springframework.data.elasticsearch.annotations.Document;
 //import org.springframework.data.elasticsearch.annotations.Field;
 //import org.springframework.data.elasticsearch.annotations.FieldType;
@@ -20,6 +21,7 @@
 //@Setter
 //@NoArgsConstructor
 //@AllArgsConstructor
+////@Profile("!deployment")
 //public class JobPostEs {
 //
 //	@Id
