@@ -35,7 +35,6 @@ import java.util.Set;
 import static org.springframework.http.HttpHeaders.AUTHORIZATION;
 
 @RequiredArgsConstructor
-@Primary
 @Service
 public class AuthenticationServiceImpl implements AuthenticationService {
     private final UserRepository userRepository;
@@ -48,7 +47,7 @@ public class AuthenticationServiceImpl implements AuthenticationService {
 
     @Transactional
     public ResponseTemplate<AuthenticationResponse> register(RegisterRequest request, boolean isInternal) {
-        User user = userMapper.toUser(request);
+        User user = userMapper.toUser(request, roleRepository);
         if (isInternal && user.getRoles().contains("Candidate")) {
             throw new InvalidRoleException("Candidate is not an internal account");
         }
@@ -61,10 +60,6 @@ public class AuthenticationServiceImpl implements AuthenticationService {
         if (userRepository.findByUsername(request.getUsername()).isPresent()) {
             throw new ExistingException("username", request.getUsername());
         }
-        // Check valid roles
-        if(areValidRoles(request.getRoles())){
-            throw new InvalidRoleException("Unknown role");
-        }
         var jwtToken = jwtService.generateToken(user);
 
         User savedUser = userRepository.save(user);
@@ -73,7 +68,8 @@ public class AuthenticationServiceImpl implements AuthenticationService {
         var auth = AuthenticationResponse.builder()
                 .token(jwtToken)
                 .refreshToken(refreshToken)
-                .user(userMapper.toUserDto(savedUser))
+                .account(userMapper.toUserDto(savedUser))
+                .profile(userMapper.toProfileDto(savedUser))
                 .build();
         return ResponseTemplate.<AuthenticationResponse>builder()
                 .code(HttpStatus.CREATED.value())
@@ -109,7 +105,8 @@ public class AuthenticationServiceImpl implements AuthenticationService {
         var auth =  AuthenticationResponse.builder()
                 .token(jwtToken)
                 .refreshToken(refreshToken)
-                .user(userMapper.toUserDto(user))
+                .account(userMapper.toUserDto(user))
+                .profile(userMapper.toProfileDto(user))
                 .build();
         return ResponseTemplate.<AuthenticationResponse>builder()
                 .code(HttpStatus.OK.value())
@@ -160,12 +157,5 @@ public class AuthenticationServiceImpl implements AuthenticationService {
             t.setRevoked(true);
         });
         tokenRepository.saveAll(validTokens);
-    }
-
-    private boolean areValidRoles(Set<String> roles) {
-        if(roles == null) return true;
-        return roles.stream()
-                .map(roleRepository::existsByName)
-                .reduce(true, (a, b) -> a && b);
     }
 }

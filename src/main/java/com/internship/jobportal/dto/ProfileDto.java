@@ -3,7 +3,6 @@ package com.internship.jobportal.dto;
 import com.internship.jobportal.model.contanst.Gender;
 import com.internship.jobportal.validator.ValidEnum;
 import io.swagger.v3.oas.annotations.media.Schema;
-import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.Pattern;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -47,6 +46,4 @@ public class ProfileDto {
     @Pattern(regexp = "(03|05|07|08|09|01[2|6|8|9])([0-9]{8})",
             message = "${validatedValue} is not a valid Vietnamese phone-number")
     private String phoneNumber;
-    @Email
-    private String email;
 }

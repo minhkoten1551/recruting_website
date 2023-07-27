@@ -227,7 +227,7 @@ public class ResumeServiceImpl implements ResumeService {
 	 */
 	@Override
 	public PaginatedResponseTemplate<List<ResumeDto>> getResumes(int page, int size) {
-		Pageable pageable = PageRequest.of(page, size);
+		Pageable pageable = PageRequest.of(page - 1, size);
 		Page<Resume> resumePage = resumeRepository.findAll(pageable);
 
 		List<ResumeDto> resumeDtoList = resumePage.getContent()

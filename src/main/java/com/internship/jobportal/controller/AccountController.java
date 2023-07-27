@@ -27,7 +27,7 @@ public class AccountController {
     private final AccountService accountService;
 
 
-    @PostMapping(value = "/create")
+    @PostMapping
     public ResponseEntity<ResponseTemplate<AuthenticationResponse>> createInternalAcc(
             @Valid @RequestBody RegisterRequest request
     ) {
