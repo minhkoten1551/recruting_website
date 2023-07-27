@@ -1,14 +1,23 @@
 package com.internship.jobportal.service.impl;
 
+import static com.internship.jobportal.utils.FileFormatValidator.isSupportedImageFormat;
+import static com.internship.jobportal.utils.UniqueFileNameGenerator.getFileExtension;
+
 import com.internship.jobportal.dto.AccountDto;
 import com.internship.jobportal.dto.ProfileDto;
+import com.internship.jobportal.dto.ResponseTemplate;
+import com.internship.jobportal.exception.FileFormatException;
 import com.internship.jobportal.exception.ResourceNotFoundException;
 import com.internship.jobportal.mapper.UserMapper;
 import com.internship.jobportal.model.User;
 import com.internship.jobportal.model.contanst.Gender;
 import com.internship.jobportal.repository.auth.UserRepository;
 import com.internship.jobportal.service.AccountService;
+import com.internship.jobportal.service.CloudinaryService;
+import java.util.Objects;
+import java.util.Optional;
 import lombok.RequiredArgsConstructor;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.util.ReflectionUtils;
 
@@ -17,11 +26,14 @@ import java.time.LocalDate;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
+import org.springframework.web.multipart.MultipartFile;
 
 @Service
 @RequiredArgsConstructor
 public class AccountServiceImpl implements AccountService {
+    private final static String AVATAR_FOLDER = "avatar/";
     private final UserRepository userRepository;
+    private final CloudinaryService cloudinaryService;
     private final UserMapper userMapper;
 
     // TODO: add pagination and filter for this service
@@ -34,7 +46,7 @@ public class AccountServiceImpl implements AccountService {
     }
 
     @Override
-    public ProfileDto editProfile(final String name, Map<String, Object> fields) {
+    public ProfileDto editProfile(final String name, Map<String, Object> fields, MultipartFile avatarImage) {
         var savedProfile = userRepository.findByUsername(name)
                 .orElseThrow(() -> new ResourceNotFoundException("User not found with name: " + name));
         fields.forEach((key, value) -> {
@@ -48,7 +60,26 @@ public class AccountServiceImpl implements AccountService {
             }
             ReflectionUtils.setField(field, savedProfile, value);
         });
-        return userMapper.toProfileDto(userRepository.save(savedProfile));
+
+        if (avatarImage != null) {
+            String fileFormat = getFileExtension(
+                Objects.requireNonNull(avatarImage.getOriginalFilename()));
+
+            if (!isSupportedImageFormat(fileFormat)) {
+                throw new FileFormatException(
+                    "Unsupported file format: %s.".formatted(fileFormat)
+                );
+            }
+            String uploadImageId = cloudinaryService.uploadImage(avatarImage, AVATAR_FOLDER);
+            savedProfile.setAvatarImagePath(uploadImageId);
+        }
+
+        User savedUser = userRepository.save(savedProfile);
+
+        ProfileDto profileDto = userMapper.toProfileDto(savedUser);
+        profileDto.setAvatarImageUrl(cloudinaryService.getTransformedImageUrl(savedUser.getAvatarImagePath(), 200, 200));
+
+        return profileDto;
     }
 
     @Override
@@ -61,10 +92,19 @@ public class AccountServiceImpl implements AccountService {
 
     @Override
     public void deleteAccount(Long id) {
-        if (!userRepository.existsById(id)) {
+        Optional<User> userOptional = userRepository.findById(id);
+        if (userOptional.isEmpty()) {
             throw new ResourceNotFoundException("Account not found with id: " + id);
         }
+
+        User user = userOptional.get();
+
+        // delete the user's avatar image from Cloudinary (if it exists)
+        String avatarImagePath = user.getAvatarImagePath();
+        if (avatarImagePath != null && !avatarImagePath.isEmpty()) {
+            cloudinaryService.deleteImage(avatarImagePath);
+        }
+        // delete the user from the database
         userRepository.deleteById(id);
     }
-
 }
