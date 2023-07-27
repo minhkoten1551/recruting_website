@@ -42,62 +42,62 @@ public class SecurityConfig {
     @Bean
     public SecurityFilterChain securityFilter(HttpSecurity http) throws Exception {
         http.csrf(AbstractHttpConfigurer::disable)
-                .cors(Customizer.withDefaults())
-                .authorizeHttpRequests(auth -> auth
-                        .requestMatchers("/swagger-ui/**", "/javainuse-openapi/**", "/v3/api-docs/**").permitAll()
-                        // Authentication
-                        .requestMatchers("/api/v1/auth/refresh").permitAll()
-                            .requestMatchers("/api/v1/auth/**").permitAll()
-                        // User account and Profile
-                        .requestMatchers("/api/v1/accounts/**").authenticated()
-                        // Security management
-                        .requestMatchers("api/v1/permissions/**", "api/v1/roles/**").hasRole("ADMIN")
-                        // Meetings
-                        .requestMatchers(GET,"/api/v1/meetings/**").hasAuthority("meeting::read")
-                            .requestMatchers(PATCH,"/api/v1/meetings/**").hasAuthority("meeting::update")
-                            .requestMatchers(PUT, "/api/v1/meetings/**").hasAuthority("meeting::update")
-                            .requestMatchers(DELETE, "/api/v1/meetings/**").hasAuthority("meeting::delete")
-                            .requestMatchers(POST, "/api/v1/meetings/**").hasAuthority("meeting::write")
-                        // Job Posts
-                        .requestMatchers(GET, "/api/v1/job-posts/**").permitAll()
-                            .requestMatchers(PATCH,"/api/v1/job-posts/**").hasAuthority("jobPost::update")
-                            .requestMatchers(PUT, "/api/v1/job-posts/**").hasAuthority("jobPost::update")
-                            .requestMatchers(DELETE, "/api/v1/job-posts/**").hasAuthority("jobPost::delete")
-                            .requestMatchers(POST, "/api/v1/job-posts/**").hasAuthority("jobPost::write")
-                        // Applications
-                        .requestMatchers(GET, "/api/v1/applications/**").hasAuthority("application::read")
-                            .requestMatchers(PUT, "/api/v1/applications/**").hasAuthority("application::write")
-                            .requestMatchers(DELETE, "/api/v1/applications/**").hasAuthority("application::delete")
-                        // Tags
-                        .requestMatchers(GET, "/api/v1/tags/**").authenticated()
-                            .requestMatchers("/api/v1/tags/**").hasAnyRole("ADMIN", "RECRUITER")
-                        // Resumes
-                        .requestMatchers(GET, "/api/v1/resumes/**").hasAnyRole("RECRUITER", "ADMIN", "CANDIDATE", "INTERVIEWER")
-                            .requestMatchers("/api/v1/resumes/**").hasAnyRole("CANDIDATE", "ADMIN")
-                        // Other endpoints
-                        .anyRequest().denyAll()
-                )
-                .sessionManagement(session ->
-                        session.sessionCreationPolicy(SessionCreationPolicy.STATELESS)
-                )
-                .authenticationProvider(authenticationProvider)
-                .exceptionHandling(
-                        exception -> exception.authenticationEntryPoint(jwtAuthenticationErrorHandler()))
-                .addFilterBefore(jwtAuthFilter, UsernamePasswordAuthenticationFilter.class)
-                .logout(logout -> logout
-                        .logoutRequestMatcher(new AntPathRequestMatcher("/api/v1/logout", GET.name()))
-                        .addLogoutHandler(logoutHandler)
-                        .logoutSuccessHandler((request, response, authentication) -> {
-                            var result = ResponseTemplate.<String>builder()
-                                    .messages("Logout Successfully")
-                                    .code(HttpStatus.OK.value())
-                                    .build();
-                            response.setContentType(String.valueOf(ContentType.APPLICATION_JSON));
-                            response.setStatus(HttpStatus.OK.value());
-                            new ObjectMapper().writeValue(response.getOutputStream(), result);
-                            SecurityContextHolder.clearContext();
-                        })
-                );
+            .cors(AbstractHttpConfigurer::disable)
+            .authorizeHttpRequests(auth -> auth
+                .requestMatchers("/swagger-ui/**", "/javainuse-openapi/**", "/v3/api-docs/**").permitAll()
+                // Authentication
+                .requestMatchers("/api/v1/auth/refresh").permitAll()
+                .requestMatchers("/api/v1/auth/**").permitAll()
+                // User account and Profile
+                .requestMatchers("/api/v1/accounts/**").authenticated()
+                // Security management
+                .requestMatchers("api/v1/permissions/**", "api/v1/roles/**").hasRole("ADMIN")
+                // Meetings
+                .requestMatchers(GET,"/api/v1/meetings/**").hasAuthority("meeting::read")
+                .requestMatchers(PATCH,"/api/v1/meetings/**").hasAuthority("meeting::update")
+                .requestMatchers(PUT, "/api/v1/meetings/**").hasAuthority("meeting::write")
+                .requestMatchers(DELETE, "/api/v1/meetings/**").hasAuthority("meeting::delete")
+                .requestMatchers(POST, "/api/v1/meetings/**").hasAuthority("meeting::write")
+                // Job Posts
+                .requestMatchers(GET, "/api/v1/job-posts/**").permitAll()
+                .requestMatchers(PATCH,"/api/v1/job-posts/**").hasAuthority("jobPost::update")
+                .requestMatchers(PUT, "/api/v1/job-posts/**").hasAuthority("jobPost::write")
+                .requestMatchers(DELETE, "/api/v1/job-posts/**").hasAuthority("jobPost::delete")
+                .requestMatchers(POST, "/api/v1/job-posts/**").hasAuthority("jobPost::write")
+                // Applications
+                .requestMatchers(GET, "/api/v1/applications/**").hasAuthority("application::read")
+                .requestMatchers(PUT, "/api/v1/applications/**").hasAuthority("application::write")
+                .requestMatchers(DELETE, "/api/v1/applications/**").hasAuthority("application::delete")
+                // Tags
+                .requestMatchers(GET, "/api/v1/tags/**").authenticated()
+                .requestMatchers("/api/v1/tags/**").hasAnyRole("ADMIN", "RECRUITER")
+                // Resumes
+                .requestMatchers(GET, "/api/v1/resumes/**").hasAnyRole("RECRUITER", "ADMIN", "CANDIDATE", "INTERVIEWER")
+                .requestMatchers("/api/v1/resumes/**").hasAnyRole("CANDIDATE", "ADMIN")
+                // Other endpoints
+                .anyRequest().denyAll()
+            )
+            .sessionManagement(session ->
+                session.sessionCreationPolicy(SessionCreationPolicy.STATELESS)
+            )
+            .authenticationProvider(authenticationProvider)
+            .exceptionHandling(
+                exception -> exception.authenticationEntryPoint(jwtAuthenticationErrorHandler()))
+            .addFilterBefore(jwtAuthFilter, UsernamePasswordAuthenticationFilter.class)
+            .logout(logout -> logout
+                .logoutRequestMatcher(new AntPathRequestMatcher("/api/v1/logout", GET.name()))
+                .addLogoutHandler(logoutHandler)
+                .logoutSuccessHandler((request, response, authentication) -> {
+                    var result = ResponseTemplate.<String>builder()
+                        .messages("Logout Successfully")
+                        .code(HttpStatus.OK.value())
+                        .build();
+                    response.setContentType(String.valueOf(ContentType.APPLICATION_JSON));
+                    response.setStatus(HttpStatus.OK.value());
+                    new ObjectMapper().writeValue(response.getOutputStream(), result);
+                    SecurityContextHolder.clearContext();
+                })
+            );
         return http.build();
     }
     @Bean

@@ -24,6 +24,7 @@ import org.springframework.mail.javamail.MimeMessageHelper;
 import org.springframework.stereotype.Service;
 
 import java.time.*;
+import java.util.ArrayList;
 import java.util.List;
 
 @RequiredArgsConstructor
@@ -37,6 +38,12 @@ public class MeetingServiceImpl implements MeetingService {
     private final MeetingMapper meetingMapper;
     private final JavaMailSender mailSender;
 
+    public List<Meeting> getAllMeetings(){
+        List<Meeting> meetings = new ArrayList<>();
+        meetings.addAll(meetingRepository.findAll());
+        return meetings;
+    }
+
     @Override
     public List<MeetingResponse> getMeetingByDate(LocalDate date) {
         List<Meeting> meetingList = meetingRepository.getMeetingByDate(date);
@@ -47,8 +54,8 @@ public class MeetingServiceImpl implements MeetingService {
     }
 
     @Override
-    public ResponseTemplate<List<MeetingResponse>> getMeetingByInterviewerEmail(String email) {
-        List<Meeting> meetingList = meetingRepository.getMeetingByInterviewerEmail(email);
+    public ResponseTemplate<List<MeetingResponse>> getMeetingByInterviewerId(Long id) {
+        List<Meeting> meetingList = meetingRepository.getMeetingByInterviewerId(id);
         if (meetingList.isEmpty()) {
             throw new ResourceNotFoundException("There is no meeting scheduled for this interviewer");
         }
@@ -61,6 +68,7 @@ public class MeetingServiceImpl implements MeetingService {
 
     @Override
     public ResponseTemplate<MeetingResponse> createMeeting(MeetingRequest request) {
+
         OfficeLocation officeLocation = officeLocationRepo.getReferenceById(request.getOfficeLocationId());
         User userInterviewer = userRepository.getReferenceById(request.getInterviewerId());
         User userRecruiter = userRepository.getReferenceById(request.getAssignedById());

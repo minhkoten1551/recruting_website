@@ -31,6 +31,7 @@ public interface JobPostService {
 
 	List<JobPostResponse> getPostByCreatedDate(LocalDate createdDate);
 
+
 	ResponseTemplate<JobPostResponse> createJobPost(JobPostRequest jobPostRequest,
 		MultipartFile imageFile);
 

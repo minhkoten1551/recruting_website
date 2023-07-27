@@ -7,6 +7,7 @@ import com.internship.jobportal.dto.PaginatedResponseTemplate;
 import com.internship.jobportal.exception.ErrorDetail;
 import com.internship.jobportal.model.post.JobPost;
 import com.internship.jobportal.service.JobPostService;
+
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.media.Content;
@@ -16,6 +17,7 @@ import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.parameters.RequestBody;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import io.swagger.v3.oas.annotations.tags.Tags;
+
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
