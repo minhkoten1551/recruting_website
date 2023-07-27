@@ -48,10 +48,5 @@ public abstract class RoleMapper {
     public String roleToName(Role role) {
         return role.getName();
     }
-
-    @Named("roleToName")
-    public String roleToName(Role role) {
-        return role.getName();
-    }
 }
 

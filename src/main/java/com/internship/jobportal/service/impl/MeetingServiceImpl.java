@@ -61,15 +61,6 @@ public class MeetingServiceImpl implements MeetingService {
 
     @Override
     public ResponseTemplate<MeetingResponse> createMeeting(MeetingRequest request) {
-        OfficeLocation officeLocation = officeLocationRepo.getReferenceById(request.getOfficeLocation()
-            .getId());
-        Status status = statusRepository.getReferenceById(request.getStatus().getId());
-        User userInterviewer = userRepository.getReferenceById(request.getInterviewer().getId());
-        User userRecruiter = userRepository.getReferenceById(request.getAssignedBy()
-            .getId());
-        User userCandidate = userRepository.getReferenceById(request.getCandidate().getId());
-        InterviewType type = interviewTypeRepository.getReferenceById(request.getType().getId());
-
         OfficeLocation officeLocation = officeLocationRepo.getReferenceById(request.getOfficeLocationId());
         User userInterviewer = userRepository.getReferenceById(request.getInterviewerId());
         User userRecruiter = userRepository.getReferenceById(request.getAssignedById());
@@ -102,6 +93,7 @@ public class MeetingServiceImpl implements MeetingService {
         sendInfo(userCandidate.getEmail(), request.getTitle(), request.getPosition(),
             request.getDate(), officeLocation.getOfficeName(), String.valueOf(request.getType()),
             request.getMeetingLink(), request.getStartHour(), request.getEndHour());
+
 
         return ResponseTemplate.<MeetingResponse>builder()
                 .code(HttpStatus.CREATED.value())
@@ -155,11 +147,9 @@ public class MeetingServiceImpl implements MeetingService {
             .findById(id)
             .orElseThrow(() -> new ResourceNotFoundException(String.format("Unknown ID %s", id)));
 
-        OfficeLocation officeLocation = officeLocationRepo.getById(request.getOfficeLocation()
-            .getId());
-        Status status = statusRepository.getById(request.getStatus().getId());
-        InterviewType type = interviewTypeRepository.getReferenceById(request.getType().getId());
-        User userCandidate = userRepository.getReferenceById(request.getCandidate().getId());
+        OfficeLocation officeLocation = officeLocationRepo.getReferenceById(request.getOfficeLocationId());
+        User userCandidate = userRepository.getReferenceById(request.getCandidateId());
+
 
         if (request.getOfficeLocationId() != null) {
             meeting.setOfficeLocation(
@@ -193,6 +183,11 @@ public class MeetingServiceImpl implements MeetingService {
 
         // Update to database
         Meeting updatedMeeting = meetingRepository.save(meeting);
+
+        // send meeting's information after created
+        sendInfo(userCandidate.getEmail(), request.getTitle(), request.getPosition(),
+            request.getDate(), officeLocation.getOfficeName(), String.valueOf(request.getType()),
+            request.getMeetingLink(), request.getStartHour(), request.getEndHour());
 
         return ResponseTemplate.<MeetingResponse>builder()
             .code(HttpStatus.CREATED.value())
