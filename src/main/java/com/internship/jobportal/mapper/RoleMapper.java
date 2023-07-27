@@ -34,14 +34,19 @@ public abstract class RoleMapper {
     @Named("toRoleDtoList")
     public List<RoleDto> toRoleDtoList(List<Role> roles){
         return roles.stream()
-                .map(this::toRoleDto)
-                .collect(Collectors.toList());
+            .map(this::toRoleDto)
+            .collect(Collectors.toList());
     }
 
     @Named("nameToRole")
     public Role nameToRole(String roleString) {
         return roleRepository.findByName(roleString.toUpperCase())
-                .orElseThrow(() -> new ResourceNotFoundException("Unknown role name: " + roleString));
+            .orElseThrow(() -> new ResourceNotFoundException("Unknown role name: " + roleString));
+    }
+
+    @Named("roleToName")
+    public String roleToName(Role role) {
+        return role.getName();
     }
 
     @Named("roleToName")
@@ -49,3 +54,4 @@ public abstract class RoleMapper {
         return role.getName();
     }
 }
+

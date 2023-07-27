@@ -13,8 +13,8 @@ import java.util.Set;
 )
 @Getter
 @NoArgsConstructor
-@Builder
 @AllArgsConstructor
+@Builder
 public class RegisterRequest {
     @Schema(
             description = "username must be alphanumeric and at least 2 characters long, and exclude whitespace"

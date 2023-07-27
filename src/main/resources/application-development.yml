@@ -3,6 +3,7 @@ spring:
     url: ${application.database.connection-string}
     username: ${application.database.username}
     password: ${application.database.password}
+
   jpa:
     hibernate:
       ddl-auto: update
