@@ -7,8 +7,6 @@ import java.io.Serializable;
 import java.time.LocalDateTime;
 import lombok.*;
 import org.hibernate.annotations.CreationTimestamp;
-import org.hibernate.annotations.OnDelete;
-import org.hibernate.annotations.OnDeleteAction;
 import org.hibernate.annotations.UpdateTimestamp;
 
 import java.time.LocalDate;
@@ -75,10 +73,10 @@ public class JobPost implements Serializable {
 
 	@ManyToMany(fetch = FetchType.LAZY, targetEntity = Tag.class)
 	@JoinTable(
-		name = "job_post_tag",
-		joinColumns = @JoinColumn(name = "job_post_id"),
-		inverseJoinColumns = @JoinColumn(name = "tag_id",
-		foreignKey = @ForeignKey(name = "post_tag_fk"))
+			name = "job_post_tag",
+			joinColumns = @JoinColumn(name = "job_post_id"),
+			inverseJoinColumns = @JoinColumn(name = "tag_id",
+					foreignKey = @ForeignKey(name = "post_tag_fk"))
 	)
 	private List<Tag> tags = new ArrayList<>();
 
@@ -91,43 +89,43 @@ public class JobPost implements Serializable {
 			return false;
 		}
 		return expectedSalary == jobPost.expectedSalary
-			&& applicationLimit == jobPost.applicationLimit
-			&& Objects.equals(id, jobPost.id) && Objects.equals(jobTitle,
-			jobPost.jobTitle) && Objects.equals(jobDescription, jobPost.jobDescription)
-			&& Objects.equals(officeLocation, jobPost.officeLocation)
-			&& Objects.equals(startDate, jobPost.startDate) && Objects.equals(
-			endDate, jobPost.endDate) && Objects.equals(employmentType,
-			jobPost.employmentType) && Objects.equals(iconImage, jobPost.iconImage)
-			&& Objects.equals(postedBy, jobPost.postedBy) && Objects.equals(
-			createdDate, jobPost.createdDate) && Objects.equals(updatedDate,
-			jobPost.updatedDate) && Objects.equals(tags, jobPost.tags);
+				&& applicationLimit == jobPost.applicationLimit
+				&& Objects.equals(id, jobPost.id) && Objects.equals(jobTitle,
+				jobPost.jobTitle) && Objects.equals(jobDescription, jobPost.jobDescription)
+				&& Objects.equals(officeLocation, jobPost.officeLocation)
+				&& Objects.equals(startDate, jobPost.startDate) && Objects.equals(
+				endDate, jobPost.endDate) && Objects.equals(employmentType,
+				jobPost.employmentType) && Objects.equals(iconImage, jobPost.iconImage)
+				&& Objects.equals(postedBy, jobPost.postedBy) && Objects.equals(
+				createdDate, jobPost.createdDate) && Objects.equals(updatedDate,
+				jobPost.updatedDate) && Objects.equals(tags, jobPost.tags);
 	}
 
 	@Override
 	public int hashCode() {
 		return Objects.hash(id, jobTitle, jobDescription, officeLocation, startDate, endDate,
-			expectedSalary, applicationLimit, employmentType, iconImage, postedBy, createdDate,
-			updatedDate, tags);
+				expectedSalary, applicationLimit, employmentType, iconImage, postedBy, createdDate,
+				updatedDate, tags);
 	}
 
 	@Override
 	public String toString() {
 		return "JobPost{" +
-			"id=" + id +
-			", jobTitle='" + jobTitle + '\'' +
-			", jobDescription='" + jobDescription + '\'' +
-			", officeLocation=" + officeLocation +
-			", startDate=" + startDate +
-			", endDate=" + endDate +
-			", expectedSalary=" + expectedSalary +
-			", applicationLimit=" + applicationLimit +
-			", employmentType='" + employmentType + '\'' +
-			", iconImage='" + iconImage + '\'' +
-			", postedBy=" + postedBy +
-			", createdDate=" + createdDate +
-			", updatedDate=" + updatedDate +
-			", tags=" + tags +
-			'}';
+				"id=" + id +
+				", jobTitle='" + jobTitle + '\'' +
+				", jobDescription='" + jobDescription + '\'' +
+				", officeLocation=" + officeLocation +
+				", startDate=" + startDate +
+				", endDate=" + endDate +
+				", expectedSalary=" + expectedSalary +
+				", applicationLimit=" + applicationLimit +
+				", employmentType='" + employmentType + '\'' +
+				", iconImage='" + iconImage + '\'' +
+				", postedBy=" + postedBy +
+				", createdDate=" + createdDate +
+				", updatedDate=" + updatedDate +
+				", tags=" + tags +
+				'}';
 	}
 
 }

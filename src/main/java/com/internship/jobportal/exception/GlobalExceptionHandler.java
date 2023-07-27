@@ -2,6 +2,8 @@ package com.internship.jobportal.exception;
 
 import io.jsonwebtoken.JwtException;
 import jakarta.servlet.http.HttpServletRequest;
+import jakarta.validation.ConstraintViolationException;
+import java.util.ArrayList;
 import org.apache.tomcat.util.http.fileupload.impl.FileSizeLimitExceededException;
 import org.jetbrains.annotations.NotNull;
 import org.springframework.http.HttpHeaders;
@@ -17,6 +19,7 @@ import org.springframework.validation.ObjectError;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ControllerAdvice;
 import org.springframework.web.bind.annotation.ExceptionHandler;
+import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.context.request.WebRequest;
 import org.springframework.web.servlet.mvc.method.annotation.ResponseEntityExceptionHandler;
 
@@ -36,17 +39,18 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
      * Existing email and Existing username
      * @author Le Thanh
      */
+
     @ExceptionHandler(ExistingException.class)
     public ResponseEntity<ErrorDetail<String>> handleExistingException(Exception exception, WebRequest request) {
 
         ErrorDetail<String> errorDetail = new ErrorDetail(
                 LocalDateTime.now(),
-                HttpStatus.UNAUTHORIZED,
+                HttpStatus.CONFLICT,
                 exception.getMessage(),
                 request.getDescription(false),
                 "INVALID_CREDENTIALS"
         );
-        return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
+        return ResponseEntity.status(HttpStatus.CONFLICT)
                 .body(errorDetail);
     }
 
@@ -80,7 +84,8 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
     }
 
     @ExceptionHandler(JwtException.class)
-    public ResponseEntity<ErrorDetail<String>> handleExistingException(JwtException ex, WebRequest request) {
+    @ResponseStatus(HttpStatus.UNAUTHORIZED)
+    public ResponseEntity<ErrorDetail<String>> handleJWTException(JwtException ex, WebRequest request) {
         ErrorDetail<String> errorDetail = new ErrorDetail<String>(
                 LocalDateTime.now(),
                 HttpStatus.UNAUTHORIZED,
@@ -114,7 +119,7 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
                 HttpStatus.BAD_REQUEST,
                 errors,
                 request.getDescription(false),
-                "INVALID_REGISTRATION_FORM"
+                "INVALID_PARAMETER"
         );
         return ResponseEntity.badRequest()
                 .body(errorDetailsList);
@@ -131,6 +136,22 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
             exception.getMessage(),
             request.getDescription(false),
             String.valueOf(HttpStatus.CONFLICT.value())
+        );
+        return ResponseEntity.status(HttpStatus.CONFLICT)
+            .body(errorDetail);
+    }
+
+    @ExceptionHandler(ClassCastException.class)
+    public ResponseEntity<ErrorDetail> handleConversionException(
+        ClassCastException exception,
+        WebRequest request
+    ) {
+        ErrorDetail errorDetail = new ErrorDetail(
+            LocalDateTime.now(),
+            HttpStatus.BAD_REQUEST,
+            exception.getMessage(),
+            request.getDescription(false),
+            String.valueOf(HttpStatus.BAD_REQUEST.value())
         );
         return ResponseEntity.status(HttpStatus.CONFLICT)
             .body(errorDetail);
@@ -201,5 +222,41 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
         );
         return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
             .body(errorDetail);
+    }
+
+    @ExceptionHandler(IllegalArgumentException.class)
+    public ResponseEntity<ErrorDetail> handleIllegalArgumentException(
+    		IllegalArgumentException exception,
+    		HttpServletRequest request
+    ) {
+    	ErrorDetail errorDetail = new ErrorDetail(
+    			LocalDateTime.now(),
+    			HttpStatus.BAD_REQUEST,
+    			exception.getMessage(),
+    			request.getRequestURI(),
+    			String.valueOf(HttpStatus.BAD_REQUEST.value())
+    	);
+    	return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+    			.body(errorDetail);
+    }
+
+    @ExceptionHandler(ConstraintViolationException.class)
+    public ResponseEntity<ErrorDetail> handleConstraintViolationException(
+    		ConstraintViolationException exception,
+    		HttpServletRequest request
+    ) {
+        List<String> errors = new ArrayList<>();
+        exception.getConstraintViolations().forEach((error) -> {
+            errors.add(error.getMessage());
+        });
+    	ErrorDetail errorDetail = new ErrorDetail(
+    			LocalDateTime.now(),
+    			HttpStatus.BAD_REQUEST,
+                errors,
+    			request.getRequestURI(),
+    			String.valueOf(HttpStatus.BAD_REQUEST.value())
+    	);
+    	return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+    			.body(errorDetail);
     }
 }

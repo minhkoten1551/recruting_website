@@ -1,6 +1,6 @@
 package com.internship.jobportal;
 
-import org.jetbrains.annotations.NotNull;
+import com.google.firebase.database.annotations.NotNull;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 import org.springframework.context.annotation.Bean;
@@ -13,6 +13,7 @@ public class JobPortalApplication {
     public static void main(String[] args) {
         SpringApplication.run(JobPortalApplication.class, args);
     }
+
     @Bean
     public WebMvcConfigurer corsConfigurer(){
         return new WebMvcConfigurer() {

@@ -33,18 +33,18 @@ public interface JobPostService {
 
 
 	ResponseTemplate<JobPostResponse> createJobPost(JobPostRequest jobPostRequest,
-		MultipartFile imageFile);
+													MultipartFile imageFile);
 
 	PaginatedResponseTemplate<List<JobPostResponse>> searchJobPosts(String keyword, String location,
-		String employmentType, Integer salary,
-		String sortBy, String sortDirection, List<String> tags, int page, int size);
+																	String employmentType, Integer salary,
+																	String sortBy, String sortDirection, List<String> tags, int page, int size);
 
 	PaginatedResponseTemplate<List<JobPostResponse>> advancedSearchJobPosts(String keyword, String location,
-		String employmentType, Integer salary,
-		String sortBy, String sortDirection, List<String> tags, int page, int size);
+																			String employmentType, Integer salary,
+																			String sortBy, String sortDirection, List<String> tags, int page, int size);
 
 	ResponseTemplate<JobPostResponse> updateJobPost(Long id, JobPostRequest jobPostRequest,
-		MultipartFile imageFile);
+													MultipartFile imageFile);
 
 	boolean deleteJobPost(Long id);
 }

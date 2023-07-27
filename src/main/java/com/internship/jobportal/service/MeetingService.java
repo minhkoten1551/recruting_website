@@ -26,13 +26,13 @@ public interface MeetingService {
 
     ResponseTemplate<MeetingResponse> updateMeeting(Long id, MeetingRequest request);
 
-    ResponseTemplate<MeetingResponse> delete(final Long id);
+    boolean delete(final Long id);
 
     List<MeetingResponse> getMeetingByDate(LocalDate date);
 
     ResponseTemplate<List<MeetingResponse>> getMeetingByInterviewerId(Long id);
 
-    List<Meeting> getAllMeetings();
+    List<MeetingResponse> getAllMeetings();
 
 }
 
