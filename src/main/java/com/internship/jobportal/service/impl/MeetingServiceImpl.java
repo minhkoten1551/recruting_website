@@ -18,6 +18,7 @@ import com.internship.jobportal.model.meeting.Status;
 import com.internship.jobportal.model.post.OfficeLocation;
 import com.internship.jobportal.repository.*;
 import com.internship.jobportal.repository.OfficeLocationRepository;
+import com.internship.jobportal.repository.UserRepository1;
 import com.internship.jobportal.repository.auth.UserRepository;
 import com.internship.jobportal.service.MeetingService;
 import jakarta.mail.internet.MimeMessage;
@@ -36,7 +37,7 @@ public class MeetingServiceImpl implements MeetingService {
     private final MeetingRepository meetingRepository;
     private final StatusRepository statusRepository;
     private final OfficeLocationRepository officeLocationRepo;
-    private final UserRepository userRepository;
+    private final UserRepository1 userRepository;
     private final InterviewTypeRepository interviewTypeRepository;
 
     private final MeetingMapper meetingMapper;

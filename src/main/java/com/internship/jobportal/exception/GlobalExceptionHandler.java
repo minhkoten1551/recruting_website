@@ -45,12 +45,12 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
 
         ErrorDetail<String> errorDetail = new ErrorDetail(
                 LocalDateTime.now(),
-                HttpStatus.UNAUTHORIZED,
+                HttpStatus.CONFLICT,
                 exception.getMessage(),
                 request.getDescription(false),
                 "INVALID_CREDENTIALS"
         );
-        return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
+        return ResponseEntity.status(HttpStatus.CONFLICT)
                 .body(errorDetail);
     }
 

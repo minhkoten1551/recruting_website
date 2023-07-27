@@ -19,8 +19,8 @@ public interface JobPostRepository extends JpaRepository<JobPost, Long> {
 
     @Query(value = "SELECT jp FROM JobPost jp WHERE jp.expectedSalary BETWEEN :minSalary AND :maxSalary")
     public List<JobPost> getPostBySalaryRange(
-        @Param("minSalary") Integer minSalary,
-        @Param("maxSalary") Integer maxSalary
+            @Param("minSalary") Integer minSalary,
+            @Param("maxSalary") Integer maxSalary
     );
 
     @Query(value = "SELECT jp FROM JobPost jp JOIN jp.officeLocation ol WHERE ol.officeName ILIKE %:officeName%")

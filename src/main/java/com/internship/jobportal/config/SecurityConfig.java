@@ -1,13 +1,19 @@
 package com.internship.jobportal.config;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.google.api.Http;
 import com.internship.jobportal.dto.ResponseTemplate;
+import com.internship.jobportal.exception.ErrorDetail;
+import jakarta.servlet.ServletException;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
 import lombok.RequiredArgsConstructor;
 import org.apache.http.entity.ContentType;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpStatus;
 
+import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.authentication.AuthenticationProvider;
 import org.springframework.security.config.Customizer;
 import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
@@ -17,6 +23,7 @@ import org.springframework.security.config.annotation.web.configurers.AbstractHt
 import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.security.web.access.AccessDeniedHandler;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
 import org.springframework.security.web.authentication.logout.LogoutHandler;
 import org.springframework.security.web.util.matcher.AntPathRequestMatcher;
@@ -24,6 +31,8 @@ import org.springframework.web.cors.CorsConfiguration;
 import org.springframework.web.cors.CorsConfigurationSource;
 import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
 
+import java.io.IOException;
+import java.time.LocalDateTime;
 import java.util.Arrays;
 
 import static org.springframework.http.HttpMethod.*;
@@ -47,7 +56,9 @@ public class SecurityConfig {
                         .requestMatchers("/api/v1/auth/refresh").permitAll()
                             .requestMatchers("/api/v1/auth/**").permitAll()
                         // User account and Profile
-                        .requestMatchers("/api/v1/accounts/**").authenticated()
+                        .requestMatchers("/api/v1/accounts/**").hasRole("ADMIN")
+                        // profiles
+                        .requestMatchers("/api/v1/profile/**").authenticated()
                         // Security management
                         .requestMatchers("api/v1/permissions/**", "api/v1/roles/**").hasRole("ADMIN")
                         // Meetings
@@ -80,6 +91,7 @@ public class SecurityConfig {
                 )
                 .authenticationProvider(authenticationProvider)
                 .addFilterBefore(jwtAuthFilter, UsernamePasswordAuthenticationFilter.class)
+//                .exceptionHandling(exception -> exception.accessDeniedHandler(customAccessDeniedHandler()))
                 .logout(logout -> logout
                         .logoutRequestMatcher(new AntPathRequestMatcher("/api/v1/logout", GET.name()))
                         .addLogoutHandler(logoutHandler)
@@ -107,5 +119,28 @@ public class SecurityConfig {
         final var source = new UrlBasedCorsConfigurationSource();
         source.registerCorsConfiguration("/**", configuration);
         return source;
+    }
+
+    @Bean
+    public AccessDeniedHandler customAccessDeniedHandler() {
+        return new AccessDeniedHandler(){
+            @Override
+            public void handle(
+                    HttpServletRequest request,
+                    HttpServletResponse response,
+                    AccessDeniedException accessDeniedException
+            ) throws IOException, ServletException {
+                response.setStatus(HttpStatus.UNAUTHORIZED.value());
+                response.setContentType("application/json");
+                var errorDetail = ErrorDetail.<String>builder()
+                        .errorCode("INSUFFICIENT_PERMISSION")
+                        .path(request.getRequestURI())
+                        .timestamp(LocalDateTime.now())
+                        .status(HttpStatus.FORBIDDEN)
+                        .errors(request.getRemoteUser() + "is unauthorized to access this API")
+                        .build();
+                new ObjectMapper().writeValue(response.getWriter(), errorDetail);
+            }
+        };
     }
 }

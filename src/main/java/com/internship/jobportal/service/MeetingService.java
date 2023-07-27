@@ -3,6 +3,7 @@ package com.internship.jobportal.service;
 import com.internship.jobportal.dto.meeting.MeetingRequest;
 import com.internship.jobportal.dto.meeting.MeetingResponse;
 import com.internship.jobportal.dto.ResponseTemplate;
+import com.internship.jobportal.model.meeting.Status;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDate;

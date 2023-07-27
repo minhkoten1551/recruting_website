@@ -1,5 +1,6 @@
 package com.internship.jobportal.model.meeting;
 
+import com.internship.jobportal.model.cv.Application;
 import jakarta.persistence.*;
 
 import java.io.Serializable;
@@ -26,4 +27,7 @@ public class Status implements Serializable {
 
     @OneToMany(mappedBy = "status", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
     private Set<Meeting> meetings;
+
+    @OneToMany(mappedBy = "status", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
+    private Set<Application> applications;
 }

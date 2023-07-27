@@ -14,4 +14,6 @@ public interface ApplicationService {
     ResponseTemplate<ApplicationResponse> findResume(long id);
     ResponseTemplate<ApplicationResponse> createApplication(ApplicationRequest request);
     ApplicationDto getApplicationById(Long id);
+
+    //ApplicationDto createApplication(Long resumeId, Long jobPostId);
 }

@@ -21,7 +21,6 @@ import java.security.Principal;
 @RequiredArgsConstructor
 public class ProfileController {
     private final AccountService accountService;
-    @PreAuthorize("isAuthenticated()")
     @PatchMapping
     public ResponseEntity<ResponseTemplate<ProfileDto>> editProfile(
             @Valid @RequestBody ProfileDto profileDto,
