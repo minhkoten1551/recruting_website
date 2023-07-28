@@ -17,16 +17,16 @@ import org.springframework.security.core.context.SecurityContextHolder;
 @ToString
 public class AuthenticationRequest {
     @Schema(
-            description = "This field contains either email address or an username"
+            description = "user password",
+            example = "SadBadAndNaughty2k2"
+    )
+    @NotBlank
+    private String password;
+    @Schema(
+            description = "This field contains either email address or an username",
+            example= "Depressed_Developer"
     )
     @NotBlank
     @JsonProperty("username")
     private String emailOrUsername;
-
-   @Schema(
-           description = "user password"
-   )
-    @NotBlank
-    private String password;
-
 }

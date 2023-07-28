@@ -17,30 +17,35 @@ import java.time.LocalDate;
 @NoArgsConstructor
 public class ProfileDto {
     @Schema(
-            description = "first name must be alphanumeric and at least 2 characters and at most 15 characters long"
+            description = "first name must be alphanumeric and at least 2 characters and at most 15 characters long",
+            example = "Thanh"
     )
     @Pattern(regexp = "([a-zA-Z]{2,15}\\s?)+", message = "The first name '${validatedValue}' must be alphabetic characters and between 2 and 15 characters long")
     private String firstName;
 
     @Schema(
-            description = "last name must be alphanumeric and at least 2 characters and at most 15 characters long"
+            description = "last name must be alphanumeric and at least 2 characters and at most 15 characters long",
+            example = "Le"
     )
     @Pattern(regexp = "([a-zA-Z]{2,15}\\s?)+", message = "The last name '${validatedValue}' must be alphabetic character and between 2 and 15 characters long")
     private String lastName;
     @Schema(
-            description = "date of birth in format yyyy-mm-dd"
+            description = "date of birth in format yyyy-mm-dd",
+            example = "2002-12-30"
     )
     @DateTimeFormat
     private LocalDate dob;
     @Schema(
-            description = "Gender is either 'MALE' or 'FEMALE'. Otherwise, the value is rejected"
+            description = "Gender is either 'MALE' or 'FEMALE'. Otherwise, the value is rejected",
+            example = "MALE"
     )
     @ValidEnum(enumClass = Gender.class,
             message="'${validatedValue}' is not a valid value (['MALE', 'FEMALE'])")
     @Nullable
     private String gender;
     @Schema(
-            description = "Phone number supports only Vietnamese phone-number format"
+            description = "Phone number supports only Vietnamese phone-number format",
+            example = "0989809800"
     )
     @Nullable
     @Pattern(regexp = "(03|05|07|08|09|01[2|6|8|9])([0-9]{8})",
