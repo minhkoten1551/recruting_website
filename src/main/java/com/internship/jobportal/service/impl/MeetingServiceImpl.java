@@ -87,9 +87,9 @@ public class MeetingServiceImpl implements MeetingService {
             request.getCandidateId()).get());
         meeting.setAssignedBy(userRepository.findById(
             request.getAssignedById()).get());
-        meeting.setType(InterviewType.valueOf(request.getType()));
+        meeting.setType(request.getType());
         meeting.setMeetingLink(request.getMeetingLink());
-        meeting.setStatus(MeetingStatus.valueOf(request.getStatus()));
+        meeting.setStatus(request.getStatus());
 
         Meeting savedMeeting = meetingRepository.save(meeting);
 
@@ -173,13 +173,13 @@ public class MeetingServiceImpl implements MeetingService {
             meeting.setEndHour(request.getEndHour());
         }
         if (request.getType() != null) {
-            meeting.setType(InterviewType.valueOf(request.getType()));
+            meeting.setType(request.getType());
         }
         if (request.getMeetingLink() != null) {
             meeting.setMeetingLink(request.getMeetingLink());
         }
         if (request.getStatus() != null) {
-            meeting.setStatus(MeetingStatus.valueOf(request.getStatus()));
+            meeting.setStatus(request.getStatus());
         }
 
         // Update to database
