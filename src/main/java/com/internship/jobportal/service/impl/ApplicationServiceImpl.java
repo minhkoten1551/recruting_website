@@ -4,6 +4,9 @@ import com.internship.jobportal.dto.ResponseTemplate;
 import com.internship.jobportal.dto.post.ApplicationRequest;
 import com.internship.jobportal.dto.post.ApplicationResponse;
 import com.internship.jobportal.dto.post.ApplicationDto;
+import com.internship.jobportal.dto.post.ApplicationDto;
+import com.internship.jobportal.dto.post.ApplicationRequest;
+import com.internship.jobportal.dto.post.ApplicationResponse;
 import com.internship.jobportal.exception.ResourceNotFoundException;
 import com.internship.jobportal.model.candidate.Resume;
 import com.internship.jobportal.model.cv.Application;
@@ -26,37 +29,37 @@ public class ApplicationServiceImpl implements ApplicationService {
 
     public ResponseTemplate<ApplicationResponse> findResume(long id){
         var find = from(
-                applicationRepository
-                        .findById(id)
-                        .orElseThrow(() -> new ResourceNotFoundException(String.format("Unknown id %s", id)))
+            applicationRepository
+                .findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException(String.format("Unknown id %s", id)))
         );
         return ResponseTemplate.<ApplicationResponse>builder()
-                .code(HttpStatus.CREATED.value())
-                .messages("Successfully found")
-                .data(find)
-                .build();
+            .code(HttpStatus.CREATED.value())
+            .messages("Successfully found")
+            .data(find)
+            .build();
     }
 
     public ResponseTemplate<ApplicationResponse> findPost(long id){
         var findPost = from(
-                applicationRepository
-                        .findById(id)
-                        .orElseThrow(() -> new ResourceNotFoundException(String.format("Unknown id %s", id)))
+            applicationRepository
+                .findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException(String.format("Unknown id %s", id)))
         );
         return ResponseTemplate.<ApplicationResponse>builder()
-                .code(HttpStatus.CREATED.value())
-                .messages("Successfully found")
-                .data(findPost)
-                .build();
+            .code(HttpStatus.CREATED.value())
+            .messages("Successfully found")
+            .data(findPost)
+            .build();
     }
 
 
     private ApplicationResponse from(Application application){
         return new ApplicationResponse(
-                application.getId(),
-                application.getJobPost(),
-                application.getResume(),
-                application.getStatus()
+            application.getId(),
+            application.getJobPost(),
+            application.getResume(),
+            application.getStatus()
         );
     }
 
@@ -83,18 +86,18 @@ public class ApplicationServiceImpl implements ApplicationService {
 
 
         return ResponseTemplate.<ApplicationResponse>builder()
-                .code(HttpStatus.CREATED.value())
-                .messages("Created Successfully")
-                .data(applicationResponse)
-                .build();
+            .code(HttpStatus.CREATED.value())
+            .messages("Created Successfully")
+            .data(applicationResponse)
+            .build();
     }
 
     @Override
     public ApplicationDto getApplicationById(Long id) {
         Application application = applicationRepository.findById(id)
-                .orElseThrow(() -> new ResourceNotFoundException(
-                        "Application not found with id: %s".formatted(id)
-                ));
+            .orElseThrow(() -> new ResourceNotFoundException(
+                "Application not found with id: %s".formatted(id)
+            ));
         return new ApplicationDto(application.getId(),application.getResume().getId(),application.getJobPost().getId());
     }
 }
