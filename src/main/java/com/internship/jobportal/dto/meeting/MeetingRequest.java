@@ -30,13 +30,9 @@ public class MeetingRequest implements Serializable {
     private Long assignedById;
     private Long candidateId;
     private Long attachedCvId;
-    @ValidEnum(enumClass = InterviewType.class, message="'${validatedValue}' is not a valid value (['OFFLINE', 'ONLINE'])")
-    @Nullable
-    private String type;
+    private InterviewType type;
     private String meetingLink;
-    @ValidEnum(enumClass = MeetingStatus.class, message="'${validatedValue}' is not a valid value (['SCHEDULED', 'COMPLETED', 'DELETED'])")
-    @Nullable
-    private String status;
+    private MeetingStatus status;
 }
 
 
