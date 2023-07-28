@@ -8,6 +8,7 @@ import com.internship.jobportal.model.contanst.ApplicationStatus;
 import jakarta.persistence.*;
 import com.internship.jobportal.model.post.JobPost;
 
+import java.time.LocalDateTime;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -31,6 +32,9 @@ public class Application {
     @OneToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "resume_id")
     private Resume resume;
+
+    @JoinColumn(name = "created_at")
+    private LocalDateTime createdAt;
 
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)
