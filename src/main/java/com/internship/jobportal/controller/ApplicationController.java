@@ -44,16 +44,15 @@ public class ApplicationController {
 	}
 
 	@GetMapping("/{id}")
-	@Operation(summary = "Get all job posts", description = "Retrieve a list of all job posts",
+	@Operation(summary = "Get application by id", description = "Get application by id",
 		responses = {
-			@ApiResponse(
-				responseCode = "200",
-				description = "Successfully retrieved job posts, the data field of the response contains a list of JobPostResponse object",
+			@ApiResponse(responseCode = "200", description = "Successfully retrieved application by id, the data field of the response contains a ApplicationResponse object",
 				content = {
-					@Content(mediaType = "application/json", schema = @Schema(implementation = PaginatedResponseTemplate.class)),
-				})
-		}
-	)
+					@Content(mediaType = "application/json", schema = @Schema(implementation = ResponseTemplate.class)),
+				}),
+			@ApiResponse(responseCode = "404", description = "Application not found",
+				content = @Content(mediaType = "application/json", schema = @Schema(implementation = ErrorDetail.class)))
+		})
 	public ResponseEntity<ResponseTemplate<ApplicationResponse>> getApplicationById(
 		@Parameter(description = "Id of the application to be obtained.", required = true)
 		@PathVariable("id") Long id
