@@ -99,6 +99,7 @@ public class MeetingServiceImpl implements MeetingService {
             request.getDate(), officeLocation.getOfficeName(), String.valueOf(request.getType()),
             request.getMeetingLink(), request.getStartHour(), request.getEndHour());
 
+
         return ResponseTemplate.<MeetingResponse>builder()
                 .code(HttpStatus.CREATED.value())
                 .messages("Created Successfully")
@@ -151,6 +152,10 @@ public class MeetingServiceImpl implements MeetingService {
             .findById(id)
             .orElseThrow(() -> new ResourceNotFoundException(String.format("Unknown ID %s", id)));
 
+        OfficeLocation officeLocation = officeLocationRepo.getReferenceById(request.getOfficeLocationId());
+        User userCandidate = userRepository.getReferenceById(request.getCandidateId());
+
+
         if (request.getOfficeLocationId() != null) {
             meeting.setOfficeLocation(
                 officeLocationRepo.findById(request.getOfficeLocationId()).get()
@@ -183,6 +188,11 @@ public class MeetingServiceImpl implements MeetingService {
 
         // Update to database
         Meeting updatedMeeting = meetingRepository.save(meeting);
+
+        // send meeting's information after created
+        sendInfo(userCandidate.getEmail(), request.getTitle(), request.getPosition(),
+            request.getDate(), officeLocation.getOfficeName(), String.valueOf(request.getType()),
+            request.getMeetingLink(), request.getStartHour(), request.getEndHour());
 
         return ResponseTemplate.<MeetingResponse>builder()
             .code(HttpStatus.CREATED.value())
