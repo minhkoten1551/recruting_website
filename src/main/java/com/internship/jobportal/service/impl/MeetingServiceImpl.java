@@ -8,6 +8,8 @@ import com.internship.jobportal.mapper.MeetingMapper;
 import com.internship.jobportal.mapper.OfficeLocationMapper;
 import com.internship.jobportal.mapper.UserMapper;
 import com.internship.jobportal.model.User;
+import com.internship.jobportal.model.contanst.InterviewType;
+import com.internship.jobportal.model.contanst.MeetingStatus;
 import com.internship.jobportal.model.meeting.Meeting;
 import com.internship.jobportal.model.post.OfficeLocation;
 import com.internship.jobportal.repository.*;
@@ -85,9 +87,9 @@ public class MeetingServiceImpl implements MeetingService {
             request.getCandidateId()).get());
         meeting.setAssignedBy(userRepository.findById(
             request.getAssignedById()).get());
-        meeting.setType(request.getType());
+        meeting.setType(InterviewType.valueOf(request.getType()));
         meeting.setMeetingLink(request.getMeetingLink());
-        meeting.setStatus(request.getStatus());
+        meeting.setStatus(MeetingStatus.valueOf(request.getStatus()));
 
         Meeting savedMeeting = meetingRepository.save(meeting);
 
@@ -171,13 +173,13 @@ public class MeetingServiceImpl implements MeetingService {
             meeting.setEndHour(request.getEndHour());
         }
         if (request.getType() != null) {
-            meeting.setType(request.getType());
+            meeting.setType(InterviewType.valueOf(request.getType()));
         }
         if (request.getMeetingLink() != null) {
             meeting.setMeetingLink(request.getMeetingLink());
         }
         if (request.getStatus() != null) {
-            meeting.setStatus(request.getStatus());
+            meeting.setStatus(MeetingStatus.valueOf(request.getStatus()));
         }
 
         // Update to database
