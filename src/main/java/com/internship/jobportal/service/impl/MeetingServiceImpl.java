@@ -5,8 +5,6 @@ import com.internship.jobportal.dto.meeting.MeetingRequest;
 import com.internship.jobportal.dto.meeting.MeetingResponse;
 import com.internship.jobportal.exception.ResourceNotFoundException;
 import com.internship.jobportal.mapper.MeetingMapper;
-import com.internship.jobportal.mapper.OfficeLocationMapper;
-import com.internship.jobportal.mapper.UserMapper;
 import com.internship.jobportal.model.User;
 import com.internship.jobportal.model.contanst.InterviewType;
 import com.internship.jobportal.model.contanst.MeetingStatus;
@@ -32,6 +30,7 @@ import java.util.List;
 public class MeetingServiceImpl implements MeetingService {
     private final MeetingRepository meetingRepository;
     private final OfficeLocationRepository officeLocationRepo;
+    private final ResumeRepository resumeRepository;
     private final UserRepository userRepository;
     private final MeetingMapper meetingMapper;
     private final JavaMailSender mailSender;
@@ -68,8 +67,6 @@ public class MeetingServiceImpl implements MeetingService {
     public ResponseTemplate<MeetingResponse> createMeeting(MeetingRequest request) {
 
         OfficeLocation officeLocation = officeLocationRepo.getReferenceById(request.getOfficeLocationId());
-        User userInterviewer = userRepository.getReferenceById(request.getInterviewerId());
-        User userRecruiter = userRepository.getReferenceById(request.getAssignedById());
         User userCandidate = userRepository.getReferenceById(request.getCandidateId());
 
         Meeting meeting = meetingMapper.toMeetingEntity(request);
@@ -87,6 +84,8 @@ public class MeetingServiceImpl implements MeetingService {
             request.getCandidateId()).get());
         meeting.setAssignedBy(userRepository.findById(
             request.getAssignedById()).get());
+        meeting.setAttachedCvId(resumeRepository.findById(
+            request.getAttachedCvId()).get());
         meeting.setType(InterviewType.valueOf(request.getType()));
         meeting.setMeetingLink(request.getMeetingLink());
         meeting.setStatus(MeetingStatus.valueOf(request.getStatus()));
