@@ -1,5 +1,6 @@
 package com.internship.jobportal.dto.post;
 
+import com.fasterxml.jackson.annotation.JsonProperty;
 import com.internship.jobportal.model.candidate.Resume;
 import com.internship.jobportal.model.contanst.ApplicationStatus;
 import com.internship.jobportal.model.post.JobPost;
@@ -13,8 +14,10 @@ import lombok.Setter;
 @NoArgsConstructor
 @AllArgsConstructor
 public class ApplicationRequest {
-    private JobPost jobPostId;
-    private Resume resumeId;
+    @JsonProperty("job_post_id")
+    private Long jobPostId; // JobPost
+    @JsonProperty("resume_id")
+    private Long resumeId; // Resume
     private ApplicationStatus status;
 
 }

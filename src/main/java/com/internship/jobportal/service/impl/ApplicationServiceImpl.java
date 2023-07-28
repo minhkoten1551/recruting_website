@@ -15,6 +15,7 @@ import com.internship.jobportal.repository.ApplicationRepository;
 import com.internship.jobportal.repository.JobPostRepository;
 import com.internship.jobportal.repository.ResumeRepository;
 import com.internship.jobportal.service.ApplicationService;
+import java.time.LocalDateTime;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
@@ -57,21 +58,23 @@ public class ApplicationServiceImpl implements ApplicationService {
     private ApplicationResponse from(Application application){
         return new ApplicationResponse(
             application.getId(),
-            application.getJobPost(),
-            application.getResume(),
+            application.getJobPost().getId(),
+            application.getResume().getId(), //getId
             application.getStatus()
         );
     }
 
     @Override
     public ResponseTemplate<ApplicationResponse> createApplication (ApplicationRequest request) {
-        JobPost jobPost = jobPostRepository.getReferenceById(request.getJobPostId().getId());
-        Resume resume = resumeRepository.getReferenceById(request.getResumeId().getId());
+        JobPost jobPost = jobPostRepository.getReferenceById(request.getJobPostId()); //.getId()
+
+        Resume resume = resumeRepository.getReferenceById(request.getResumeId()); //.getId()
 
         Application application = new Application();
 
         application.setResume(resume);
         application.setJobPost(jobPost);
+        application.setCreatedAt(LocalDateTime.now());
         application.setStatus(request.getStatus());
 
 

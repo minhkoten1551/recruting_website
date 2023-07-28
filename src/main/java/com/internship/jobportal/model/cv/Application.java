@@ -39,6 +39,7 @@ public class Application {
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)
     private ApplicationStatus status;
+
     public Application(JobPostResponse jobPost, ResumeDto resume) {
 
     }
