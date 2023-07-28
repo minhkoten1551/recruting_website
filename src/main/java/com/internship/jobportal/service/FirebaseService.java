@@ -13,6 +13,8 @@ public interface FirebaseService {
 
 	String generateDownloadUrl(String filePath);
 
+	String copyFileToNewLocation(String filePath, String destinationFolder);
+
 	String generateViewUrl(String filePath);
 
 	void deleteFile(String filePath);

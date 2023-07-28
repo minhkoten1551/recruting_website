@@ -7,6 +7,7 @@ import com.google.cloud.storage.Blob;
 import com.google.cloud.storage.BlobId;
 import com.google.cloud.storage.BlobInfo;
 import com.google.cloud.storage.Storage;
+import com.google.cloud.storage.Storage.CopyRequest;
 import com.google.cloud.storage.StorageException;
 import com.google.cloud.storage.StorageOptions;
 import com.internship.jobportal.exception.ResourceNotFoundException;
@@ -90,6 +91,29 @@ public class FirebaseServiceImpl implements FirebaseService {
 		long expirationTimeMillis =
 			System.currentTimeMillis() + (7 * 24 * 60 * 60 * 1000); // 1 week
 		return blob.signUrl(expirationTimeMillis, TimeUnit.MILLISECONDS).toString();
+	}
+
+	/**
+	 * This method is used to copy a file to a new location in Firebase Storage
+	 *
+	 * @param filePath          path of the file in Firebase Storage
+	 * @param destinationFolder destination folder in Firebase Storage
+	 * @return path of the copied file (including the new file name)
+	 */
+	@Override
+	public String copyFileToNewLocation(String filePath, String destinationFolder) {
+		String newFilePath = destinationFolder + generateUniqueFileName(getFileExtension(filePath));
+		BlobId sourceBlobId = BlobId.of(bucketName, filePath);
+		BlobId copiedBlobId = BlobId.of(bucketName, newFilePath);
+
+		CopyRequest copyRequest = CopyRequest.newBuilder()
+			.setSource(sourceBlobId)
+			.setTarget(copiedBlobId)
+			.build();
+
+		firebaseStorage.copy(copyRequest);
+
+		return newFilePath;
 	}
 
 	public String generateViewUrl(String filePath) {

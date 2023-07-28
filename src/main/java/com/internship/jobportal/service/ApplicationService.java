@@ -5,15 +5,18 @@ import com.internship.jobportal.dto.ResponseTemplate;
 import com.internship.jobportal.dto.post.ApplicationRequest;
 import com.internship.jobportal.dto.post.ApplicationResponse;
 import com.internship.jobportal.dto.post.ApplicationDto;
+import com.internship.jobportal.dto.post.ApplicationStatusRequest;
+import com.internship.jobportal.model.contanst.ApplicationStatus;
 import org.springframework.stereotype.Service;
 
 
 @Service
 public interface ApplicationService {
-    ResponseTemplate<ApplicationResponse> findPost(long id);
-    ResponseTemplate<ApplicationResponse> findResume(long id);
-    ResponseTemplate<ApplicationResponse> createApplication(ApplicationRequest request);
-    ApplicationDto getApplicationById(Long id);
 
-    //ApplicationDto createApplication(Long resumeId, Long jobPostId);
+    ResponseTemplate<ApplicationResponse> getApplicationById(Long id);
+    ResponseTemplate<ApplicationResponse> createApplication(ApplicationRequest request);
+
+    ResponseTemplate<ApplicationResponse> updateApplicationStatus(Long id, ApplicationStatusRequest status);
+
+    void deleteApplication(Long id);
 }
