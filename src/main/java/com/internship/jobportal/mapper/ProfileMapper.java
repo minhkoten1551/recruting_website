@@ -1,0 +1,29 @@
+package com.internship.jobportal.mapper;
+
+import com.internship.jobportal.dto.ProfileDto;
+import com.internship.jobportal.model.candidate.Profile;
+import java.util.List;
+import org.mapstruct.InjectionStrategy;
+import org.mapstruct.Mapper;
+import org.mapstruct.Mapping;
+import org.mapstruct.factory.Mappers;
+
+@Mapper(
+    componentModel = "spring",
+    injectionStrategy = InjectionStrategy.CONSTRUCTOR,
+    uses = {CandidateSkillMapper.class, EducationDetailMapper.class, ExperienceDetailMapper.class}
+)
+public interface ProfileMapper {
+
+    ProfileMapper INSTANCE = Mappers.getMapper(ProfileMapper.class);
+
+    @Mapping(target = "candidateSkills", ignore = true)
+    @Mapping(target = "educationDetails", ignore = true)
+    @Mapping(target = "experienceDetails", ignore = true)
+    Profile toProfileEntity(ProfileDto profileDto);
+
+    ProfileDto toProfileDto(Profile profile);
+
+    List<ProfileDto> toProfileDtoList(List<Profile> profileList);
+
+}
