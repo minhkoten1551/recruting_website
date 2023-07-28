@@ -82,7 +82,7 @@ public class ResumeController {
 			})
 		}
 	)
-	@PostMapping
+	@GetMapping
 	public ResponseEntity<PaginatedResponseTemplate<List<ResumeDto>>> getAllResumes(
 //		@Valid @RequestBody PaginationDto paginationDto
 			@RequestParam(defaultValue = "1") @Min(1) @Max(10000) int page,

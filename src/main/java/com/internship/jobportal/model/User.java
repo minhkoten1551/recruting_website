@@ -70,8 +70,8 @@ public class User implements UserDetails {
 
     private boolean enabled = true;
 
-    @Lob
-    private byte[] avatar;
+    @Column(name = "avatar_image_path")
+    private String avatarImagePath;
 
     @OneToMany(mappedBy = "postedBy")
     private List<JobPost> jobPosts;

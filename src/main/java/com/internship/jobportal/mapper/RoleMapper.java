@@ -10,16 +10,20 @@ import com.internship.jobportal.repository.auth.UserRepository;
 import lombok.RequiredArgsConstructor;
 import org.mapstruct.*;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Component;
 
 import java.util.List;
 import java.util.Set;
 import java.util.stream.Collectors;
 
-
-@Mapper(componentModel = "spring", uses = {PermissionMapper.class, RoleRepository.class})
-@RequiredArgsConstructor
+@Component
+@Mapper(componentModel = "spring",
+        unmappedTargetPolicy = org.mapstruct.ReportingPolicy.IGNORE,
+        uses = {PermissionMapper.class, RoleRepository.class}
+)
 public abstract class RoleMapper {
-    private RoleRepository roleRepository;
+    @Autowired
+    protected RoleRepository roleRepository;
     public abstract Role toRole(SimpleRoleDto simpleRoleDto);
 
     @Mapping(source = "name", target="roleName")
@@ -27,10 +31,10 @@ public abstract class RoleMapper {
     public abstract RoleDto toRoleDto(Role role);
 
     @IterableMapping(elementTargetType = Role.class, qualifiedByName = "nameToRole")
-    public abstract  Set<Role> roleNamesToRoles(Set<String> roles);
-
+//    @IterableMapping(elementTargetType = Role.class, expression = "nameToRole")
+    public abstract Set<Role> roleNamesToRoles(Set<String> roles, @Context RoleRepository roleRepository);
     @IterableMapping(elementTargetType = String.class, qualifiedByName = "roleToName")
-    public abstract  Set<String> rolesToNames(Set<Role> roles);
+    public abstract Set<String> rolesToNames(Set<Role> roles);
 
     @Named("toRoleDtoList")
     public List<RoleDto> toRoleDtoList(List<Role> roles){
@@ -40,9 +44,9 @@ public abstract class RoleMapper {
     }
 
     @Named("nameToRole")
-    public Role nameToRole(String roleString) {
+    public Role nameToRole(String roleString, @Context RoleRepository repository) {
         return roleRepository.findByName(roleString.toUpperCase())
-            .orElseThrow(() -> new ResourceNotFoundException("Unknown role name: " + roleString));
+                .orElseThrow(() -> new ResourceNotFoundException("Unknown role name: " + roleString));
     }
 
     @Named("roleToName")

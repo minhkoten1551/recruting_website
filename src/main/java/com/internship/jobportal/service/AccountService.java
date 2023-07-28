@@ -3,14 +3,16 @@ package com.internship.jobportal.service;
 import com.internship.jobportal.dto.ProfileDto;
 import com.internship.jobportal.dto.AccountDto;
 
+import com.internship.jobportal.dto.ResponseTemplate;
 import java.util.List;
 import java.util.Map;
+import org.springframework.web.multipart.MultipartFile;
 
 public interface AccountService {
 
     List<AccountDto> getAccounts();
 
-    public ProfileDto editProfile(String name, Map<String, Object> fields);
+     ProfileDto editProfile(String name, Map<String, Object> fields, MultipartFile avatarImage);
 
     AccountDto getAccount(Long id);
 
