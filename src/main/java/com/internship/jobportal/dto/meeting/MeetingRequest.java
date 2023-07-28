@@ -7,10 +7,13 @@ import java.time.LocalTime;
 
 import com.internship.jobportal.model.contanst.InterviewType;
 import com.internship.jobportal.model.contanst.MeetingStatus;
+import com.internship.jobportal.validator.ValidEnum;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
+
+import javax.annotation.Nullable;
 
 @Getter
 @Setter
@@ -26,9 +29,13 @@ public class MeetingRequest implements Serializable {
     private Long interviewerId;
     private Long assignedById;
     private Long candidateId;
-    private InterviewType type;
+    @ValidEnum(enumClass = InterviewType.class, message="'${validatedValue}' is not a valid value (['OFFLINE', 'ONLINE'])")
+    @Nullable
+    private String type;
     private String meetingLink;
-    private MeetingStatus status;
+    @ValidEnum(enumClass = MeetingStatus.class, message="'${validatedValue}' is not a valid value (['SCHEDULED', 'COMPLETED', 'DELETED'])")
+    @Nullable
+    private String status;
 }
 
 
