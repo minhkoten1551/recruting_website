@@ -7,10 +7,13 @@ import java.time.LocalTime;
 
 import com.internship.jobportal.model.contanst.InterviewType;
 import com.internship.jobportal.model.contanst.MeetingStatus;
+import com.internship.jobportal.validator.ValidEnum;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
+
+import javax.annotation.Nullable;
 
 @Getter
 @Setter
@@ -26,6 +29,7 @@ public class MeetingRequest implements Serializable {
     private Long interviewerId;
     private Long assignedById;
     private Long candidateId;
+    private Long attachedCvId;
     private InterviewType type;
     private String meetingLink;
     private MeetingStatus status;
