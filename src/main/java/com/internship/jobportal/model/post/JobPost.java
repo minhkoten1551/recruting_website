@@ -7,6 +7,8 @@ import java.io.Serializable;
 import java.time.LocalDateTime;
 import lombok.*;
 import org.hibernate.annotations.CreationTimestamp;
+import org.hibernate.annotations.OnDelete;
+import org.hibernate.annotations.OnDeleteAction;
 import org.hibernate.annotations.UpdateTimestamp;
 
 import java.time.LocalDate;
@@ -71,13 +73,14 @@ public class JobPost implements Serializable {
 	@UpdateTimestamp
 	private LocalDateTime updatedDate;
 
-	@ManyToMany(fetch = FetchType.LAZY, targetEntity = Tag.class)
+	@ManyToMany(cascade = {CascadeType.MERGE, CascadeType.DETACH})
 	@JoinTable(
 		name = "job_post_tag",
 		joinColumns = @JoinColumn(name = "job_post_id"),
 		inverseJoinColumns = @JoinColumn(name = "tag_id",
 			foreignKey = @ForeignKey(name = "post_tag_fk"))
 	)
+	@OnDelete(action = OnDeleteAction.CASCADE)
 	private List<Tag> tags = new ArrayList<>();
 
 	@Override
