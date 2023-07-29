@@ -105,7 +105,7 @@ public class TagServiceImpl implements TagService {
 
 	@Override
 	public boolean deleteTag(Long id) {
-		if (tagRepository.existsById(id)) {
+		if (!tagRepository.existsById(id)) {
 			throw new ResourceNotFoundException("Tag not found with id: %s".formatted(id));
 		}
 		tagRepository.deleteById(id);
@@ -114,7 +114,7 @@ public class TagServiceImpl implements TagService {
 
 	// sanitize tag names
 	public String sanitizeTagName(String tagName) {
-		return tagName.trim().toLowerCase();
+		return tagName.trim();
 	}
 
 }
