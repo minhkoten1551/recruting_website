@@ -9,6 +9,7 @@ import com.internship.jobportal.repository.auth.RoleRepository;
 import org.mapstruct.Context;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
+import org.mapstruct.Named;
 import org.springframework.context.annotation.Primary;
 
 @Primary
@@ -19,7 +20,9 @@ public interface UserMapper {
 
     User toUser(RegisterRequest request, @Context RoleRepository roleRepository);
 
+    @Named("toProfileDto")
     ProfileDto toProfileDto(User savedUser);
 
+    @Named("toProfileEmail")
     ProfileEmail toProfileEmail(User savedUser);
 }
