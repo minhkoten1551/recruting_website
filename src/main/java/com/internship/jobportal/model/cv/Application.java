@@ -38,6 +38,10 @@ public class Application {
     @JoinColumn(name = "candidate_id", referencedColumnName = "id")
     private User candidate;
 
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "resume_id", referencedColumnName = "id")
+    private Resume resume;
+
     @Enumerated(EnumType.STRING)
     @Column(name = "status", nullable = false)
     private ApplicationStatus status;
@@ -45,8 +49,8 @@ public class Application {
     @Column(name = "introduction", columnDefinition = "TEXT")
     private String introduction;
 
-    @Column(name = "resume_file_path",nullable = false, columnDefinition = "TEXT")
-    private String resumeFilePath;
+//    @Column(name = "resume_file_path",nullable = false, columnDefinition = "TEXT")
+//    private String resumeFilePath;
 
     @Column(name = "created_at", nullable = false, updatable = false)
     private LocalDateTime createdAt;

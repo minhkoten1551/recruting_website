@@ -5,8 +5,8 @@ import com.internship.jobportal.dto.ResponseTemplate;
 import com.internship.jobportal.dto.post.ApplicationRequest;
 import com.internship.jobportal.dto.post.ApplicationResponse;
 import com.internship.jobportal.dto.post.ApplicationStatusRequest;
+import com.internship.jobportal.dto.post.ApplicationStatusResponse;
 import com.internship.jobportal.exception.ErrorDetail;
-import com.internship.jobportal.model.contanst.ApplicationStatus;
 import com.internship.jobportal.service.ApplicationService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
@@ -16,7 +16,12 @@ import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import jakarta.validation.Valid;
+import jakarta.validation.constraints.Max;
+import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.Pattern;
+import jakarta.validation.constraints.Pattern.Flag;
+import jakarta.validation.constraints.Size;
+import java.util.List;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
@@ -87,7 +92,7 @@ public class ApplicationController {
 				})
 		})
 	@PutMapping("/{id}")
-	public ResponseEntity<ResponseTemplate<ApplicationResponse>> updateApplicationStatus(
+	public ResponseEntity<ResponseTemplate<ApplicationStatusResponse>> updateApplicationStatus(
 		@Parameter(description = "Application ID", required = true) @PathVariable Long id,
 		@RequestBody @Valid ApplicationStatusRequest status
 	) {
@@ -109,5 +114,41 @@ public class ApplicationController {
 	) {
 		applicationService.deleteApplication(id);
 		return ResponseEntity.ok("Successfully deleted application");
+	}
+
+	@GetMapping("/candidate/{candidateId}")
+	public ResponseEntity<PaginatedResponseTemplate<List<ApplicationResponse>>> getApplicationsByCandidateId(
+		@PathVariable Long candidateId,
+		// Job post title
+		@RequestParam(required = false)
+		@Size(max = 100, message = "Title length must be less than or equal to 100 characters")
+		String title,
+		// Application status
+		@RequestParam(required = false)
+		@Pattern(regexp = "NEW|REVIEWED|IN_PROGRESS|REJECTED|HIRED", flags = Flag.CASE_INSENSITIVE, message = "Invalid status value. Status must be one of 'NEW', 'REVIEWED', 'IN_PROGRESS', 'REJECTED', or 'HIRED'")
+		String status,
+		// pagination
+		@RequestParam(defaultValue = "1") @Min(1) @Max(1000) int page,
+		@RequestParam(defaultValue = "10") @Min(1) @Max(100) int size
+	) {
+		return ResponseEntity.ok(applicationService.getApplicationsByCandidateId(candidateId, title, status, page, size));
+	}
+
+	@GetMapping("/job-post/{jobPostId}")
+	public ResponseEntity<PaginatedResponseTemplate<List<ApplicationResponse>>> getApplicationsByJobPostId(
+		@PathVariable Long jobPostId,
+		// Job post title
+		@RequestParam(required = false)
+		@Size(max = 100, message = "Title length must be less than or equal to 100 characters")
+		String title,
+		// Application status
+		@RequestParam(required = false)
+		@Pattern(regexp = "NEW|REVIEWED|IN_PROGRESS|REJECTED|HIRED", flags = Flag.CASE_INSENSITIVE, message = "Invalid status value. Status must be one of 'NEW', 'REVIEWED', 'IN_PROGRESS', 'REJECTED', or 'HIRED'")
+		String status,
+		// pagination
+		@RequestParam(defaultValue = "1") @Min(1) @Max(1000) int page,
+		@RequestParam(defaultValue = "10") @Min(1) @Max(100) int size
+	) {
+		return ResponseEntity.ok(applicationService.getApplicationsByJobPostId(jobPostId, title, status, page, size));
 	}
 }

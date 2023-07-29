@@ -1,12 +1,18 @@
 package com.internship.jobportal.service.impl;
 
+import com.internship.jobportal.dto.PaginatedResponseTemplate;
+import com.internship.jobportal.dto.ProfileDto;
 import com.internship.jobportal.dto.ResponseTemplate;
+import com.internship.jobportal.dto.candidate.ResumeDto;
 import com.internship.jobportal.dto.post.ApplicationRequest;
 import com.internship.jobportal.dto.post.ApplicationResponse;
 import com.internship.jobportal.dto.post.ApplicationDto;
 import com.internship.jobportal.dto.post.ApplicationStatusRequest;
+import com.internship.jobportal.dto.post.ApplicationStatusResponse;
 import com.internship.jobportal.exception.ResourceNotFoundException;
 import com.internship.jobportal.mapper.ApplicationMapper;
+import com.internship.jobportal.mapper.ResumeMapper;
+import com.internship.jobportal.mapper.UserMapper;
 import com.internship.jobportal.model.User;
 import com.internship.jobportal.model.candidate.Resume;
 import com.internship.jobportal.model.contanst.ApplicationStatus;
@@ -15,10 +21,17 @@ import com.internship.jobportal.model.post.JobPost;
 import com.internship.jobportal.repository.ApplicationRepository;
 import com.internship.jobportal.repository.JobPostRepository;
 import com.internship.jobportal.repository.ResumeRepository;
+import com.internship.jobportal.repository.auth.UserRepository;
 import com.internship.jobportal.service.ApplicationService;
+import com.internship.jobportal.service.CloudinaryService;
 import com.internship.jobportal.service.FirebaseService;
 import java.time.LocalDateTime;
+import java.util.List;
+import java.util.stream.Collectors;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.jpa.domain.Specification;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
@@ -30,12 +43,15 @@ public class ApplicationServiceImpl implements ApplicationService {
 
 	private final static String APPLIED_RESUME_FOLDER = "applied-resume/";
 
+	private final UserRepository userRepository;
 	private final ApplicationRepository applicationRepository;
 	private final JobPostRepository jobPostRepository;
 	private final ResumeRepository resumeRepository;
 	private final ApplicationMapper applicationMapper;
+	private final UserMapper userMapper;
+	private final ResumeMapper resumeMapper;
 	private final FirebaseService firebaseService;
-
+	private final CloudinaryService cloudinaryService;
 
 //	public ResponseTemplate<ApplicationResponse> findResume(long id) {
 //		var find = from(
@@ -99,14 +115,10 @@ public class ApplicationServiceImpl implements ApplicationService {
 		Application application = applicationMapper.requestToApplication(request);
 		application.setJobPost(jobPost);
 		application.setIntroduction(request.getIntroduction());
-		// create a copy of resume that is used for applying job
-		String copiedFilePath = firebaseService.copyFileToNewLocation(resume.getFilePath(),
-			APPLIED_RESUME_FOLDER);
-		application.setResumeFilePath(copiedFilePath);
-
+		// set resume
+		application.setResume(resume);
 		// set the current user as the candidate
 		application.setCandidate(user);
-
 		// set the status of application to NEW (default)
 		application.setStatus(ApplicationStatus.NEW);
 		// set the created and updated time
@@ -117,10 +129,17 @@ public class ApplicationServiceImpl implements ApplicationService {
 		// map to response
 		ApplicationResponse applicationResponse = applicationMapper
 			.applicationToResponse(savedApplication);
-		applicationResponse.setCandidateId(savedApplication.getCandidate().getId());
 		applicationResponse.setJobPostId(savedApplication.getJobPost().getId());
-		applicationResponse.setResumeUrl(firebaseService.generateDownloadUrl(
-			savedApplication.getResumeFilePath()));
+		// set candidate
+		ProfileDto profileDto = userMapper.toProfileDto(user);
+		profileDto.setAvatarImageUrl(cloudinaryService
+			.getTransformedImageUrl(user.getAvatarImagePath(), 200, 200));
+		applicationResponse.setCandidate(profileDto);
+		// set resume
+		ResumeDto resumeDto = resumeMapper.toResumeDto(savedApplication.getResume());
+		resumeDto.setViewUrl(firebaseService
+			.generateDownloadUrl(savedApplication.getResume().getFilePath()));
+		applicationResponse.setResume(resumeDto);
 
 		return ResponseTemplate.<ApplicationResponse>builder()
 			.code(HttpStatus.CREATED.value())
@@ -138,11 +157,17 @@ public class ApplicationServiceImpl implements ApplicationService {
 		// map to response
 		ApplicationResponse applicationResponse = applicationMapper
 			.applicationToResponse(application);
-		applicationResponse.setCandidateId(application.getCandidate().getId());
 		applicationResponse.setJobPostId(application.getJobPost().getId());
-		applicationResponse.setResumeUrl(firebaseService.generateDownloadUrl(
-			application.getResumeFilePath()
-		));
+		// set candidate
+		ProfileDto profileDto = userMapper.toProfileDto(application.getCandidate());
+		profileDto.setAvatarImageUrl(cloudinaryService
+			.getTransformedImageUrl(application.getCandidate().getAvatarImagePath(), 200, 200));
+		applicationResponse.setCandidate(profileDto);
+		// set resume
+		ResumeDto resumeDto = resumeMapper.toResumeDto(application.getResume());
+		resumeDto.setViewUrl(firebaseService
+			.generateDownloadUrl(application.getResume().getFilePath()));
+		applicationResponse.setResume(resumeDto);
 
 		return ResponseTemplate.<ApplicationResponse>builder()
 			.code(HttpStatus.OK.value())
@@ -152,7 +177,132 @@ public class ApplicationServiceImpl implements ApplicationService {
 	}
 
 	@Override
-	public ResponseTemplate<ApplicationResponse> updateApplicationStatus(Long id, ApplicationStatusRequest status) {
+	public PaginatedResponseTemplate<List<ApplicationResponse>> getApplicationsByCandidateId(
+		Long candidateId, String title, String status, int page, int size) {
+		if (!userRepository.existsById(candidateId)) {
+			throw new ResourceNotFoundException(
+				"Candidate not found with id: %s".formatted(candidateId)
+			);
+		}
+		Specification<Application> specification = Specification.where(null);
+		specification = specification.and((root, query, criteriaBuilder) -> criteriaBuilder
+			.equal(root.get("candidate").get("id"), candidateId));
+
+		if (title != null && !title.isBlank()) {
+			specification = specification.and((root, query, criteriaBuilder) -> criteriaBuilder
+				.like(criteriaBuilder.lower(root.get("resume").get("resumeName")),
+					"%%%s%%".formatted(title.toLowerCase())));
+		}
+
+		if (status != null && !status.isBlank()) {
+			specification = specification.and((root, query, criteriaBuilder) -> criteriaBuilder
+				.equal(root.get("status"), ApplicationStatus.valueOf(status.toUpperCase())));
+		}
+
+		PageRequest pageRequest = PageRequest.of(page - 1, size);
+		Page<Application> applications = applicationRepository
+			.findAll(specification, pageRequest);
+
+		List<ApplicationResponse> applicationResponseList = applications.stream()
+			.map(
+				// map each application to response and set resume url
+				application -> {
+					ApplicationResponse applicationResponse = applicationMapper
+						.applicationToResponse(application);
+					ProfileDto profileDto = userMapper
+						.toProfileDto(application.getCandidate());
+					profileDto.setAvatarImageUrl(
+						cloudinaryService.getTransformedImageUrl(
+							application.getCandidate().getAvatarImagePath(), 200, 200));
+					applicationResponse.setCandidate(profileDto);
+					applicationResponse.setJobPostId(application.getJobPost().getId());
+					// set resume
+					ResumeDto resumeDto = resumeMapper
+						.toResumeDto(application.getResume());
+					resumeDto.setViewUrl(firebaseService
+						.generateDownloadUrl(application.getResume().getFilePath()));
+					applicationResponse.setResume(resumeDto);
+					return applicationResponse;
+				}
+			)
+			.toList();
+
+		return PaginatedResponseTemplate.<List<ApplicationResponse>>builder()
+			.code(HttpStatus.OK.value())
+			.message("Successfully found")
+			.data(applicationResponseList)
+			.pageNumber(page)
+			.pageSize(size)
+			.totalPages(applications.getTotalPages())
+			.totalElements(applications.getTotalElements())
+			.build();
+	}
+
+	@Override
+	public PaginatedResponseTemplate<List<ApplicationResponse>> getApplicationsByJobPostId(
+		Long jobPostId, String title, String status, int page, int size) {
+		if (!jobPostRepository.existsById(jobPostId)) {
+			throw new ResourceNotFoundException(
+				"JobPost not found with id: %s".formatted(jobPostId)
+			);
+		}
+		Specification<Application> specification = Specification.where(null);
+		specification = specification.and((root, query, criteriaBuilder) -> criteriaBuilder
+			.equal(root.get("jobPost").get("id"), jobPostId));
+
+		if (title != null && !title.isBlank()) {
+			specification = specification.and((root, query, criteriaBuilder) -> criteriaBuilder
+				.like(criteriaBuilder.lower(root.get("resume").get("resumeName")),
+					"%%%s%%".formatted(title.toLowerCase())));
+		}
+
+		if (status != null && !status.isBlank()) {
+			specification = specification.and((root, query, criteriaBuilder) -> criteriaBuilder
+				.equal(root.get("status"), ApplicationStatus.valueOf(status.toUpperCase())));
+		}
+
+		PageRequest pageRequest = PageRequest.of(page - 1, size);
+
+		Page<Application> applications = applicationRepository
+			.findAll(specification, pageRequest);
+
+		List<ApplicationResponse> applicationResponseList = applications.stream()
+			.map(
+				// map each application to response and set resume url
+				application -> {
+					ApplicationResponse applicationResponse = applicationMapper
+						.applicationToResponse(application);
+					ProfileDto profileDto = userMapper
+						.toProfileDto(application.getCandidate());
+					profileDto.setAvatarImageUrl(
+						cloudinaryService.getTransformedImageUrl(
+							application.getCandidate().getAvatarImagePath(), 200, 200));
+					applicationResponse.setCandidate(profileDto);
+					applicationResponse.setJobPostId(application.getJobPost().getId());
+					ResumeDto resumeDto = resumeMapper
+						.toResumeDto(application.getResume());
+					resumeDto.setViewUrl(firebaseService
+						.generateDownloadUrl(application.getResume().getFilePath()));
+					applicationResponse.setResume(resumeDto);
+					return applicationResponse;
+				}
+			)
+			.toList();
+
+		return PaginatedResponseTemplate.<List<ApplicationResponse>>builder()
+			.code(HttpStatus.OK.value())
+			.message("Successfully found")
+			.data(applicationResponseList)
+			.pageNumber(page)
+			.pageSize(size)
+			.totalPages(applications.getTotalPages())
+			.totalElements(applications.getTotalElements())
+			.build();
+	}
+
+	@Override
+	public ResponseTemplate<ApplicationStatusResponse> updateApplicationStatus(Long id,
+		ApplicationStatusRequest status) {
 		Application application = applicationRepository.findById(id)
 			.orElseThrow(() -> new ResourceNotFoundException(
 				"Application not found with id: %s".formatted(id)
@@ -163,18 +313,16 @@ public class ApplicationServiceImpl implements ApplicationService {
 		// save the application to database
 		Application savedApplication = applicationRepository.save(application);
 		// map to response
-		ApplicationResponse applicationResponse = applicationMapper
-			.applicationToResponse(savedApplication);
-		applicationResponse.setCandidateId(savedApplication.getCandidate().getId());
-		applicationResponse.setJobPostId(savedApplication.getJobPost().getId());
-		applicationResponse.setResumeUrl(firebaseService.generateDownloadUrl(
-			savedApplication.getResumeFilePath()
-		));
+		ApplicationStatusResponse statusResponse = applicationMapper
+			.applicationToStatusResponse(savedApplication);
+		statusResponse.setJobPostId(savedApplication.getJobPost().getId());
+		statusResponse.setCandidateId(savedApplication.getCandidate().getId());
+		statusResponse.setResumeId(savedApplication.getResume().getId());
 
-		return ResponseTemplate.<ApplicationResponse>builder()
+		return ResponseTemplate.<ApplicationStatusResponse>builder()
 			.code(HttpStatus.OK.value())
 			.messages("Successfully updated the status")
-			.data(applicationResponse)
+			.data(statusResponse)
 			.build();
 	}
 
@@ -184,8 +332,6 @@ public class ApplicationServiceImpl implements ApplicationService {
 			.orElseThrow(() -> new ResourceNotFoundException(
 				"Application not found with id: %s".formatted(id)
 			));
-		// delete the resume file from firebase storage
-		firebaseService.deleteFile(application.getResumeFilePath());
 		// delete the application from database
 		applicationRepository.deleteById(application.getId());
 	}
