@@ -17,11 +17,8 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 @Configuration
 @RequiredArgsConstructor
 public class AppConfig {
-
     private final UserRepository userRepository;
 
-//    @Value("${application.security.default-user.admin}")
-//    private String defaultAdmin;
     @Bean
     public UserDetailsService userDetailsService() {
         return (email) -> userRepository.findByEmailOrUsername(email, email)
@@ -40,7 +37,7 @@ public class AppConfig {
     @Bean
     public AuthenticationManager authenticationManager(AuthenticationConfiguration config)
             throws Exception {
-        return config.getAuthenticationManager(); // use default one from the Spring security
+        return config.getAuthenticationManager();
     }
 
     @Bean
@@ -48,14 +45,4 @@ public class AppConfig {
         return new BCryptPasswordEncoder();
     }
 
-//    @Bean
-//    public CommandLineRunner defaultAccounts(
-//            AuthenticationService authService
-//    ) {
-//        return args -> {
-//            ObjectMapper objectMapper = new ObjectMapper();
-//            RegisterRequest registerRequest = objectMapper.readValue(defaultAdmin, RegisterRequest.class);
-//            System.out.println("Candidate: " + authService.register(registerRequest).getToken());
-//        };
-//    }
 }

@@ -1,0 +1,63 @@
+package com.internship.jobportal.controller;
+
+import com.internship.jobportal.dto.AccountDto;
+import com.internship.jobportal.dto.ResponseTemplate;
+import com.internship.jobportal.dto.auth.AuthenticationResponse;
+import com.internship.jobportal.dto.auth.RegisterRequest;
+import com.internship.jobportal.service.AccountService;
+import com.internship.jobportal.service.AuthenticationService;
+import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.validation.Valid;
+import lombok.RequiredArgsConstructor;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
+
+@RestController
+@RequestMapping("/api/v1/accounts")
+@Tag(
+        name = "Account API",
+        description = "Admin can use this endpoints to carry out any CRUD operations involving accounts in the system."
+)
+@RequiredArgsConstructor
+public class AccountController {
+    private final AuthenticationService authService;
+    private final AccountService accountService;
+
+
+    @PostMapping
+    public ResponseEntity<ResponseTemplate<AuthenticationResponse>> createInternalAcc(
+            @Valid @RequestBody RegisterRequest request
+    ) {
+        return ResponseEntity.status(HttpStatus.CREATED)
+                .body(authService.register(request, true));
+    }
+
+    @GetMapping
+    public ResponseEntity<List<AccountDto>> getAccounts() {
+        return ResponseEntity.ok(accountService.getAccounts());
+    }
+
+
+    @GetMapping("/{id}")
+    public ResponseEntity<ResponseTemplate<AccountDto>> findAccount(@PathVariable("id") Long id) {
+        AccountDto savedUser = accountService.getAccount(id);
+        var result = ResponseTemplate.<AccountDto>builder()
+                .data(savedUser)
+                .messages("Retrieved Successfully")
+                .code(HttpStatus.OK.value())
+                .build();
+        return ResponseEntity.ok(result);
+    }
+
+    @DeleteMapping("/{id}")
+    public ResponseEntity<ResponseTemplate<String>> deleteAccount(@PathVariable("id") Long id) {
+        accountService.deleteAccount(id);
+        return ResponseEntity.ok(ResponseTemplate.<String>builder()
+                .code(HttpStatus.OK.value())
+                .messages("Account Deleted")
+                .build());
+    }
+}

@@ -3,12 +3,15 @@ spring:
     url: ${application.database.connection-string}
     username: ${application.database.username}
     password: ${application.database.password}
+
   jpa:
     hibernate:
-      ddl-auto: create-drop
+      ddl-auto: update
     show-sql: true
     properties:
       hibernate:
         format_sql: true
 server:
   port: 3000
+
+  #jdbc:postgresql://localhost:5432/postgres

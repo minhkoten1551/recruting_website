@@ -1,70 +1,102 @@
 package com.internship.jobportal.model.meeting;
 
+import com.internship.jobportal.model.User;
+import com.internship.jobportal.model.candidate.Resume;
+import com.internship.jobportal.model.contanst.InterviewType;
+import com.internship.jobportal.model.contanst.MeetingStatus;
+import com.internship.jobportal.model.post.OfficeLocation;
 import jakarta.persistence.*;
 
-import java.util.Date;
-import java.util.List;
+import java.io.Serializable;
+import java.time.LocalDate;
+import java.time.LocalTime;
+import java.util.Objects;
 
+import lombok.AllArgsConstructor;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
+
+@Getter
+@Setter
+@NoArgsConstructor
+@AllArgsConstructor
 @Entity
-public class Meeting {
+@Table(name = "meetings")
+public class Meeting implements Serializable {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private long id;
+    @Column(name = "id", updatable = false)
+    private Long id;
 
-    @Column(nullable = false)
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "meeting_location_id", referencedColumnName = "id")
+    private OfficeLocation officeLocation;
+
+    @Column(name = "meeting_title")
     private String title;
 
+    @Column(name = "date")
+    private LocalDate date;
+
+    @Column(name = "position")
+    private String position;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "interviewer_id", referencedColumnName = "id")
+    private User interviewer;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "assigned_by_recruiter_id", referencedColumnName = "id")
+    private User assignedBy;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "candidate_id", referencedColumnName = "id")
+    private User candidate;
+
+    @Column(name = "start_hour")
+    private LocalTime startHour;
+
+    @Column(name = "end_hour")
+    private LocalTime endHour;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "resume_id", referencedColumnName = "id")
+    private Resume attachedCvId;
+
+    @Enumerated(EnumType.STRING)
     @Column(nullable = false)
-    private Date time;
+    private InterviewType type;
 
-    private String description;
+    @Column(name = "link")
+    private String meetingLink;
 
-    @OneToMany(mappedBy = "meeting")
-    List<UserMeeting> userMeetingStatus;
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false)
+    private MeetingStatus status;
 
-    public Meeting(){}
-
-    public Meeting(long id, String title, Date time, String description, List<UserMeeting> userMeetingStatus){
-        super();
-        this.id=id;
-        this.title=title;
-        this.time=time;
-        this.description=description;
-        this.userMeetingStatus=userMeetingStatus;
+    @Override
+    public int hashCode() {
+        return Objects.hash(id, officeLocation, title, date, position,
+            interviewer, assignedBy, candidate, startHour, endHour, attachedCvId, type, meetingLink,  status);
     }
 
-    public Long getId(){
-        return id;
-    }
-    public void setId(long id){
-        this.id=id;
-    }
-
-    public String getTitle(){
-        return title;
-    }
-    public void setTitle(String title){
-        this.title=title;
-    }
-
-    public Date getTime(){
-        return time;
-    }
-    public void setTime(Date time){
-        this.time=time;
-    }
-
-    public String getDescription(){
-        return description;
-    }
-    public void setDescription(String description){
-        this.description=description;
-    }
-
-    public List<UserMeeting> getUserMeetingStatus(){
-        return userMeetingStatus;
-    }
-    public void setUserMeetingStatus(List<UserMeeting> userMeetingStatus){
-        this.userMeetingStatus=userMeetingStatus;
+    @Override
+    public String toString() {
+        return "Meeting {" +
+            "id=" + id +
+            ", officeLocation=" + officeLocation +
+            ", title=" + title +
+            ", time=" + date +
+            ", position=" + position +
+            ", interviewer=" + interviewer +
+            ", assigned_by=" + assignedBy +
+            ", candidate=" + candidate +
+            ", startHour=" + startHour +
+            ", endHour=" + endHour +
+            ", attachedCvId=" + attachedCvId +
+            ", type=" + type +
+            ", meetingLink=" + meetingLink +
+            ", status=" + status + "}";
     }
 }

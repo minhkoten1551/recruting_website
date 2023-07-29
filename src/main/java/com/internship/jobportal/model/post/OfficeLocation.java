@@ -1,13 +1,13 @@
 package com.internship.jobportal.model.post;
 
 import jakarta.persistence.*;
-import java.io.Serializable;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
-
-import java.util.Objects;
 import lombok.Setter;
+
+import java.io.Serializable;
+import java.util.Objects;
 
 @Entity
 @Table(name = "office_location")
@@ -18,12 +18,8 @@ import lombok.Setter;
 public class OfficeLocation implements Serializable {
 
     @Id
-    @SequenceGenerator(
-        name = "office_location_id_seq",
-        sequenceName = "office_location_id_seq",
-        allocationSize = 1
-    )
-    @GeneratedValue(strategy = GenerationType.IDENTITY, generator = "office_location_id_seq")
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+
     private Long id;
     private String officeName;
     private String street;

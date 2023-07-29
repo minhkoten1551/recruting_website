@@ -1,6 +1,7 @@
 package com.internship.jobportal;
 
 <<<<<<< HEAD
+<<<<<<< HEAD
 //import com.internship.jobportal.model.Account;
 import com.internship.jobportal.model.User;
 import com.internship.jobportal.model.auth.Permission;
@@ -31,10 +32,17 @@ import org.springframework.context.annotation.FilterType;
 =======
 import io.swagger.v3.oas.annotations.OpenAPIDefinition;
 import io.swagger.v3.oas.annotations.info.Info;
+=======
+import com.google.firebase.database.annotations.NotNull;
+>>>>>>> 192277a0e67e0c7855a5dad644225a485a151bef
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
+import org.springframework.context.annotation.Bean;
+import org.springframework.web.servlet.config.annotation.CorsRegistry;
+import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
 
 @SpringBootApplication
+<<<<<<< HEAD
 @OpenAPIDefinition(
     info = @Info(
         title = "Job Portal REST API Documentation",
@@ -43,12 +51,15 @@ import org.springframework.boot.autoconfigure.SpringBootApplication;
     )
 >>>>>>> 5bddaf407533268bed19818ebdcf097cb61fff02
 )
+=======
+>>>>>>> 192277a0e67e0c7855a5dad644225a485a151bef
 public class JobPortalApplication {
 
     public static void main(String[] args) {
         SpringApplication.run(JobPortalApplication.class, args);
     }
 
+<<<<<<< HEAD
 <<<<<<< HEAD
 @Bean
 CommandLineRunner runner(UserRepository repo, RoleRepository roleRepo) {
@@ -90,5 +101,18 @@ CommandLineRunner runner(UserRepository repo, RoleRepository roleRepo) {
 }
 =======
 >>>>>>> 5bddaf407533268bed19818ebdcf097cb61fff02
+=======
+    @Bean
+    public WebMvcConfigurer corsConfigurer(){
+        return new WebMvcConfigurer() {
+            @Override
+            public void addCorsMappings(@NotNull CorsRegistry registry) {
+                registry.addMapping("/**")
+                        .allowedOrigins("*")
+                        .allowedMethods("HEAD", "GET", "PUT", "POST", "DELETE", "PATCH");
+            }
+        };
+    }
+>>>>>>> 192277a0e67e0c7855a5dad644225a485a151bef
 }
 

@@ -51,25 +51,60 @@ spring:
         format_sql: false
 =======
 spring:
+  data:
+    elasticsearch:
+      rest:
+        host-and-port: localhost:9200
+        username: elastic
+        password: nghtaiminh2000
+      repositories:
+        enabled: true
+  mail:
+    host: smtp.gmail.com
+    port: 587
+    username: phongvugia17@gmail.com
+    password: pxgyslgcazphqopv
+    properties:
+      mail:
+        smtp:
+          auth: true
+          starttls.enable: true
+
+
+
   config:
     import: application-credentials.yml
   profiles:
     active: '@spring.profiles.activate@'
   application:
     name: Online Job Portal
+    version: 0.0.1
   datasource:
     driver-class-name: org.postgresql.Driver
   jpa:
     database: postgresql
     database-platform: org.hibernate.dialect.PostgreSQLDialect
-springdoc:
-  swagger-ui:
-    path: /swagger-ui.html
-    default-models-expand-depth: 1
 log4j:
   rootLogger: DEBUG, console
 
 firebase:
   bucket-name: recruitmentmanagement-218f3.appspot.com
+<<<<<<< HEAD
   private-key-path: src/main/resources/firebase-private-key.json
 >>>>>>> 5bddaf407533268bed19818ebdcf097cb61fff02
+=======
+  private-key-path: firebase-private-key.json
+
+cloudinary:
+  cloud-name: duvtxt4er
+  api-key: 417292468218635
+  api-secret: nF3w-T3t2S3caaJhpcAPhVxIsdc
+
+springdoc:
+  default-consumes-media-type: application/json
+  default-produces-media-type: application/json
+  cache:
+    disabled: false
+  swagger-ui:
+    use-root-path: true
+>>>>>>> 192277a0e67e0c7855a5dad644225a485a151bef

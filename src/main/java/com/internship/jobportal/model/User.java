@@ -3,35 +3,30 @@ package com.internship.jobportal.model;
 import com.internship.jobportal.model.auth.Role;
 import com.internship.jobportal.model.auth.Token;
 import com.internship.jobportal.model.contanst.Gender;
-import com.internship.jobportal.model.meeting.UserMeeting;
 import com.internship.jobportal.model.post.JobPost;
 import jakarta.persistence.*;
-import lombok.AllArgsConstructor;
-import lombok.Builder;
-import lombok.Data;
-import lombok.NoArgsConstructor;
+import lombok.*;
 import org.hibernate.annotations.CreationTimestamp;
 import org.hibernate.annotations.UpdateTimestamp;
+import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.userdetails.UserDetails;
 
 import java.time.LocalDate;
-import java.util.ArrayList;
-import java.util.Collection;
-import java.util.List;
-import java.util.Set;
-import java.util.stream.Collectors;
+import java.time.LocalDateTime;
+import java.util.*;
 
 @Entity
-@Data
+@Getter
+@Setter
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder
 @Table(name = "account")
 public class User implements UserDetails {
     @Id
-    @GeneratedValue(strategy = GenerationType.SEQUENCE)
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 <<<<<<< HEAD
     private boolean active;
@@ -45,7 +40,6 @@ public class User implements UserDetails {
     private String password;
 
     @Enumerated(EnumType.STRING)
-    @Column(nullable = false)
     private Gender gender;
 
     @Column(name = "phone_number")
@@ -54,12 +48,13 @@ public class User implements UserDetails {
     @Column(nullable = false, unique = true)
     private String email;
 
-    @Column(name = "first_name", nullable = false)
+    @Column(name = "first_name")
     private String firstName;
 
-    @Column(name = "last_name", nullable = false)
+    @Column(name = "last_name")
     private String lastName;
 
+    private LocalDate dob;
 
     // Optional fields----------------------------------------------------------------
     @Column(name = "email_notfi_enabled")
@@ -79,8 +74,8 @@ public class User implements UserDetails {
 
     private boolean enabled = true;
 
-    @Lob
-    private byte[] avatar;
+    @Column(name = "avatar_image_path")
+    private String avatarImagePath;
 
     @OneToMany(mappedBy = "postedBy")
     private List<JobPost> jobPosts;
@@ -92,15 +87,16 @@ public class User implements UserDetails {
 
     // Authorization information of the account---------------------------------------------
     @ManyToMany(
-            fetch = FetchType.EAGER,
-            cascade = CascadeType.ALL)
+        fetch = FetchType.EAGER,
+        cascade = CascadeType.MERGE)
     @JoinTable(
-            name = "users_roles",
-            joinColumns = @JoinColumn(name = "_user", referencedColumnName = "id"),
-            inverseJoinColumns = @JoinColumn(name = "_role", referencedColumnName = "id")
+        name = "user_role",
+        joinColumns = @JoinColumn(name = "_user", referencedColumnName = "id"),
+        inverseJoinColumns = @JoinColumn(name = "_role", referencedColumnName = "id")
     )
     private Set<Role> roles;
 
+<<<<<<< HEAD
     @OneToMany(mappedBy = "user")
     List<UserMeeting> userMeetingStatus;
 <<<<<<< HEAD
@@ -108,17 +104,26 @@ public class User implements UserDetails {
 =======
 >>>>>>> 5bddaf407533268bed19818ebdcf097cb61fff02
 
+=======
+>>>>>>> 192277a0e67e0c7855a5dad644225a485a151bef
     // UserDetails implementations--------------------------------------------------------------
     @Override
     public Collection<? extends GrantedAuthority> getAuthorities() {
-        return roles.stream()
-                .map(role -> new SimpleGrantedAuthority(role.getName()))
-                .collect(Collectors.toList());
+        var authorities = new ArrayList<SimpleGrantedAuthority>();
+        for(var role : roles){
+            authorities.add(new SimpleGrantedAuthority("ROLE_" + role.getName()));
+            role.getPermissions().forEach(
+                permission -> {
+                    authorities.add(new SimpleGrantedAuthority(permission.getCode()));
+                }
+            );
+        }
+        return authorities;
     }
 
     @Override
     public String getUsername() {
-        return this.email;
+        return this.username;
     }
 
     @Override

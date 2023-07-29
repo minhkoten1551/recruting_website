@@ -5,6 +5,10 @@ spring:
     password: ${application.database.password}
   jpa:
     hibernate:
-      ddl-auto: update
+      ddl-auto: create-drop
 server:
   port: 3000
+
+log4j:
+  logger:
+    org.spring.framework.security: DEBUG

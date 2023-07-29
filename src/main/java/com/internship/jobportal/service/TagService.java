@@ -1,20 +1,22 @@
 package com.internship.jobportal.service;
 
+import com.internship.jobportal.dto.PaginatedResponseTemplate;
+import com.internship.jobportal.dto.ResponseTemplate;
 import com.internship.jobportal.dto.TagDto;
-import org.springframework.stereotype.Service;
 
 import java.util.List;
 
-@Service
 public interface TagService {
 
-  List<TagDto> getTags();
+	PaginatedResponseTemplate<List<TagDto>> getTags(int page, int size);
 
-  TagDto getTagById(Long id);
+	ResponseTemplate<TagDto> getTagById(Long id);
 
-  List<TagDto> getTagsByIds(List<Long> ids);
+	List<TagDto> getTagsByIds(List<Long> ids);
 
-  List<TagDto> getTagsByName(String name);
+	PaginatedResponseTemplate<List<TagDto>> getTagsByName(String name, int page, int size);
 
-  TagDto createTagByName(String name);
+	TagDto createTag(TagDto tag);
+
+	boolean deleteTag(Long id);
 }
