@@ -116,6 +116,20 @@ public class ApplicationController {
 		return ResponseEntity.ok("Successfully deleted application");
 	}
 
+	@Operation(summary = "Get applications by candidate id", description = "Get applications by candidate id",
+		parameters = {
+			@Parameter(name = "candidateId", description = "Candidate ID", required = true),
+			@Parameter(name = "title", description = "Resume title"),
+			@Parameter(name = "status", description = "Application status (NEW, REVIEWED, IN_PROGRESS, REJECTED, HIRED)"),
+			@Parameter(name = "page", description = "Page number"),
+			@Parameter(name = "size", description = "Number of items per page")
+		},
+		responses = {
+			@ApiResponse(responseCode = "200", description = "Successfully retrieved applications by candidate id, the data field of the response contains a PaginatedResponseTemplate object",
+				content = {
+					@Content(mediaType = "application/json", schema = @Schema(implementation = PaginatedResponseTemplate.class)),
+				})
+		})
 	@GetMapping("/candidate/{candidateId}")
 	public ResponseEntity<PaginatedResponseTemplate<List<ApplicationResponse>>> getApplicationsByCandidateId(
 		@PathVariable Long candidateId,
@@ -134,6 +148,20 @@ public class ApplicationController {
 		return ResponseEntity.ok(applicationService.getApplicationsByCandidateId(candidateId, title, status, page, size));
 	}
 
+	@Operation(summary = "Get applications by job post id", description = "Get applications by job post id",
+		parameters = {
+			@Parameter(name = "jobPostId", description = "Job post ID", required = true),
+			@Parameter(name = "title", description = "Resume title"),
+			@Parameter(name = "status", description = "Application status (NEW, REVIEWED, IN_PROGRESS, REJECTED, HIRED)"),
+			@Parameter(name = "page", description = "Page number"),
+			@Parameter(name = "size", description = "Number of items per page")
+		},
+		responses = {
+			@ApiResponse(responseCode = "200", description = "Successfully retrieved applications by job post id, the data field of the response contains a PaginatedResponseTemplate object",
+				content = {
+					@Content(mediaType = "application/json", schema = @Schema(implementation = PaginatedResponseTemplate.class)),
+				})
+		})
 	@GetMapping("/job-post/{jobPostId}")
 	public ResponseEntity<PaginatedResponseTemplate<List<ApplicationResponse>>> getApplicationsByJobPostId(
 		@PathVariable Long jobPostId,
