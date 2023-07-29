@@ -73,7 +73,7 @@ public class JobPost implements Serializable {
 	@UpdateTimestamp
 	private LocalDateTime updatedDate;
 
-	@ManyToMany(cascade = {CascadeType.MERGE, CascadeType.DETACH})
+	@ManyToMany(fetch = FetchType.LAZY, targetEntity = Tag.class, cascade = {CascadeType.MERGE, CascadeType.DETACH})
 	@JoinTable(
 		name = "job_post_tag",
 		joinColumns = @JoinColumn(name = "job_post_id"),
