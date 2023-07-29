@@ -1,5 +1,6 @@
 package com.internship.jobportal.service;
 
+import com.internship.jobportal.dto.meeting.MeetingQuestionResponse;
 import com.internship.jobportal.dto.meeting.MeetingRequest;
 import com.internship.jobportal.dto.meeting.MeetingResponse;
 import com.internship.jobportal.dto.ResponseTemplate;
@@ -33,6 +34,9 @@ public interface MeetingService {
     ResponseTemplate<List<MeetingResponse>> getMeetingByInterviewerId(Long id);
 
     List<MeetingResponse> getAllMeetings();
+
+    ResponseTemplate<MeetingQuestionResponse> addMeetingQuestion(Long meetingid ,
+        Long questionId, String note,int mark);
 
 }
 

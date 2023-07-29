@@ -1,6 +1,7 @@
 package com.internship.jobportal.service.impl;
 
 import com.internship.jobportal.dto.ResponseTemplate;
+import com.internship.jobportal.dto.meeting.MeetingQuestionResponse;
 import com.internship.jobportal.dto.meeting.MeetingRequest;
 import com.internship.jobportal.dto.meeting.MeetingResponse;
 import com.internship.jobportal.exception.ResourceNotFoundException;
@@ -9,6 +10,8 @@ import com.internship.jobportal.model.User;
 import com.internship.jobportal.model.contanst.InterviewType;
 import com.internship.jobportal.model.contanst.MeetingStatus;
 import com.internship.jobportal.model.meeting.Meeting;
+import com.internship.jobportal.model.meeting.MeetingQuestion;
+import com.internship.jobportal.model.meeting.Question;
 import com.internship.jobportal.model.post.OfficeLocation;
 import com.internship.jobportal.repository.*;
 import com.internship.jobportal.repository.OfficeLocationRepository;
@@ -28,6 +31,8 @@ import java.util.List;
 @RequiredArgsConstructor
 @Service
 public class MeetingServiceImpl implements MeetingService {
+    private final QuestionRepository questionRepository;
+    private final MeetingQuestionRepository meetingQuestionRepository;
     private final MeetingRepository meetingRepository;
     private final OfficeLocationRepository officeLocationRepo;
     private final ResumeRepository resumeRepository;
@@ -84,8 +89,8 @@ public class MeetingServiceImpl implements MeetingService {
             request.getCandidateId()).get());
         meeting.setAssignedBy(userRepository.findById(
             request.getAssignedById()).get());
-        meeting.setAttachedCvId(resumeRepository.findById(
-            request.getAttachedCvId()).get());
+//        meeting.setAttachedCvId(resumeRepository.findById(
+//            request.getAttachedCvId()).get());
         meeting.setType(request.getType());
         meeting.setMeetingLink(request.getMeetingLink());
         meeting.setStatus(request.getStatus());
@@ -209,6 +214,17 @@ public class MeetingServiceImpl implements MeetingService {
 
         meetingRepository.delete(meeting);
         return true;
+    }
+
+    public ResponseTemplate<MeetingQuestionResponse> addMeetingQuestion(Long meetingid , Long questionId, String note,int mark){
+        Meeting meeting = meetingRepository.findById(meetingid).get();
+        Question question = questionRepository.findById(questionId).get();
+        MeetingQuestion meetingQuestionSave = meetingQuestionRepository.save(new MeetingQuestion(question.getId(),meeting.getId(),note,mark));
+        return  ResponseTemplate.<MeetingQuestionResponse>builder()
+            .code(HttpStatus.OK.value())
+            .messages("Successfully")
+            .data(new MeetingQuestionResponse(meetingQuestionSave.getMeetingId(),meetingQuestionSave.getQuestionId(),meetingQuestionSave.getNote(),meetingQuestionSave.getMark()))
+            .build();
     }
 }
 
