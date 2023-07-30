@@ -26,7 +26,7 @@ import lombok.Setter;
 public class Meeting implements Serializable {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    @Column(name = "id", updatable = false)
+    @Column(name = "meeting_id", updatable = false)
     private Long id;
 
     @ManyToOne(fetch = FetchType.LAZY)

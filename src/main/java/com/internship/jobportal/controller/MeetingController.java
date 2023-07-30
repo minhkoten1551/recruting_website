@@ -1,6 +1,8 @@
 package com.internship.jobportal.controller;
 
 
+import com.internship.jobportal.dto.meeting.MeetingQuestionRequest;
+import com.internship.jobportal.dto.meeting.MeetingQuestionResponse;
 import com.internship.jobportal.dto.meeting.MeetingRequest;
 import com.internship.jobportal.dto.ResponseTemplate;
 import com.internship.jobportal.dto.meeting.MeetingResponse;
@@ -175,5 +177,9 @@ public class MeetingController {
     public ResponseEntity<List<MeetingResponse>> getAllMeetings(){
         return ResponseEntity.ok(meetingService.getAllMeetings());
     }
-
+    @PostMapping("/add-answer")
+    public ResponseEntity<ResponseTemplate<MeetingQuestionResponse>> getMeetingQuestion(@RequestBody MeetingQuestionRequest req){
+        return ResponseEntity.status(HttpStatus.CREATED)
+            .body(meetingService.addMeetingQuestion(req.getMeetingId(),req.getQuestionId(),req.getNote(),req.getMark()));
+    }
 }

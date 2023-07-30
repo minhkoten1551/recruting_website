@@ -25,9 +25,8 @@ public interface MeetingMapper {
     @Mapping(target = "interviewer", ignore = true)
     @Mapping(target = "candidate", ignore = true)
     @Mapping(target = "assignedBy", ignore = true)
+    @Mapping(target = "attachedCvId", ignore = true)
     Meeting toMeetingEntity(MeetingRequest requestDto);
-
-    MeetingRequest meetingToRequest(Meeting meeting);
 
     MeetingResponse meetingToResponse(Meeting meeting);
 

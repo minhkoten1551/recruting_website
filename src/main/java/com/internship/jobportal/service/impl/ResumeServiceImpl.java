@@ -85,7 +85,6 @@ public class ResumeServiceImpl implements ResumeService {
 		resume.setFileFormat(fileFormat);
 		resume.setCreatedDate(LocalDateTime.now());
 		resume.setUpdatedDate(LocalDateTime.now());
-		// TODO: Replace this with the current user's id once the CandidateProfileService is implemented
 		Authentication auth = SecurityContextHolder.getContext().getAuthentication();
 		User user = ((User) auth.getPrincipal());
 		resume.setCandidateProfileId(user.getId());

@@ -18,7 +18,6 @@ public class ResumeDto {
 	private Long id;
 	private String resumeName;
 	private String fileName;
-	private String filePath;
 	private String viewUrl;
 	private String fileFormat;
 	private LocalDateTime createdDate;
