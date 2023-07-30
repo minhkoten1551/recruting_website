@@ -29,5 +29,5 @@ public interface ApplicationService {
 	ResponseTemplate<ApplicationStatusResponse> updateApplicationStatus(Long id,
 		ApplicationStatusRequest status);
 
-	void deleteApplication(Long id);
+	ResponseTemplate<ApplicationResponse> deleteApplication(Long id);
 }
