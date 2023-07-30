@@ -1,5 +1,6 @@
 package com.internship.jobportal.dto;
 
+import com.fasterxml.jackson.annotation.JsonProperty;
 import com.internship.jobportal.model.contanst.Gender;
 import com.internship.jobportal.validator.ValidEnum;
 import io.swagger.v3.oas.annotations.media.Schema;

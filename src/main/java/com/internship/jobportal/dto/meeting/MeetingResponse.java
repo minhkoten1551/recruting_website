@@ -10,6 +10,7 @@ import java.time.LocalTime;
 import com.internship.jobportal.model.candidate.Resume;
 import com.internship.jobportal.model.contanst.InterviewType;
 import com.internship.jobportal.model.contanst.MeetingStatus;
+import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -26,7 +27,13 @@ public class MeetingResponse implements Serializable {
     private String title;
     private LocalDate date;
     private String position;
+    @Schema(
+          example = "11:00"
+    )
     private LocalTime startHour;
+    @Schema(
+            example = "12:00"
+    )
     private LocalTime endHour;
     private ProfileEmail interviewer;
     private ProfileEmail assignedBy;

@@ -46,6 +46,7 @@ INSERT INTO roles_permissions(role_id, permission_id) VALUES (2, 8);
 -- resume access levels
 INSERT INTO roles_permissions(role_id, permission_id) VALUES (2, 10);
 -- application access levels
+INSERT INTO roles_permissions(role_id, permission_id) VALUES (2, 13);
 INSERT INTO roles_permissions(role_id, permission_id) VALUES (2, 14);
 INSERT INTO roles_permissions(role_id, permission_id) VALUES (2, 15);
 -- tag access levels
