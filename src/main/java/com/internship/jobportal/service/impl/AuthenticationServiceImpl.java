@@ -10,10 +10,12 @@ import com.internship.jobportal.mapper.UserMapper;
 import com.internship.jobportal.model.User;
 import com.internship.jobportal.model.auth.Token;
 import com.internship.jobportal.model.contanst.TokenType;
+import com.internship.jobportal.repository.UserVerifyRepository;
 import com.internship.jobportal.repository.auth.RoleRepository;
 import com.internship.jobportal.repository.auth.TokenRepository;
 import com.internship.jobportal.repository.auth.UserRepository;
 import com.internship.jobportal.service.AuthenticationService;
+import com.internship.jobportal.service.EmailService;
 import com.internship.jobportal.service.JwtService;
 import io.jsonwebtoken.JwtException;
 import jakarta.transaction.Transactional;
@@ -38,12 +40,14 @@ import static org.springframework.http.HttpHeaders.AUTHORIZATION;
 @Service
 public class AuthenticationServiceImpl implements AuthenticationService {
     private final UserRepository userRepository;
+    private final UserVerifyRepository userVerifyRepository;
     private final JwtService jwtService;
     private final AuthenticationManager authenticationManager;
     private final TokenRepository tokenRepository;
     private final UserMapper userMapper;
     private final PasswordEncoder passwordEncoder;
     private final RoleRepository roleRepository;
+    private final EmailService emailService;
 
     @Transactional
     public ResponseTemplate<AuthenticationResponse> register(RegisterRequest request, boolean isInternal) {
@@ -63,6 +67,10 @@ public class AuthenticationServiceImpl implements AuthenticationService {
         var jwtToken = jwtService.generateToken(user);
 
         User savedUser = userRepository.save(user);
+
+        // Send verify email
+        emailService.sendVerify(user);
+
         var refreshToken = jwtService.generateRefreshToken(user);
         saveTokenAndUser(jwtToken, savedUser);
         var auth = AuthenticationResponse.builder()
@@ -158,4 +166,16 @@ public class AuthenticationServiceImpl implements AuthenticationService {
         });
         tokenRepository.saveAll(validTokens);
     }
+
+    public boolean verify(String username){
+        var user = userVerifyRepository.findByUsername(username);
+        if(user == null||user.isEnabled()){
+            return false;
+        } else {
+            user.setEnabled(true);
+            userRepository.save(user);
+            return true;
+        }
+    }
+
 }

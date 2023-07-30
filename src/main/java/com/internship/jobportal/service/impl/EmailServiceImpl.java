@@ -1,8 +1,10 @@
 package com.internship.jobportal.service.impl;
 
 import com.internship.jobportal.exception.ResourceNotFoundException;
+import com.internship.jobportal.model.User;
 import com.internship.jobportal.model.meeting.Meeting;
 import com.internship.jobportal.repository.MeetingRepository;
+import com.internship.jobportal.repository.auth.UserRepository;
 import com.internship.jobportal.service.EmailService;
 import jakarta.mail.internet.MimeMessage;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -21,6 +23,9 @@ public class EmailServiceImpl implements EmailService {
 
     @Autowired
     private MeetingRepository meetingRepository;
+
+    @Autowired
+    private UserRepository userRepository;
 
 
     @Override
@@ -79,4 +84,26 @@ public class EmailServiceImpl implements EmailService {
             throw new RuntimeException(e);
         }
     }
+
+    @Override
+    public void sendVerify(User user) {
+        try {
+            String email = user.getEmail();
+            var userEmail = userRepository.findByEmail(email)
+                    .orElseThrow(() -> new ResourceNotFoundException("Email not found"));
+            MimeMessage mimeMessage = mailSender.createMimeMessage();
+            MimeMessageHelper helper = new MimeMessageHelper(mimeMessage);
+            helper.setFrom(" ");
+            helper.setTo(String.valueOf(userEmail));
+            helper.setSubject("Account Validation");
+            helper.setText("To confirm your account, please click here : " + "\n"
+                    + "http://localhost:8080/api/v1/auth/verify?code=" + user.getUsername());
+            mailSender.send(mimeMessage);
+
+            System.out.println("Email sent successfully");
+        } catch (Exception e) {
+            throw new RuntimeException(e);
+        }
+    }
+
 }

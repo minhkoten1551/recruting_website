@@ -18,6 +18,7 @@ import jakarta.servlet.ServletException;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.data.repository.query.Param;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -146,4 +147,14 @@ public class AuthenticationController {
                 .orElseThrow(() -> new SignatureException("Invalid refresh token"));
         return ResponseEntity.ok(authResponse);
     }
+
+    @GetMapping("/verify")
+    public String verify(@Param("username") String username){
+        if (service.verify(username)){
+            return "success";
+        } else {
+            return "fail";
+        }
+    }
+
 }
