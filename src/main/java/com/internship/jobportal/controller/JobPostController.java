@@ -294,14 +294,8 @@ public class JobPostController {
 		}
 	)
 	@DeleteMapping("/{id}")
-	public ResponseEntity<String> deleteJobPost(@PathVariable Long id) {
-		boolean isDeleted = jobPostService.deleteJobPost(id);
-		if (isDeleted) {
-			String successMessage = "JobPost deleted successfully";
-			return ResponseEntity.ok(successMessage);
-		} else {
-			String errorMessage = "JobPost could not be deleted with id: %s".formatted(id);
-			return ResponseEntity.status(HttpStatus.NOT_FOUND).body(errorMessage);
-		}
+	public ResponseEntity<ResponseTemplate<JobPostResponse>> deleteJobPost(@PathVariable Long id) {
+		ResponseTemplate<JobPostResponse> response = jobPostService.deleteJobPost(id);
+		return ResponseEntity.ok(response);
 	}
 }

@@ -109,11 +109,12 @@ public class ApplicationController {
 				})
 		})
 	@DeleteMapping("/{id}")
-	public ResponseEntity<String> deleteApplication(
+	public ResponseEntity<ResponseTemplate<ApplicationResponse>> deleteApplication(
 		@PathVariable Long id
 	) {
-		applicationService.deleteApplication(id);
-		return ResponseEntity.ok("Successfully deleted application");
+		ResponseTemplate<ApplicationResponse> response = applicationService.deleteApplication(
+			id);
+		return ResponseEntity.ok(response);
 	}
 
 	@Operation(summary = "Get applications by candidate id", description = "Get applications by candidate id",

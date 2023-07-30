@@ -114,7 +114,7 @@ public class ApplicationServiceImpl implements ApplicationService {
 
 		Application application = applicationMapper.requestToApplication(request);
 		application.setJobPost(jobPost);
-		application.setIntroduction(request.getIntroduction());
+		application.setIntroduction(request.getIntroduction().trim());
 		// set resume
 		application.setResume(resume);
 		// set the current user as the candidate
@@ -308,7 +308,7 @@ public class ApplicationServiceImpl implements ApplicationService {
 				"Application not found with id: %s".formatted(id)
 			));
 
-		application.setStatus(ApplicationStatus.valueOf(status.getStatus().toUpperCase()));
+		application.setStatus(ApplicationStatus.valueOf(status.getStatus().trim().toUpperCase()));
 		application.setUpdatedAt(LocalDateTime.now());
 		// save the application to database
 		Application savedApplication = applicationRepository.save(application);
@@ -327,12 +327,17 @@ public class ApplicationServiceImpl implements ApplicationService {
 	}
 
 	@Override
-	public void deleteApplication(Long id) {
+	public ResponseTemplate<ApplicationResponse> deleteApplication(Long id) {
 		Application application = applicationRepository.findById(id)
 			.orElseThrow(() -> new ResourceNotFoundException(
 				"Application not found with id: %s".formatted(id)
 			));
 		// delete the application from database
 		applicationRepository.deleteById(application.getId());
+
+		return ResponseTemplate.<ApplicationResponse>builder()
+			.code(HttpStatus.OK.value())
+			.messages("Successfully deleted the application")
+			.build();
 	}
 }

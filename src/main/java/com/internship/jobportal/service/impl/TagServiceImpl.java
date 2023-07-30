@@ -11,6 +11,7 @@ import com.internship.jobportal.mapper.TagMapper;
 import com.internship.jobportal.model.Tag;
 import com.internship.jobportal.repository.TagRepository;
 import com.internship.jobportal.service.TagService;
+import java.util.Objects;
 import lombok.RequiredArgsConstructor;
 import org.springframework.context.annotation.Primary;
 import org.springframework.data.domain.Page;
@@ -104,12 +105,32 @@ public class TagServiceImpl implements TagService {
 	}
 
 	@Override
-	public boolean deleteTag(Long id) {
+	public TagDto updateTag(Long id, TagDto tag) {
+		if (!tagRepository.existsById(id)) {
+			throw new ResourceNotFoundException("Tag not found with id: %s".formatted(id));
+		}
+		if (tagRepository.existsTagByNameEqualsIgnoreCase(tag.getName())) {
+			throw new DuplicateResourceException(
+				"Tag with name %s already exists".formatted(tag.getName()));
+		}
+		Tag existingTag = tagRepository.findById(id).orElse(null);
+
+		existingTag.setName(sanitizeTagName(tag.getName()));
+		Tag updatedTag = tagRepository.save(existingTag);
+		return tagMapper.toTagDto(updatedTag);
+	}
+
+
+	@Override
+	public ResponseTemplate<TagDto>  deleteTag(Long id) {
 		if (!tagRepository.existsById(id)) {
 			throw new ResourceNotFoundException("Tag not found with id: %s".formatted(id));
 		}
 		tagRepository.deleteById(id);
-		return true;
+		return ResponseTemplate.<TagDto>builder()
+			.code(HttpStatus.OK.value())
+			.messages("Successfully deleted tag: %s".formatted(id))
+			.build();
 	}
 
 	// sanitize tag names
