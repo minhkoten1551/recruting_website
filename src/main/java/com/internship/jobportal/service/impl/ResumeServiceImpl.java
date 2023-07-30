@@ -79,7 +79,7 @@ public class ResumeServiceImpl implements ResumeService {
 
 		// Save resume details in the database
 		Resume resume = new Resume();
-		resume.setResumeName(resumeName);
+		resume.setResumeName(resumeName.trim());
 		resume.setFileName(originalFilename);
 		resume.setFilePath(firebasePath);
 		resume.setFileFormat(fileFormat);
@@ -119,7 +119,7 @@ public class ResumeServiceImpl implements ResumeService {
 			);
 
 		if (resumeName != null && !resumeName.isEmpty()) {
-			resume.setResumeName(resumeName);
+			resume.setResumeName(resumeName.trim());
 		}
 
 		if (file != null && !file.isEmpty()) {

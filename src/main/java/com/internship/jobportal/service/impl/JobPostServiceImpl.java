@@ -73,7 +73,7 @@ public class JobPostServiceImpl implements JobPostService {
 	 */
 	public PaginatedResponseTemplate<List<JobPostResponse>> getJobPosts(int page, int size) {
 		Sort sortByCreatedDate = Sort.by(Sort.Direction.DESC, "createdDate");
-		Pageable pageable = PageRequest.of(page, size, sortByCreatedDate);
+		Pageable pageable = PageRequest.of(page - 1, size, sortByCreatedDate);
 		Page<JobPost> jobPostPage = jobPostRepository.findAll(pageable);
 
 		List<JobPostResponse> jobPostResponseList = jobPostPage.getContent()
@@ -95,8 +95,8 @@ public class JobPostServiceImpl implements JobPostService {
 				.code(HttpStatus.OK.value())
 				.message("Get Job Posts Successfully")
 				.totalElements(jobPostPage.getTotalElements())
-				.pageNumber(jobPostPage.getNumber())
-				.pageSize(jobPostPage.getSize())
+				.pageNumber(page)
+				.pageSize(size)
 				.totalPages(jobPostPage.getTotalPages())
 				.data(jobPostResponseList)
 				.build();
@@ -266,10 +266,10 @@ public class JobPostServiceImpl implements JobPostService {
 
 		// update the fields with values form request, only if the fields are not null
 		if (jobPostRequest.getJobTitle() != null) {
-			jobPost.setJobTitle(jobPostRequest.getJobTitle());
+			jobPost.setJobTitle(jobPostRequest.getJobTitle().trim());
 		}
 		if (jobPostRequest.getJobDescription() != null) {
-			jobPost.setJobDescription(jobPostRequest.getJobDescription());
+			jobPost.setJobDescription(jobPostRequest.getJobDescription().trim());
 		}
 		if (jobPostRequest.getOfficeLocationId() != null) {
 			jobPost.setOfficeLocation(
@@ -290,7 +290,7 @@ public class JobPostServiceImpl implements JobPostService {
 		applicationLimitOpt.ifPresent(jobPost::setApplicationLimit);
 
 		if (jobPostRequest.getEmploymentType() != null) {
-			jobPost.setEmploymentType(jobPostRequest.getEmploymentType());
+			jobPost.setEmploymentType(jobPostRequest.getEmploymentType().trim());
 		}
 		if (jobPostRequest.getTagIds() != null) {
 			List<Tag> tags = tagRepository.findAllById(jobPostRequest.getTagIds());
@@ -314,11 +314,11 @@ public class JobPostServiceImpl implements JobPostService {
 	 * and delete the job post from Elasticsearch
 	 *
 	 * @param id: The id of the job post
-	 * @return true if the job post is deleted successfully, false otherwise
+	 * @return The response template with the message of the result
 	 * @throws ResourceNotFoundException if the job post with the given id is not found
 	 */
 	@Override
-	public boolean deleteJobPost(Long id) {
+	public ResponseTemplate<JobPostResponse> deleteJobPost(Long id) {
 		JobPost jobPost = jobPostRepository.findById(id)
 				.orElseThrow(() -> new ResourceNotFoundException("Job Post not found with id: " + id));
 
@@ -328,7 +328,10 @@ public class JobPostServiceImpl implements JobPostService {
 
 		jobPostRepository.delete(jobPost);
 
-		return true;
+		return ResponseTemplate.<JobPostResponse>builder()
+				.code(HttpStatus.OK.value())
+				.messages("Delete Job Post Successfully")
+				.build();
 	}
 
 	/**
@@ -393,7 +396,7 @@ public class JobPostServiceImpl implements JobPostService {
 			sort = Sort.by(direction, sortByProperties);
 		}
 		// Pagination
-		Pageable pageable = PageRequest.of(page, size);
+		Pageable pageable = PageRequest.of(page - 1, size);
 		if (sort != null) {
 			pageable = PageRequest.of(page, size, sort);
 		}

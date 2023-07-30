@@ -1,5 +1,7 @@
 package com.internship.jobportal.dto.post;
 
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Size;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -15,10 +17,20 @@ import java.util.Objects;
 public class OfficeLocationDto implements Serializable {
 
     private Long id;
+
+    @Size(max = 50, message = "Office name cannot exceed 50 characters")
     private String officeName;
+
+    @Size(max = 50, message = "Street cannot exceed 50 characters")
     private String street;
+
+    @Size(max = 50, message = "District cannot exceed 50 characters")
     private String district;
+
+    @Size(max = 50, message = "City cannot exceed 50 characters")
     private String city;
+
+    @Size(max = 50, message = "Country cannot exceed 50 characters")
     private String country;
 
     @Override
