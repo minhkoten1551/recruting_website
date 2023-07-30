@@ -93,4 +93,17 @@ public class ProfileController {
 			.build();
 		return ResponseEntity.ok(result);
 	}
+    @GetMapping("/{username}")
+    public ResponseEntity<ResponseTemplate<ProfileDto>> getProfileByUsername(@PathVariable String username) {
+        ProfileDto profileDto = accountService.getProfileByUsername(username);
+        if (profileDto == null) {
+            return ResponseEntity.notFound().build();
+        }
+        var result = ResponseTemplate.<ProfileDto>builder()
+                .code(HttpStatus.OK.value())
+                .data(profileDto)
+                .messages("Profile retrieved successfully")
+                .build();
+        return ResponseEntity.ok(result);
+    }
 }

@@ -90,4 +90,5 @@ public class Resume {
 			", updatedDate=" + updatedDate +
 			'}';
 	}
+
 }

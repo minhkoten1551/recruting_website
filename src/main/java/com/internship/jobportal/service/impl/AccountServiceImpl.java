@@ -110,4 +110,10 @@ public class AccountServiceImpl implements AccountService {
 		// delete the user from the database
 		userRepository.deleteById(id);
 	}
+	@Override
+	public ProfileDto getProfileByUsername(String username) {
+		var savedUser = userRepository.findByUsername(username)
+				.orElseThrow(() -> new ResourceNotFoundException("User not found with username: " + username));
+		return userMapper.toProfileDto(savedUser);
+	}
 }
