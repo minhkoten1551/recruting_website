@@ -1,13 +1,12 @@
 package com.internship.jobportal.dto.meeting;
 
-import com.internship.jobportal.dto.ProfileDto;
 import com.internship.jobportal.dto.ProfileEmail;
+import com.internship.jobportal.dto.candidate.ResumeDto;
 import com.internship.jobportal.dto.post.OfficeLocationDto;
 import java.io.Serializable;
 import java.time.LocalDate;
 import java.time.LocalTime;
 
-import com.internship.jobportal.model.candidate.Resume;
 import com.internship.jobportal.model.contanst.InterviewType;
 import com.internship.jobportal.model.contanst.MeetingStatus;
 import io.swagger.v3.oas.annotations.media.Schema;
@@ -38,10 +37,9 @@ public class MeetingResponse implements Serializable {
     private ProfileEmail interviewer;
     private ProfileEmail assignedBy;
     private ProfileEmail candidate;
-    private Resume attachedCvId;
+    private ResumeDto attachedCv;
     private InterviewType type;
     private String meetingLink;
     private MeetingStatus status;
-
 }
 

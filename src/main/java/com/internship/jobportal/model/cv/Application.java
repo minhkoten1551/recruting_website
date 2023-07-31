@@ -1,5 +1,6 @@
 package com.internship.jobportal.model.cv;
 
+import com.fasterxml.jackson.annotation.JsonProperty;
 import com.internship.jobportal.model.User;
 import com.internship.jobportal.model.candidate.Resume;
 
@@ -14,6 +15,8 @@ import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
+import org.hibernate.annotations.CreationTimestamp;
+import org.hibernate.annotations.UpdateTimestamp;
 
 @Getter
 @Setter
@@ -50,9 +53,13 @@ public class Application {
     private String introduction;
 
     @Column(name = "created_at", nullable = false, updatable = false)
+    @CreationTimestamp
+    @JsonProperty(access = JsonProperty.Access.READ_ONLY)
     private LocalDateTime createdAt;
 
     @Column(name = "updated_at", nullable = false)
+    @UpdateTimestamp
+    @JsonProperty(access = JsonProperty.Access.READ_ONLY)
     private LocalDateTime updatedAt;
 
 }

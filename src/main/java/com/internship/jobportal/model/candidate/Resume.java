@@ -1,5 +1,6 @@
 package com.internship.jobportal.model.candidate;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
@@ -47,6 +48,7 @@ public class Resume {
 	private Long candidateProfileId;
 
 	@Column(name = "file_format", nullable = false)
+	@JsonIgnore
 	private String fileFormat;
 
 	@Column(name = "created_date", nullable = false)

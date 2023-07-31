@@ -17,9 +17,6 @@ spring:
         smtp:
           auth: true
           starttls.enable: true
-  output:
-    ansi:
-      enabled: true
   config:
     import: application-credentials.yml
   profiles:
