@@ -93,9 +93,9 @@ public class ProfileController {
 			.build();
 		return ResponseEntity.ok(result);
 	}
-    @GetMapping("/{username}")
-    public ResponseEntity<ResponseTemplate<ProfileDto>> getProfileByUsername(@PathVariable String username) {
-        ProfileDto profileDto = accountService.getProfileByUsername(username);
+    @GetMapping("/{profileId}")
+    public ResponseEntity<ResponseTemplate<ProfileDto>> getProfileById(@PathVariable Long profileId) {
+        ProfileDto profileDto = accountService.getProfileById(profileId);
         if (profileDto == null) {
             return ResponseEntity.notFound().build();
         }
