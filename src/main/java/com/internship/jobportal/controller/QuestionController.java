@@ -20,7 +20,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 @RestController
-@RequestMapping("/api/v1/questions")
+@RequestMapping("/api/v1/question")
 public class QuestionController {
 
     private final QuestionRepository questionRepository;
@@ -57,7 +57,7 @@ public class QuestionController {
     }
 
 
-    @PatchMapping("/{id}")
+    @PatchMapping("/{id}/update")
     public ResponseEntity<Question> updateQuestion(@PathVariable Long id, @RequestBody Question updatedQuestion) {
         Optional<Question> optionalQuestion = questionRepository.findById(id);
         if (optionalQuestion.isPresent()) {
@@ -75,7 +75,7 @@ public class QuestionController {
     }
 
 
-    @DeleteMapping("/{id}")
+    @DeleteMapping("/{id}/delete")
     public ResponseEntity<Boolean> deleteQuestion(@PathVariable Long id) {
         return ResponseEntity.ok().body(questionService.deleteQuestion(id));
 
