@@ -3,6 +3,7 @@ package com.internship.jobportal.model.candidate;
 import com.internship.jobportal.model.candidate.Profile;
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
+import lombok.Builder;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
@@ -13,10 +14,14 @@ import java.time.LocalDate;
 @Table(name = "education_detail")
 @NoArgsConstructor
 @AllArgsConstructor
+@Builder
 @Getter
 @Setter
-@Embeddable
-public class EducationDetail implements Serializable {
+public class EducationDetail {
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "candidate_profile_id")
     private Profile profile;
