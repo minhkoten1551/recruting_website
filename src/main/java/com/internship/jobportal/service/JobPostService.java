@@ -46,5 +46,5 @@ public interface JobPostService {
 	ResponseTemplate<JobPostResponse> updateJobPost(Long id, JobPostRequest jobPostRequest,
 													MultipartFile imageFile);
 
-	boolean deleteJobPost(Long id);
+	ResponseTemplate<JobPostResponse> deleteJobPost(Long id);
 }
