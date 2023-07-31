@@ -2,9 +2,7 @@ package com.internship.jobportal.controller;
 
 import com.internship.jobportal.dto.PaginatedResponseTemplate;
 import com.internship.jobportal.dto.ResponseTemplate;
-import com.internship.jobportal.dto.candidate.ResumeDto;
 import com.internship.jobportal.exception.ErrorDetail;
-import com.internship.jobportal.exception.IllegalArgumentException;
 import com.internship.jobportal.service.TagService;
 import com.internship.jobportal.dto.TagDto;
 import io.swagger.v3.oas.annotations.Operation;
@@ -22,7 +20,6 @@ import jakarta.validation.constraints.Size;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.validation.BindingResult;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
@@ -78,11 +75,11 @@ public class TagController {
 		return ResponseEntity.ok(response);
 	}
 
-	@Operation(summary = "Search tags by name", description = "Search tags by name, the data field of the response contains a list of TagDto objects",
+	@Operation(summary = "Get tags by IDs", description = "Retrieve a list of tags by their IDs, the data field of the response contains a list of TagDto objects",
 		parameters = {
-			@Parameter(name = "keyword", description = "Keyword to search tags by", required = true),
-			@Parameter(name = "page", description = "Page number to get tags", required = false),
-			@Parameter(name = "size", description = "Number of tags per page", required = false)
+			@Parameter(name = "keyword", description = "Keyword to search for tags", required = false),
+			@Parameter(name = "page", description = "Page number", required = false),
+			@Parameter(name = "size", description = "Number of elements in each page", required = false)
 		},
 		responses = {
 			@ApiResponse(responseCode = "200", description = "Tags retrieved",
@@ -92,13 +89,13 @@ public class TagController {
 		}
 	)
 	@GetMapping()
-	public ResponseEntity<PaginatedResponseTemplate<List<TagDto>>> searchTags(
+	public ResponseEntity<PaginatedResponseTemplate<List<TagDto>>> getTags(
 		@RequestParam(defaultValue = "1") @Min(1) @Max(10000) int page,
 		@RequestParam(defaultValue = "10") @Min(1) @Max(50) int size,
-		@RequestParam @Size(max = 50, message = "Keyword must be less than 50 characters")
+		@RequestParam(required = false) @Size(max = 50, message = "Keyword must be less than 50 characters")
 		String keyword
 	) {
-		PaginatedResponseTemplate<List<TagDto>> response = tagService.getTagsByName(keyword, page,
+		PaginatedResponseTemplate<List<TagDto>> response = tagService.getTags(keyword, page,
 			size);
 		return ResponseEntity.ok(response);
 	}
