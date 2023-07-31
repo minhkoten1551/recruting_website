@@ -55,7 +55,7 @@ public class ApplicationController {
 			@Parameter(name = "size", description = "Number of items per page")
 		},
 		responses = {
-			@ApiResponse(responseCode = "200", description = "Successfully retrieved applications, the data field of the response contains a PaginatedResponseTemplate object",
+			@ApiResponse(responseCode = "200", description = "Successfully retrieved applications, the data field of the response contains a list of ApplicationResponse instances",
 				content = {
 					@Content(mediaType = "application/json", schema = @Schema(implementation = PaginatedResponseTemplate.class)),
 				})

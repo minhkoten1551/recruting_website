@@ -4,9 +4,9 @@ import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.ResponseStatus;
 
 @ResponseStatus(code = HttpStatus.CONFLICT)
-public class DuplicateMeetingException extends RuntimeException {
+public class DuplicateException extends RuntimeException {
 
-    public DuplicateMeetingException(String message) {
+    public DuplicateException(String message) {
         super(message);
     }
 }

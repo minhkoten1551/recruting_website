@@ -4,6 +4,7 @@ import com.internship.jobportal.dto.ResponseTemplate;
 import com.internship.jobportal.dto.meeting.MeetingQuestionResponse;
 import com.internship.jobportal.dto.meeting.MeetingRequest;
 import com.internship.jobportal.dto.meeting.MeetingResponse;
+import com.internship.jobportal.exception.ExistingException;
 import com.internship.jobportal.exception.ResourceNotFoundException;
 import com.internship.jobportal.mapper.MeetingMapper;
 import com.internship.jobportal.model.User;
@@ -99,7 +100,7 @@ public class MeetingServiceImpl implements MeetingService {
             application.setStatus(ApplicationStatus.IN_PROGRESS);
         }
         else{
-            throw new RuntimeException("ResolvedApplication");
+            throw new ExistingException("Application Resolved");
         }
         meeting.setApplication(applicationRepository.save(application));
         MeetingResponse meetingToResponse = meetingMapper.meetingToResponse(meetingRepository.save(meeting));
