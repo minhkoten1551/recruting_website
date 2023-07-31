@@ -6,7 +6,6 @@ import com.internship.jobportal.dto.meeting.MeetingQuestionResponse;
 import com.internship.jobportal.dto.meeting.MeetingRequest;
 import com.internship.jobportal.dto.ResponseTemplate;
 import com.internship.jobportal.dto.meeting.MeetingResponse;
-import com.internship.jobportal.model.meeting.Meeting;
 import com.internship.jobportal.service.EmailNotificationService;
 import com.internship.jobportal.service.EmailService;
 import com.internship.jobportal.service.MeetingService;
@@ -16,7 +15,6 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 
 import lombok.RequiredArgsConstructor;
-import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;

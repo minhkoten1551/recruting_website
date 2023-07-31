@@ -13,6 +13,7 @@ import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.web.filter.CommonsRequestLoggingFilter;
 
 @Configuration
 @RequiredArgsConstructor
@@ -45,4 +46,17 @@ public class AppConfig {
         return new BCryptPasswordEncoder();
     }
 
+    /**
+     * Custom logging filter for printing out the content of requests
+     */
+    @Bean
+    public CommonsRequestLoggingFilter customLoggingFilter() {
+        var filter = new CommonsRequestLoggingFilter();
+        filter.setIncludeHeaders(false);
+        filter.setIncludePayload(true);
+        filter.setIncludeQueryString(true);
+        filter.setAfterMessagePrefix("REQUEST DATA: ");
+        filter.setMaxPayloadLength(10000);
+        return filter;
+    }
 }

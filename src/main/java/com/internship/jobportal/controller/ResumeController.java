@@ -1,5 +1,6 @@
 package com.internship.jobportal.controller;
 
+import com.internship.jobportal.dto.PaginationDto;
 import com.internship.jobportal.dto.ResponseTemplate;
 import com.internship.jobportal.dto.candidate.ResumeDto;
 import com.internship.jobportal.dto.PaginatedResponseTemplate;
@@ -9,7 +10,6 @@ import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.media.Content;
 import io.swagger.v3.oas.annotations.media.Schema;
-import io.swagger.v3.oas.annotations.parameters.RequestBody;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -27,16 +27,10 @@ import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PostAuthorize;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.validation.annotation.Validated;
-import org.springframework.web.bind.annotation.DeleteMapping;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.PutMapping;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestParam;
-import org.springframework.web.bind.annotation.RequestPart;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
 @RestController
@@ -89,7 +83,8 @@ public class ResumeController {
 		@RequestParam(defaultValue = "10") @Min(1) @Max(50) int size
 	) {
 
-		PaginatedResponseTemplate<List<ResumeDto>> resumes = resumeService.getResumes(page, size);
+//		var resumes = resumeService.getResumes(paginationDto.getPage(), paginationDto.getSize());
+		var resumes = resumeService.getResumes(page, size);
 		return ResponseEntity.ok(resumes);
 	}
 
@@ -159,6 +154,8 @@ public class ResumeController {
 				content = @Content(mediaType = "application/json", schema = @Schema(implementation = ErrorDetail.class))),
 		}
 	)
+	@PreAuthorize("hasRole('CANDIDATE')")
+//	@PostAuthorize("returnObject.body.data.ownerId == principal.getUsername().")
 	@PutMapping(value = "/{id}", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
 	public ResponseEntity<ResponseTemplate<ResumeDto>> updateResume(
 		@PathVariable Long id,
