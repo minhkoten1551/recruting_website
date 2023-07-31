@@ -1,5 +1,6 @@
 package com.internship.jobportal.dto;
 
+import com.fasterxml.jackson.annotation.JsonFormat;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.internship.jobportal.model.contanst.Gender;
 import com.internship.jobportal.validator.ValidEnum;
@@ -17,37 +18,37 @@ import java.time.LocalDate;
 @Setter
 @NoArgsConstructor
 public class ProfileDto {
-
+    @JsonProperty(access = JsonProperty.Access.READ_ONLY)
     private Long id;
 
     @Schema(
             description = "first name must be alphanumeric and at least 2 characters and at most 15 characters long",
             example = "Thanh"
     )
-    @Pattern(regexp = "([a-zA-Z]{2,15}\\s?)+", message = "The first name '${validatedValue}' must be alphabetic characters and between 2 and 15 characters long")
+    @Pattern(regexp = "([a-zA-ZÀ-ỹ]+\\s?)+", message = "The first name '${validatedValue}' must be Vietnamese alphabetic characters")
     private String firstName;
 
     @Schema(
             description = "last name must be alphanumeric and at least 2 characters and at most 15 characters long",
             example = "Le"
     )
-    @Pattern(regexp = "([a-zA-Z]{2,15}\\s?)+", message = "The last name '${validatedValue}' must be alphabetic character and between 2 and 15 characters long")
+    @Pattern(regexp = "([a-zA-ZÀ-ỹ]{2,15}\\s?)+", message = "The last name '${validatedValue}' must be alphabetic character and between 2 and 15 characters long")
     private String lastName;
 
     private String email;
 
     @Schema(
             description = "date of birth in format yyyy-mm-dd",
-            example = "2002-12-30"
+            example = "30-12-2002"
     )
-    @DateTimeFormat
+    @JsonFormat(pattern = "dd-MM-yyyy")
     private LocalDate dob;
     @Schema(
             description = "Gender is either 'MALE' or 'FEMALE'. Otherwise, the value is rejected",
             example = "MALE"
     )
     @ValidEnum(enumClass = Gender.class,
-            message="'${validatedValue}' is not a valid value (['MALE', 'FEMALE'])")
+            message="'${validatedValue}' is not a valid value (['MALE', 'FEMALE', 'OTHER'])")
     @Nullable
     private String gender;
     @Schema(
@@ -58,6 +59,6 @@ public class ProfileDto {
     @Pattern(regexp = "(03|05|07|08|09|01[2|6|8|9])([0-9]{8})",
             message = "${validatedValue} is not a valid Vietnamese phone-number")
     private String phoneNumber;
-    @Nullable
+    @JsonProperty(access = JsonProperty.Access.READ_ONLY)
     private String avatarImageUrl;
 }

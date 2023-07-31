@@ -1,5 +1,6 @@
 package com.internship.jobportal.dto.meeting;
 
+import com.fasterxml.jackson.annotation.JsonFormat;
 import com.internship.jobportal.dto.ProfileEmail;
 import com.internship.jobportal.dto.candidate.ResumeDto;
 import com.internship.jobportal.dto.post.OfficeLocationDto;
@@ -24,15 +25,21 @@ public class MeetingResponse implements Serializable {
     private Long id;
     private OfficeLocationDto officeLocation;
     private String title;
+    @Schema(
+            example="12-03-2023"
+            )
+    @JsonFormat(pattern="dd-MM-yyyy")
     private LocalDate date;
     private String position;
     @Schema(
           example = "11:00"
     )
+    @JsonFormat(pattern = "hh:mm")
     private LocalTime startHour;
     @Schema(
             example = "12:00"
     )
+    @JsonFormat(pattern = "hh:mm")
     private LocalTime endHour;
     private ProfileEmail interviewer;
     private ProfileEmail assignedBy;
