@@ -48,6 +48,31 @@ public class ApplicationController {
 		this.applicationService = applicationService;
 	}
 
+	@Operation(summary = "Get all applications", description = "Get all applications",
+		parameters = {
+			@Parameter(name = "status", description = "Application status (NEW, REVIEWED, IN_PROGRESS, REJECTED, HIRED)"),
+			@Parameter(name = "page", description = "Page number"),
+			@Parameter(name = "size", description = "Number of items per page")
+		},
+		responses = {
+			@ApiResponse(responseCode = "200", description = "Successfully retrieved applications, the data field of the response contains a PaginatedResponseTemplate object",
+				content = {
+					@Content(mediaType = "application/json", schema = @Schema(implementation = PaginatedResponseTemplate.class)),
+				})
+		})
+	@GetMapping()
+	public ResponseEntity<PaginatedResponseTemplate<List<ApplicationResponse>>> getApplications(
+		// application status
+		@RequestParam(required = false)
+		@Pattern(regexp = "NEW|REVIEWED|IN_PROGRESS|REJECTED|HIRED", flags = Flag.CASE_INSENSITIVE, message = "Invalid status value. Status must be one of 'NEW', 'REVIEWED', 'IN_PROGRESS', 'REJECTED', or 'HIRED'")
+		String status,
+		// pagination
+		@RequestParam(defaultValue = "1") @Min(1) @Max(1000) int page,
+		@RequestParam(defaultValue = "10") @Min(1) @Max(100) int size
+	) {
+		return ResponseEntity.ok(applicationService.getApplications(status, page, size));
+	}
+
 	@GetMapping("/{id}")
 	@Operation(summary = "Get application by id", description = "Get application by id",
 		responses = {
