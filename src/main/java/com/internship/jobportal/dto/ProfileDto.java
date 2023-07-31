@@ -34,6 +34,9 @@ public class ProfileDto {
     )
     @Pattern(regexp = "([a-zA-Z]{2,15}\\s?)+", message = "The last name '${validatedValue}' must be alphabetic character and between 2 and 15 characters long")
     private String lastName;
+
+    private String email;
+
     @Schema(
             description = "date of birth in format yyyy-mm-dd",
             example = "30-12-2002"
