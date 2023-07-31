@@ -398,7 +398,7 @@ public class JobPostServiceImpl implements JobPostService {
 		// Pagination
 		Pageable pageable = PageRequest.of(page - 1, size);
 		if (sort != null) {
-			pageable = PageRequest.of(page, size, sort);
+			pageable = PageRequest.of(page - 1, size, sort);
 		}
 
 		// Perform the search with the built specification, sorting, and pagination
