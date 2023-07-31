@@ -38,6 +38,55 @@ public class AuthenticationController {
     private final AuthenticationService service;
 
     @Operation(
+            summary = "Register for a new account",
+            description = "Use this endpoint to register a Candidate account"
+    )
+    @ApiResponses(value = {
+            @ApiResponse(
+                    responseCode = "201",
+                    description = "Successfully Registered",
+                    content = {
+                            @Content(
+                                    mediaType = "application/json",
+                                    schema = @Schema(implementation = ResponseTemplate.class))
+                    }),
+            @ApiResponse(
+                    responseCode = "400",
+                    description = """
+                    - Lack of required fields: username, password, email
+                    - Email is not valid form ( e.g: lack of @ )
+                    - Password is shorter than 8 characters and contains one capital letter, and one digit
+                    - Entered roles are not valid
+                    """,
+                    content = {
+                            @Content(
+                                    mediaType = "application/json",
+                                    schema = @Schema(implementation = ErrorDetail.class))
+                    }),
+            @ApiResponse(
+                    responseCode = "409",
+                    description = """
+                            - Email already exists
+                            - Username already exists
+                            """,
+                    content = {
+                            @Content(
+                                    mediaType = "application/json",
+                                    schema = @Schema(implementation = ErrorDetail.class))
+                    })
+    }
+    )
+
+    @PostMapping(value = "/register")
+    public ResponseEntity<ResponseTemplate<AuthenticationResponse>> register(
+            @Valid @RequestBody RegisterRequest request
+    ) {
+
+        return ResponseEntity.status(HttpStatus.CREATED)
+                .body(service.register(request, false));
+    }
+
+    @Operation(
             summary = "Login endpoint",
             description = "Request to this endpoint for login"
     )
@@ -63,59 +112,6 @@ public class AuthenticationController {
             @Valid @RequestBody AuthenticationRequest request
     ) {
         return ResponseEntity.ok(service.authenticate(request));
-    }
-
-    @Operation(
-            summary = "Register for a new account",
-            description = "Use this endpoint to register a Candidate account"
-    )
-    @ApiResponses(value = {
-            @ApiResponse(
-                    responseCode = "201",
-                    description = "Successfully Registered",
-                    content = {
-                            @Content(
-                                    mediaType = "application/json",
-                                    schema = @Schema(implementation = ResponseTemplate.class))
-                    }),
-            @ApiResponse(
-                    responseCode = "400",
-                    description = """
-                    - Gender is not MALE or FEMALEUsername is less than 2 characters and contains whitespace
-                    - Firstname is less than 2 characters or greater than 15 characters long
-                    - Lastname is less than 2 characters or greater than 15 characters long
-                    - Password is shorter than 8 characters and contains one capital letter, and one digit
-                    - Email is not valid form ( e.g: lack of @ )
-                    - Phone number is not a valid Vietnamese phone number
-                    - Lack of required fields: username, password, email, firstname, lastname
-                    - Entered roles are not valid
-                    """,
-                    content = {
-                            @Content(
-                                    mediaType = "application/json",
-                                    schema = @Schema(implementation = ErrorDetail.class))
-                    }),
-                    @ApiResponse(
-                            responseCode = "409",
-                            description = """
-                            - Email already exists
-                            - Username already exists
-                            """,
-                            content = {
-                                    @Content(
-                                            mediaType = "application/json",
-                                            schema = @Schema(implementation = ErrorDetail.class))
-                            })
-                    }
-            )
-
-    @PostMapping(value = "/register")
-    public ResponseEntity<ResponseTemplate<AuthenticationResponse>> register(
-            @Valid @RequestBody RegisterRequest request
-    ) {
-
-        return ResponseEntity.status(HttpStatus.CREATED)
-                .body(service.register(request, false));
     }
 
     @Operation(
