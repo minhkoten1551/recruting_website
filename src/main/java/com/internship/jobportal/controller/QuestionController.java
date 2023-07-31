@@ -33,7 +33,7 @@ public class QuestionController {
         this.questionService = questionService;
     }
 
-    @GetMapping("")
+    @GetMapping("/questions")
     public List<Question> getAllQuestions() {
         return questionRepository.findAll();
     }
