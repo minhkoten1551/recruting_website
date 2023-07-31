@@ -22,6 +22,8 @@ public interface ApplicationService {
 
 	PaginatedResponseTemplate<List<ApplicationResponse>> getApplicationsByCandidateId(Long candidateId, String title, String status, int page, int size);
 
+	PaginatedResponseTemplate<List<ApplicationResponse>> getApplications(String status, int page, int size);
+
 	PaginatedResponseTemplate<List<ApplicationResponse>> getApplicationsByJobPostId(Long jobPostId, String title, String status, int page, int size);
 
 	ResponseTemplate<ApplicationResponse> createApplication(ApplicationRequest request);

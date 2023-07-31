@@ -90,6 +90,8 @@ public class ApplicationServiceImpl implements ApplicationService {
 //		);
 //	}
 
+
+
 	@Override
 	public ResponseTemplate<ApplicationResponse> createApplication(ApplicationRequest request) {
 		JobPost jobPost = jobPostRepository.findById(request.getJobPostId())
@@ -235,6 +237,55 @@ public class ApplicationServiceImpl implements ApplicationService {
 			.pageSize(size)
 			.totalPages(applications.getTotalPages())
 			.totalElements(applications.getTotalElements())
+			.build();
+	}
+
+	@Override
+	public PaginatedResponseTemplate<List<ApplicationResponse>> getApplications(String status,
+		int page, int size) {
+		Specification<Application> specification = Specification.where(null);
+
+		if (status != null && !status.isBlank()) {
+			specification = specification.and((root, query, criteriaBuilder) -> criteriaBuilder
+				.equal(root.get("status"), ApplicationStatus.valueOf(status.toUpperCase())));
+		}
+
+		PageRequest pageRequest = PageRequest.of(page - 1, size);
+		Page<Application> applicationPage = applicationRepository
+			.findAll(specification, pageRequest);
+
+		List<ApplicationResponse> applicationResponseList = applicationPage.stream()
+			.map(
+				// map each application to response and set resume url
+				application -> {
+					ApplicationResponse applicationResponse = applicationMapper
+						.applicationToResponse(application);
+					ProfileDto profileDto = userMapper
+						.toProfileDto(application.getCandidate());
+					profileDto.setAvatarImageUrl(
+						cloudinaryService.getTransformedImageUrl(
+							application.getCandidate().getAvatarImagePath(), 200, 200));
+					applicationResponse.setCandidate(profileDto);
+					applicationResponse.setJobPostId(application.getJobPost().getId());
+					// set resume
+					ResumeDto resumeDto = resumeMapper
+						.toResumeDto(application.getResume());
+					resumeDto.setViewUrl(firebaseService
+						.generateDownloadUrl(application.getResume().getFilePath()));
+					applicationResponse.setResume(resumeDto);
+					return applicationResponse;
+				}
+			)
+			.toList();
+
+		return PaginatedResponseTemplate.<List<ApplicationResponse>>builder()
+			.code(HttpStatus.OK.value())
+			.message("Successfully found")
+			.data(applicationResponseList)
+			.pageNumber(page)
+			.pageSize(size)
+			.totalPages(applicationPage.getTotalPages())
+			.totalElements(applicationPage.getTotalElements())
 			.build();
 	}
 
