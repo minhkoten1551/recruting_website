@@ -20,6 +20,7 @@ import com.internship.jobportal.service.MeetingService;
 import jakarta.mail.internet.MimeMessage;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
 import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.mail.javamail.MimeMessageHelper;
@@ -43,7 +44,10 @@ public class MeetingServiceImpl implements MeetingService {
     private final JavaMailSender mailSender;
     private final ApplicationRepository applicationRepository;
 
-    public List<MeetingResponse> getAllMeetings() {
+    @Value("${spring.mail.username}")
+    private String fromEmail;
+
+    public List<MeetingResponse> getAllMeetings(){
         List<Meeting> meetings = new ArrayList<>();
         meetings.addAll(meetingRepository.findAll());
         return meetingMapper.meetingToResponseList(meetings);
@@ -103,8 +107,7 @@ public class MeetingServiceImpl implements MeetingService {
         MeetingResponse meetingToResponse = meetingMapper.meetingToResponse(meetingRepository.save(meeting));
 
         // send meeting's information after created
-//        mailMeetingInfo(candidate, meeting);
-
+        mailMeetingInfo(candidate, interviewer, meeting);
 
         return ResponseTemplate.<MeetingResponse>builder()
                 .code(HttpStatus.CREATED.value())
@@ -113,13 +116,14 @@ public class MeetingServiceImpl implements MeetingService {
                 .build();
     }
 
-    private void mailMeetingInfo(User candidate, Meeting meeting) {
+    private void mailMeetingInfo(User candidate, User interviewer, Meeting meeting) {
         try {
             MimeMessage mimeMessage = mailSender.createMimeMessage();
 
             MimeMessageHelper mimeMessageHelper = new MimeMessageHelper(mimeMessage, true);
-            mimeMessageHelper.setFrom("phongvugia@gmail.com");
+            mimeMessageHelper.setFrom(fromEmail);
             mimeMessageHelper.setTo(candidate.getEmail());
+            mimeMessageHelper.setCc(interviewer.getEmail());
             mimeMessageHelper.setSubject("New Meeting Notification");
             mimeMessageHelper.setText("This is your latest scheduled meeting: " + "\n"
                     + "Title: " + meeting.getTitle() + "\nPosition: " + meeting.getPosition()
@@ -157,6 +161,7 @@ public class MeetingServiceImpl implements MeetingService {
 
         OfficeLocation officeLocation = officeLocationRepo.getReferenceById(request.getOfficeLocationId());
         User userCandidate = userRepository.getReferenceById(request.getCandidateId());
+        User userInterviewer = userRepository.getReferenceById(request.getInterviewerId());
 
 
         if (request.getOfficeLocationId() != null) {
@@ -193,7 +198,7 @@ public class MeetingServiceImpl implements MeetingService {
         Meeting updatedMeeting = meetingRepository.save(meeting);
 
         // send meeting's information after created
-//        mailMeetingInfo(userCandidate, meeting);
+        mailMeetingInfo(userCandidate, userInterviewer, meeting);
 // TODO: fix this error
         return ResponseTemplate.<MeetingResponse>builder()
                 .code(HttpStatus.CREATED.value())
