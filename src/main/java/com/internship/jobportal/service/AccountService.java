@@ -18,5 +18,5 @@ public interface AccountService {
 
     void deleteAccount(Long id);
 
-    ProfileDto getProfileByUsername(String username);
+    ProfileDto getProfileById(Long id);
 }

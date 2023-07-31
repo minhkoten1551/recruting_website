@@ -71,9 +71,6 @@ public class Profile implements Serializable {
     @OneToMany(mappedBy = "resume")
     private List<Resume> resumes;
 
-//    @OneToMany(mappedBy = "profile", cascade = CascadeType.ALL, orphanRemoval = true)
-//    private List<SavedJobPost> savedJobPosts;
-
     @Override
     public int hashCode() {
         return Objects.hash(id, firstName, lastName, dob, contactNumber, userImageURL, createdDate, updatedDate,
