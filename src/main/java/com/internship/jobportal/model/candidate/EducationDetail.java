@@ -19,7 +19,6 @@ import java.time.LocalDate;
 @Setter
 public class EducationDetail {
     @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
     @ManyToOne(fetch = FetchType.LAZY)
