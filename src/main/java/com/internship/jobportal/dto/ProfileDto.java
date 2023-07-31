@@ -17,6 +17,9 @@ import java.time.LocalDate;
 @Setter
 @NoArgsConstructor
 public class ProfileDto {
+
+    private Long id;
+
     @Schema(
             description = "first name must be alphanumeric and at least 2 characters and at most 15 characters long",
             example = "Thanh"
