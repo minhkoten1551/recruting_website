@@ -23,12 +23,10 @@ import org.hibernate.annotations.UpdateTimestamp;
 @Setter
 @Builder
 public class Profile implements Serializable {
-    // primary key
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    // Foreign key
     @Column(name = "first_name", nullable = false)
     private String firstName;
 
@@ -58,17 +56,36 @@ public class Profile implements Serializable {
     @Column(nullable = false)
     private Gender gender;
 
-    //relationship
-    @OneToMany(mappedBy = "skillDescription")
+    @ManyToMany(fetch = FetchType.LAZY, targetEntity = CandidateSkill.class)
+    @JoinTable(
+        name = "profile_skill",
+        joinColumns = @JoinColumn(name = "profile_id"),
+        inverseJoinColumns = @JoinColumn(name = "candidate_skill_id")
+    )
     private List<CandidateSkill> candidateSkills;
 
-    @OneToMany(mappedBy = "degreeName")
+    @ManyToMany(fetch = FetchType.LAZY, targetEntity = EducationDetail.class)
+    @JoinTable(
+        name = "profile_education",
+        joinColumns = @JoinColumn(name = "profile_id"),
+        inverseJoinColumns = @JoinColumn(name = "education_detail_id")
+    )
     private List<EducationDetail> educationDetails;
 
-    @OneToMany(mappedBy = "jobTitle")
+    @ManyToMany(fetch = FetchType.LAZY, targetEntity = ExperienceDetail.class)
+    @JoinTable(
+        name = "profile_experience_detail",
+        joinColumns = @JoinColumn(name = "profile_id"),
+        inverseJoinColumns = @JoinColumn(name = "experience_detail_id")
+    )
     private List<ExperienceDetail> experienceDetails;
 
-    @OneToMany(mappedBy = "resume")
+    @OneToMany(fetch = FetchType.LAZY, targetEntity = Resume.class)
+    @JoinTable(
+        name = "profile_resume",
+        joinColumns = @JoinColumn(name = "profile_id"),
+        inverseJoinColumns = @JoinColumn(name = "resume_id")
+    )
     private List<Resume> resumes;
 
     @Override
