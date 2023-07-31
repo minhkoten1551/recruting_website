@@ -10,6 +10,7 @@ import com.internship.jobportal.exception.FileFormatException;
 import com.internship.jobportal.exception.ResourceNotFoundException;
 import com.internship.jobportal.mapper.UserMapper;
 import com.internship.jobportal.model.User;
+import com.internship.jobportal.model.auth.RoleName;
 import com.internship.jobportal.model.contanst.Gender;
 import com.internship.jobportal.repository.auth.UserRepository;
 import com.internship.jobportal.service.AccountService;
@@ -109,5 +110,12 @@ public class AccountServiceImpl implements AccountService {
 		}
 		// delete the user from the database
 		userRepository.deleteById(id);
+	}
+
+	@Override
+	public List<AccountDto> getInterviewers(){
+		List<AccountDto> interviewers = userRepository.findByRolesName(RoleName.INTERVIEWER)
+			.stream().map(userMapper::toUserDto).collect(Collectors.toList());
+		return interviewers;
 	}
 }
