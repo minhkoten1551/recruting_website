@@ -25,7 +25,10 @@ import com.internship.jobportal.repository.auth.UserRepository;
 import com.internship.jobportal.service.ApplicationService;
 import com.internship.jobportal.service.CloudinaryService;
 import com.internship.jobportal.service.FirebaseService;
+import jakarta.mail.internet.MimeMessage;
+import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.time.LocalTime;
 import java.util.List;
 import java.util.stream.Collectors;
 import lombok.RequiredArgsConstructor;
@@ -33,6 +36,8 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.http.HttpStatus;
+import org.springframework.mail.javamail.JavaMailSender;
+import org.springframework.mail.javamail.MimeMessageHelper;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
@@ -52,6 +57,8 @@ public class ApplicationServiceImpl implements ApplicationService {
 	private final ResumeMapper resumeMapper;
 	private final FirebaseService firebaseService;
 	private final CloudinaryService cloudinaryService;
+
+	private final JavaMailSender mailSender;
 
 //	public ResponseTemplate<ApplicationResponse> findResume(long id) {
 //		var find = from(
@@ -319,11 +326,46 @@ public class ApplicationServiceImpl implements ApplicationService {
 		statusResponse.setCandidateId(savedApplication.getCandidate().getId());
 		statusResponse.setResumeId(savedApplication.getResume().getId());
 
+		// Send email to the candidate to update status
+		String candidateEmail = savedApplication.getCandidate().getEmail();
+		String candidateFName = savedApplication.getCandidate().getFirstName();
+		String candidateLName = savedApplication.getCandidate().getLastName();
+		String jobTitle = savedApplication.getJobPost().getJobTitle();
+		String description = savedApplication.getJobPost().getJobDescription();
+		String updatedStatus = String.valueOf(status.getStatus().toUpperCase());
+
+		sendUpdate(candidateEmail, candidateFName, candidateLName, jobTitle, description, updatedStatus);
+
 		return ResponseTemplate.<ApplicationStatusResponse>builder()
 			.code(HttpStatus.OK.value())
 			.messages("Successfully updated the status")
 			.data(statusResponse)
 			.build();
+	}
+
+	private void sendUpdate(String emailAddress, String firstName, String lastName, String title,
+		String description, String status) {
+		try {
+			MimeMessage mimeMessage = mailSender.createMimeMessage();
+
+			MimeMessageHelper mimeMessageHelper = new MimeMessageHelper(mimeMessage, true);
+			mimeMessageHelper.setFrom("phongvugia@gmail.com");
+			mimeMessageHelper.setTo(emailAddress);
+			mimeMessageHelper.setSubject("Update Application Status");
+			mimeMessageHelper.setText("Dear " + firstName + " " + lastName + ","
+				+ "\nThis is an update for your application status:"
+				+ "\nJob title: " + title
+				+ "\nDescription: " + description
+				+ "\n\nUpdated status: " + status
+				+ "\n\nThis is an auto-reply email. Please do not reply. Thank you for your attention!");
+
+			mailSender.send(mimeMessage);
+
+			System.out.println("Email sent successfully!");
+
+		} catch (Exception e) {
+			throw new RuntimeException(e);
+		}
 	}
 
 	@Override
