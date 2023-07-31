@@ -49,7 +49,8 @@ public class Application {
     @Column(name = "status", nullable = false)
     private ApplicationStatus status;
 
-    public Application(JobPostResponse jobPost, ResumeDto resume) {
+    @Column(name = "introduction", columnDefinition = "TEXT")
+    private String introduction;
 
     @Column(name = "created_at", nullable = false, updatable = false)
     @CreationTimestamp
