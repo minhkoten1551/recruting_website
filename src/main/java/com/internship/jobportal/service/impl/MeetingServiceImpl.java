@@ -17,6 +17,7 @@ import com.internship.jobportal.repository.auth.UserRepository;
 import com.internship.jobportal.service.MeetingService;
 import jakarta.mail.internet.MimeMessage;
 import lombok.RequiredArgsConstructor;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
 import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.mail.javamail.MimeMessageHelper;
@@ -37,6 +38,9 @@ public class MeetingServiceImpl implements MeetingService {
     private final UserRepository userRepository;
     private final MeetingMapper meetingMapper;
     private final JavaMailSender mailSender;
+
+    @Value("${spring.mail.username}")
+    private String fromEmail;
 
     public List<MeetingResponse> getAllMeetings(){
         List<Meeting> meetings = new ArrayList<>();
@@ -116,7 +120,7 @@ public class MeetingServiceImpl implements MeetingService {
             MimeMessage mimeMessage = mailSender.createMimeMessage();
 
             MimeMessageHelper mimeMessageHelper = new MimeMessageHelper(mimeMessage, true);
-            mimeMessageHelper.setFrom("phongvugia@gmail.com");
+            mimeMessageHelper.setFrom(fromEmail);
             mimeMessageHelper.setTo(emailAddress);
             mimeMessageHelper.setSubject("New Meeting Notification");
             mimeMessageHelper.setText("This is your latest scheduled meeting: " + "\n"

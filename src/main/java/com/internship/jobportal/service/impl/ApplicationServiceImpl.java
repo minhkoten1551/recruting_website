@@ -32,6 +32,7 @@ import java.time.LocalTime;
 import java.util.List;
 import java.util.stream.Collectors;
 import lombok.RequiredArgsConstructor;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.jpa.domain.Specification;
@@ -59,6 +60,9 @@ public class ApplicationServiceImpl implements ApplicationService {
 	private final CloudinaryService cloudinaryService;
 
 	private final JavaMailSender mailSender;
+
+	@Value("${spring.mail.username}")
+	private String fromEmail;
 
 //	public ResponseTemplate<ApplicationResponse> findResume(long id) {
 //		var find = from(
@@ -349,7 +353,7 @@ public class ApplicationServiceImpl implements ApplicationService {
 			MimeMessage mimeMessage = mailSender.createMimeMessage();
 
 			MimeMessageHelper mimeMessageHelper = new MimeMessageHelper(mimeMessage, true);
-			mimeMessageHelper.setFrom("phongvugia@gmail.com");
+			mimeMessageHelper.setFrom(fromEmail);
 			mimeMessageHelper.setTo(emailAddress);
 			mimeMessageHelper.setSubject("Update Application Status");
 			mimeMessageHelper.setText("Dear " + firstName + " " + lastName + ","
