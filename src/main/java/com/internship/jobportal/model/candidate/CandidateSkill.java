@@ -15,13 +15,14 @@ import lombok.Setter;
 @Builder
 @NoArgsConstructor
 @AllArgsConstructor
-public class CandidateSkill implements Serializable {
-    // Primary key
+public class CandidateSkill {
+    @Id
+    private Long id;
+
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "candidate_profile_id", nullable = false)
     private Profile profile;
 
-    // Foreign keys
     @Column(name = "skill_description")
     private String skillDescription;
 
