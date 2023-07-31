@@ -107,8 +107,7 @@ public class MeetingServiceImpl implements MeetingService {
         MeetingResponse meetingToResponse = meetingMapper.meetingToResponse(meetingRepository.save(meeting));
 
         // send meeting's information after created
-//        mailMeetingInfo(candidate, meeting);
-
+        mailMeetingInfo(candidate, interviewer, meeting);
 
         return ResponseTemplate.<MeetingResponse>builder()
                 .code(HttpStatus.CREATED.value())
@@ -117,13 +116,14 @@ public class MeetingServiceImpl implements MeetingService {
                 .build();
     }
 
-    private void mailMeetingInfo(User candidate, Meeting meeting) {
+    private void mailMeetingInfo(User candidate, User interviewer, Meeting meeting) {
         try {
             MimeMessage mimeMessage = mailSender.createMimeMessage();
 
             MimeMessageHelper mimeMessageHelper = new MimeMessageHelper(mimeMessage, true);
-            mimeMessageHelper.setFrom("phongvugia@gmail.com");
-            mimeMessageHelper.setTo(emailAddress);
+            mimeMessageHelper.setFrom(fromEmail);
+            mimeMessageHelper.setTo(candidate.getEmail());
+            mimeMessageHelper.setCc(interviewer.getEmail());
             mimeMessageHelper.setSubject("New Meeting Notification");
             mimeMessageHelper.setText("This is your latest scheduled meeting: " + "\n"
                     + "Title: " + meeting.getTitle() + "\nPosition: " + meeting.getPosition()
@@ -161,6 +161,7 @@ public class MeetingServiceImpl implements MeetingService {
 
         OfficeLocation officeLocation = officeLocationRepo.getReferenceById(request.getOfficeLocationId());
         User userCandidate = userRepository.getReferenceById(request.getCandidateId());
+        User userInterviewer = userRepository.getReferenceById(request.getInterviewerId());
 
 
         if (request.getOfficeLocationId() != null) {
@@ -197,7 +198,7 @@ public class MeetingServiceImpl implements MeetingService {
         Meeting updatedMeeting = meetingRepository.save(meeting);
 
         // send meeting's information after created
-//        mailMeetingInfo(userCandidate, meeting);
+        mailMeetingInfo(userCandidate, userInterviewer, meeting);
 // TODO: fix this error
         return ResponseTemplate.<MeetingResponse>builder()
                 .code(HttpStatus.CREATED.value())

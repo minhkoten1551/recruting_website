@@ -331,14 +331,7 @@ public class ApplicationServiceImpl implements ApplicationService {
 		statusResponse.setResumeId(savedApplication.getResume().getId());
 
 		// Send email to the candidate to update status
-		String candidateEmail = savedApplication.getCandidate().getEmail();
-		String candidateFName = savedApplication.getCandidate().getFirstName();
-		String candidateLName = savedApplication.getCandidate().getLastName();
-		String jobTitle = savedApplication.getJobPost().getJobTitle();
-		String description = savedApplication.getJobPost().getJobDescription();
-		String updatedStatus = String.valueOf(status.getStatus().toUpperCase());
-
-		sendUpdate(candidateEmail, candidateFName, candidateLName, jobTitle, description, updatedStatus);
+		sendUpdate(savedApplication);
 
 		return ResponseTemplate.<ApplicationStatusResponse>builder()
 			.code(HttpStatus.OK.value())
@@ -347,20 +340,20 @@ public class ApplicationServiceImpl implements ApplicationService {
 			.build();
 	}
 
-	private void sendUpdate(String emailAddress, String firstName, String lastName, String title,
-		String description, String status) {
+	private void sendUpdate(Application application) {
 		try {
 			MimeMessage mimeMessage = mailSender.createMimeMessage();
 
 			MimeMessageHelper mimeMessageHelper = new MimeMessageHelper(mimeMessage, true);
 			mimeMessageHelper.setFrom(fromEmail);
-			mimeMessageHelper.setTo(emailAddress);
+			mimeMessageHelper.setTo(application.getCandidate().getEmail());
 			mimeMessageHelper.setSubject("Update Application Status");
-			mimeMessageHelper.setText("Dear " + firstName + " " + lastName + ","
+			mimeMessageHelper.setText("Dear " + application.getCandidate().getFirstName()
+				+ " " + application.getCandidate().getLastName() + ","
 				+ "\nThis is an update for your application status:"
-				+ "\nJob title: " + title
-				+ "\nDescription: " + description
-				+ "\n\nUpdated status: " + status
+				+ "\nJob title: " + application.getJobPost().getJobTitle()
+				+ "\nDescription: " + application.getJobPost().getJobDescription()
+				+ "\n\nUpdated status: " + application.getStatus()
 				+ "\n\nThis is an auto-reply email. Please do not reply. Thank you for your attention!");
 
 			mailSender.send(mimeMessage);
