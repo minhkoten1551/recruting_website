@@ -18,21 +18,21 @@ import java.time.LocalDate;
 @Setter
 @NoArgsConstructor
 public class ProfileDto {
-
+    @JsonProperty(access = JsonProperty.Access.READ_ONLY)
     private Long id;
 
     @Schema(
             description = "first name must be alphanumeric and at least 2 characters and at most 15 characters long",
             example = "Thanh"
     )
-    @Pattern(regexp = "([a-zA-Z]{2,15}\\s?)+", message = "The first name '${validatedValue}' must be alphabetic characters and between 2 and 15 characters long")
+    @Pattern(regexp = "([a-zA-ZÀ-ỹ]+\\s?)+", message = "The first name '${validatedValue}' must be Vietnamese alphabetic characters")
     private String firstName;
 
     @Schema(
             description = "last name must be alphanumeric and at least 2 characters and at most 15 characters long",
             example = "Le"
     )
-    @Pattern(regexp = "([a-zA-Z]{2,15}\\s?)+", message = "The last name '${validatedValue}' must be alphabetic character and between 2 and 15 characters long")
+    @Pattern(regexp = "([a-zA-ZÀ-ỹ]{2,15}\\s?)+", message = "The last name '${validatedValue}' must be alphabetic character and between 2 and 15 characters long")
     private String lastName;
 
     private String email;
@@ -48,7 +48,7 @@ public class ProfileDto {
             example = "MALE"
     )
     @ValidEnum(enumClass = Gender.class,
-            message="'${validatedValue}' is not a valid value (['MALE', 'FEMALE'])")
+            message="'${validatedValue}' is not a valid value (['MALE', 'FEMALE', 'OTHER'])")
     @Nullable
     private String gender;
     @Schema(
