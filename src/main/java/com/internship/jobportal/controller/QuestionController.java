@@ -1,8 +1,12 @@
 package com.internship.jobportal.controller;
 
 import com.internship.jobportal.dto.PaginatedResponseTemplate;
+import com.internship.jobportal.dto.meeting.MeetingQuestionResponse;
 import com.internship.jobportal.dto.meeting.QuestionDto;
+import com.internship.jobportal.dto.meeting.QuestionMeetingResponse;
+import com.internship.jobportal.model.meeting.MeetingQuestion;
 import com.internship.jobportal.model.meeting.Question;
+import com.internship.jobportal.repository.MeetingQuestionRepository;
 import com.internship.jobportal.repository.QuestionRepository;
 import com.internship.jobportal.service.QuestionService;
 import java.time.LocalDate;
@@ -22,13 +26,16 @@ import org.springframework.web.bind.annotation.RestController;
 @RestController
 @RequestMapping("/api/v1/question")
 public class QuestionController {
+    private final MeetingQuestionRepository meetingQuestionRepository;
 
     private final QuestionRepository questionRepository;
 
     private final QuestionService questionService;
 
     @Autowired
-    public QuestionController(QuestionRepository questionRepository, QuestionService questionService) {
+    public QuestionController(MeetingQuestionRepository meetingQuestionRepository,
+        QuestionRepository questionRepository, QuestionService questionService) {
+        this.meetingQuestionRepository = meetingQuestionRepository;
         this.questionRepository = questionRepository;
         this.questionService = questionService;
     }
@@ -46,8 +53,8 @@ public class QuestionController {
     }
 
     @GetMapping("/{meetingId}/questions")
-    public PaginatedResponseTemplate<List<QuestionDto>> getQuestionsByMeeingId(@PathVariable Long meetingId) {
-        return null;
+    public ResponseEntity<QuestionMeetingResponse> getQuestionByMeetingId(@PathVariable Long meetingId){
+        return ResponseEntity.ok(questionService.getQuestionByMeetingId(meetingId));
     }
 
 

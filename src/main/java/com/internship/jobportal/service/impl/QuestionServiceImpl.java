@@ -2,15 +2,21 @@ package com.internship.jobportal.service.impl;
 
 import com.internship.jobportal.dto.PaginatedResponseTemplate;
 import com.internship.jobportal.dto.ResponseTemplate;
+import com.internship.jobportal.dto.meeting.MeetingQuestionResponse;
 import com.internship.jobportal.dto.meeting.QuestionDto;
+import com.internship.jobportal.dto.meeting.QuestionMeetingResponse;
 import com.internship.jobportal.dto.meeting.QuestionRequest;
 import com.internship.jobportal.dto.meeting.QuestionResponse;
+import com.internship.jobportal.dto.meeting.ShortQuestionResponse;
 import com.internship.jobportal.exception.ResourceNotFoundException;
 import com.internship.jobportal.mapper.QuestionMapper;
+import com.internship.jobportal.model.meeting.MeetingQuestion;
 import com.internship.jobportal.model.meeting.Question;
+import com.internship.jobportal.repository.MeetingQuestionRepository;
 import com.internship.jobportal.repository.MeetingRepository;
 import com.internship.jobportal.repository.QuestionRepository;
 import com.internship.jobportal.service.QuestionService;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import lombok.RequiredArgsConstructor;
@@ -20,6 +26,7 @@ import org.springframework.stereotype.Service;
 @Service
 @RequiredArgsConstructor
 public class QuestionServiceImpl implements QuestionService {
+    private final MeetingQuestionRepository meetingQuestionRepository;
 
     private final QuestionRepository questionRepository;
     private final QuestionMapper questionMapper;
@@ -101,5 +108,17 @@ public class QuestionServiceImpl implements QuestionService {
         .orElseThrow(()-> new ResourceNotFoundException("not found id:%" + id));
     questionRepository.delete(question);
     return true;
+    }
+
+
+    @Override
+    public QuestionMeetingResponse getQuestionByMeetingId(Long meetingId){
+        List<MeetingQuestion> meetingQuestions = meetingQuestionRepository.findAllByMeetingId(meetingId);
+        List< ShortQuestionResponse> shortQuestionResponses = new ArrayList<>();
+        for (MeetingQuestion mq:meetingQuestions){
+            Question q = questionRepository.findById(mq.getQuestionId()).orElseThrow(()-> new ResourceNotFoundException("not found Questionid:%" + mq.getQuestionId()));
+            shortQuestionResponses.add(new ShortQuestionResponse(q.getId(),q.getQuestion()));
+        }
+        return new QuestionMeetingResponse(meetingId,shortQuestionResponses);
     }
 }
