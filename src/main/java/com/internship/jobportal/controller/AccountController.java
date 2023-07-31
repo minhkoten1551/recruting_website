@@ -60,4 +60,10 @@ public class AccountController {
                 .messages("Account Deleted")
                 .build());
     }
+
+    @GetMapping("/interviewer")
+    public ResponseEntity<List<AccountDto>> getInterviewers(){
+        List<AccountDto> interviewers = accountService.getInterviewers();
+        return ResponseEntity.ok(interviewers);
+    }
 }
