@@ -17,4 +17,6 @@ public interface AccountService {
     AccountDto getAccount(Long id);
 
     void deleteAccount(Long id);
+
+    List<AccountDto> getInterviewers();
 }
