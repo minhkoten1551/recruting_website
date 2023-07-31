@@ -24,6 +24,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.mail.javamail.MimeMessageHelper;
 import org.springframework.stereotype.Service;
+import org.springframework.beans.factory.annotation.Value;
 
 import java.time.*;
 import java.util.ArrayList;
@@ -42,7 +43,8 @@ public class MeetingServiceImpl implements MeetingService {
     private final MeetingMapper meetingMapper;
     private final JavaMailSender mailSender;
     private final ApplicationRepository applicationRepository;
-
+    @Value("${spring.mail.username}")
+    private String senderEmail;
     public List<MeetingResponse> getAllMeetings() {
         List<Meeting> meetings = new ArrayList<>();
         meetings.addAll(meetingRepository.findAll());
@@ -103,7 +105,7 @@ public class MeetingServiceImpl implements MeetingService {
         MeetingResponse meetingToResponse = meetingMapper.meetingToResponse(meetingRepository.save(meeting));
 
         // send meeting's information after created
-//        mailMeetingInfo(candidate, meeting);
+        mailMeetingInfo(candidate, meeting);
 
 
         return ResponseTemplate.<MeetingResponse>builder()
@@ -118,7 +120,7 @@ public class MeetingServiceImpl implements MeetingService {
             MimeMessage mimeMessage = mailSender.createMimeMessage();
 
             MimeMessageHelper mimeMessageHelper = new MimeMessageHelper(mimeMessage, true);
-            mimeMessageHelper.setFrom("phongvugia@gmail.com");
+            mimeMessageHelper.setFrom(senderEmail);
             mimeMessageHelper.setTo(candidate.getEmail());
             mimeMessageHelper.setSubject("New Meeting Notification");
             mimeMessageHelper.setText("This is your latest scheduled meeting: " + "\n"

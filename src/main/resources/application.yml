@@ -29,6 +29,8 @@ spring:
   jpa:
     database: postgresql
     database-platform: org.hibernate.dialect.PostgreSQLDialect
+  jackson:
+    date-format: dd-MM-yyyy HH:mm:ss
 log4j:
   rootLogger: DEBUG, console
 

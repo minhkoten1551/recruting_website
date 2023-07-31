@@ -1,5 +1,6 @@
 package com.internship.jobportal.dto;
 
+import com.fasterxml.jackson.annotation.JsonFormat;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.internship.jobportal.model.contanst.Gender;
 import com.internship.jobportal.validator.ValidEnum;
@@ -32,9 +33,9 @@ public class ProfileDto {
     private String lastName;
     @Schema(
             description = "date of birth in format yyyy-mm-dd",
-            example = "2002-12-30"
+            example = "30-12-2002"
     )
-    @DateTimeFormat
+    @JsonFormat(pattern = "dd-MM-yyyy")
     private LocalDate dob;
     @Schema(
             description = "Gender is either 'MALE' or 'FEMALE'. Otherwise, the value is rejected",
@@ -52,6 +53,6 @@ public class ProfileDto {
     @Pattern(regexp = "(03|05|07|08|09|01[2|6|8|9])([0-9]{8})",
             message = "${validatedValue} is not a valid Vietnamese phone-number")
     private String phoneNumber;
-    @Nullable
+    @JsonProperty(access = JsonProperty.Access.READ_ONLY)
     private String avatarImageUrl;
 }
