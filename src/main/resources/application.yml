@@ -17,9 +17,6 @@ spring:
         smtp:
           auth: true
           starttls.enable: true
-
-
-
   config:
     import: application-credentials.yml
   profiles:
@@ -51,3 +48,12 @@ springdoc:
     disabled: false
   swagger-ui:
     use-root-path: true
+
+# Logging incoming request
+logging:
+  level:
+    org:
+      springframework:
+        web:
+          filter:
+            CommonsRequestLoggingFilter: DEBUG

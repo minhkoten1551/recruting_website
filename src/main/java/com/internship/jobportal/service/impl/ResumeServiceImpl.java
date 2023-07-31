@@ -17,7 +17,9 @@ import com.internship.jobportal.repository.ResumeRepository;
 import com.internship.jobportal.service.FirebaseService;
 import com.internship.jobportal.service.ResumeService;
 import java.time.LocalDateTime;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.stream.Collectors;
 
@@ -79,13 +81,12 @@ public class ResumeServiceImpl implements ResumeService {
 
 		// Save resume details in the database
 		Resume resume = new Resume();
-		resume.setResumeName(resumeName);
+		resume.setResumeName(resumeName.trim());
 		resume.setFileName(originalFilename);
 		resume.setFilePath(firebasePath);
 		resume.setFileFormat(fileFormat);
 		resume.setCreatedDate(LocalDateTime.now());
 		resume.setUpdatedDate(LocalDateTime.now());
-		// TODO: Replace this with the current user's id once the CandidateProfileService is implemented
 		Authentication auth = SecurityContextHolder.getContext().getAuthentication();
 		User user = ((User) auth.getPrincipal());
 		resume.setCandidateProfileId(user.getId());
@@ -120,7 +121,7 @@ public class ResumeServiceImpl implements ResumeService {
 			);
 
 		if (resumeName != null && !resumeName.isEmpty()) {
-			resume.setResumeName(resumeName);
+			resume.setResumeName(resumeName.trim());
 		}
 
 		if (file != null && !file.isEmpty()) {
@@ -195,8 +196,9 @@ public class ResumeServiceImpl implements ResumeService {
 	public PaginatedResponseTemplate<List<ResumeDto>> getResumesByCandidateId(Long id, int page,
 		int size) {
 		Pageable pageable = PageRequest.of(page - 1, size);
-		Page<Resume> resumePage = resumeRepository.findAllByCandidateProfileIdOrderByUpdatedDateDesc(
+		Page<Resume> resumePage = resumeRepository.findLatestResumesByCandidateId(
 			id, pageable);
+
 		List<ResumeDto> resumeDtoList = resumePage
 			.stream()
 			.map(resume -> {
