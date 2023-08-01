@@ -179,7 +179,7 @@ public class MeetingController {
     public ResponseEntity<List<MeetingResponse>> getAllMeetings(){
         return ResponseEntity.ok(meetingService.getAllMeetings());
     }
-    @PostMapping("/add-question ")
+    @PostMapping("/add-question")
     public ResponseEntity<ResponseTemplate<MeetingQuestionDTO>> getMeetingQuestion(@RequestBody MeetingQuestionDTO req){
         return ResponseEntity.status(HttpStatus.CREATED)
             .body(meetingService.addMeetingQuestion(req.getMeetingID(),req.getQuestionID(),req.getNote(),req.getMark()));
