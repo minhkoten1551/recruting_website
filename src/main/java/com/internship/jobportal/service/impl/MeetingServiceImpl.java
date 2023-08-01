@@ -78,7 +78,8 @@ public class MeetingServiceImpl implements MeetingService {
     @Override
     public ResponseTemplate<MeetingResponse> createMeeting(MeetingRequest request) {
 
-        OfficeLocation officeLocation = officeLocationRepo.getReferenceById(request.getOfficeLocationId());
+        OfficeLocation officeLocation = officeLocationRepo.findById(request.getOfficeLocationId())
+                .orElseThrow(() -> new ResourceNotFoundException("Office location not found with id=" + request.getOfficeLocationId()));
         User candidate = userRepository.findById(request.getCandidateId())
                 .orElseThrow(() -> new ResourceNotFoundException("User with id=" + request.getCandidateId() + " not found"));
         User recruiter = userRepository.findById(request.getAssignedById())
@@ -88,8 +89,7 @@ public class MeetingServiceImpl implements MeetingService {
 
         Meeting meeting = meetingMapper.toMeetingEntity(request);
 
-        meeting.setOfficeLocation(officeLocationRepo.findById(
-                request.getOfficeLocationId()).get());
+        meeting.setOfficeLocation(officeLocation);
         meeting.setInterviewer(interviewer);
         meeting.setCandidate(candidate);
         meeting.setAssignedBy(recruiter);
@@ -127,7 +127,7 @@ public class MeetingServiceImpl implements MeetingService {
             mimeMessageHelper.setSubject("New Meeting Notification");
             mimeMessageHelper.setText("This is your latest scheduled meeting: " + "\n"
                     + "Title: " + meeting.getTitle() + "\nPosition: " + meeting.getPosition()
-                    + "\nDate: " + meeting.getDate() + "\nLocation: " + meeting.getOfficeLocation()
+                    + "\nDate: " + meeting.getDate() + "\nLocation: " + meeting.getOfficeLocation().getOfficeName()
                     + "\nTime: " + meeting.getStartHour() + " - " + meeting.getEndHour()
                     + "\nType: " + meeting.getType()
                     + "\nMeeting Link: " + meeting.getMeetingLink()
