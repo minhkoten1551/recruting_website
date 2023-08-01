@@ -16,6 +16,7 @@ import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 
+import java.time.format.DateTimeFormatter;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -144,7 +145,7 @@ public class MeetingController {
     public ResponseEntity<List<MeetingResponse>> getMeetingByDate(@RequestParam(value = "date") String date) {
         LocalDate meetingDate = null;
         if (date != null) {
-            meetingDate = LocalDate.parse(date);
+            meetingDate = LocalDate.parse(date, DateTimeFormatter.ofPattern("dd-MM-yyyy"));
         }
         List<MeetingResponse> meetingResponseList = meetingService.getMeetingByDate(meetingDate);
         return ResponseEntity.ok(meetingResponseList);

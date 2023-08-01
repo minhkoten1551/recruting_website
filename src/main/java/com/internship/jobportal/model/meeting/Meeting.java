@@ -80,7 +80,7 @@ public class Meeting implements Serializable {
     @Override
     public int hashCode() {
         return Objects.hash(id, officeLocation, title, date, position,
-            interviewer, assignedBy, candidate, startHour, endHour, application, type, meetingLink,  status);
+            interviewer, assignedBy, candidate, startHour, endHour, application, type, meetingLink, status);
     }
 
     @Override

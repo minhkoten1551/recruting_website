@@ -3,9 +3,12 @@ package com.internship.jobportal.model.candidate;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
+import jakarta.persistence.FetchType;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.ManyToOne;
 import jakarta.persistence.SequenceGenerator;
 import jakarta.persistence.Table;
 import java.time.LocalDateTime;
@@ -44,8 +47,9 @@ public class Resume {
 	@Column(name = "file_url", nullable = false, unique = true)
 	private String filePath;
 
-	@Column(name = "candidate_profile_id", nullable = false)
-	private Long candidateProfileId;
+	@ManyToOne(fetch = FetchType.LAZY)
+	@JoinColumn(name = "candidate_profile_id", nullable = false)
+	private Profile candidateProfile;
 
 	@Column(name = "file_format", nullable = false)
 	@JsonIgnore
@@ -68,14 +72,14 @@ public class Resume {
 		return Objects.equals(id, resume.id) && Objects.equals(resumeName,
 			resume.resumeName) && Objects.equals(fileName, resume.fileName)
 			&& Objects.equals(filePath, resume.filePath) && Objects.equals(
-			candidateProfileId, resume.candidateProfileId) && Objects.equals(fileFormat,
+			candidateProfile, resume.candidateProfile) && Objects.equals(fileFormat,
 			resume.fileFormat) && Objects.equals(createdDate, resume.createdDate)
 			&& Objects.equals(updatedDate, resume.updatedDate);
 	}
 
 	@Override
 	public int hashCode() {
-		return Objects.hash(id, resumeName, fileName, filePath, candidateProfileId, fileFormat,
+		return Objects.hash(id, resumeName, fileName, filePath, candidateProfile, fileFormat,
 			createdDate, updatedDate);
 	}
 
@@ -86,7 +90,7 @@ public class Resume {
 			", resumeName='" + resumeName + '\'' +
 			", fileName='" + fileName + '\'' +
 			", fileUrl='" + filePath + '\'' +
-			", candidateProfileId=" + candidateProfileId +
+			", candidateProfileId=" + candidateProfile +
 			", fileFormat='" + fileFormat + '\'' +
 			", createdDate=" + createdDate +
 			", updatedDate=" + updatedDate +
