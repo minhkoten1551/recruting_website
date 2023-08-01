@@ -144,6 +144,10 @@ public class AuthenticationController {
         return ResponseEntity.ok(authResponse);
     }
 
+    @Operation(
+            summary = "Verify link for new user register",
+            description = "This endpoint changes status inEnabled of new user"
+    )
     @GetMapping("/verify")
     public String verify(@Param("username") String username){
         if (service.verify(username)){
