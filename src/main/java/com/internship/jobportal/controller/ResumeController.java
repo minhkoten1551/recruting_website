@@ -1,7 +1,6 @@
 package com.internship.jobportal.controller;
 
 import com.internship.jobportal.dto.PaginatedResponseTemplate;
-import com.internship.jobportal.dto.PaginationDto;
 import com.internship.jobportal.dto.ResponseTemplate;
 import com.internship.jobportal.dto.candidate.ResumeDto;
 import com.internship.jobportal.exception.ErrorDetail;
@@ -15,17 +14,18 @@ import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import io.swagger.v3.oas.annotations.tags.Tags;
-import jakarta.validation.Valid;
 import jakarta.validation.constraints.Size;
+import org.hibernate.validator.constraints.Range;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.core.io.Resource;
 import org.springframework.http.*;
 import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
-import java.security.Principal;
 import java.util.List;
 import java.util.Objects;
 
@@ -95,14 +95,13 @@ public class ResumeController {
     @PreAuthorize("hasRole('CANDIDATE')")
     @GetMapping
     public ResponseEntity<PaginatedResponseTemplate<List<ResumeDto>>> getAllResumesOfUser(
-//			@RequestParam(defaultValue = "1") @Min(1) @Max(10000) int page,
-//			@RequestParam(defaultValue = "10") @Min(1) @Max(50) int size,
-            @Valid @RequestBody PaginationDto paginationDto,
-            Principal principal
+            @RequestParam(defaultValue = "1") @Range(min = 1, max = 10) int page,
+            @RequestParam(defaultValue = "10") @Range(min = 1, max = 50) int size,
+            @AuthenticationPrincipal UserDetails userDetails
     ) {
-        User candidate = (User) principal;
+        var candidate = (User) userDetails;
         PaginatedResponseTemplate<List<ResumeDto>> resumes = resumeService.getResumesByCandidateId(
-                candidate.getId(), paginationDto.getPage(), paginationDto.getSize());
+                candidate.getId(), page, size);
         return ResponseEntity.ok(resumes);
     }
 
@@ -129,12 +128,13 @@ public class ResumeController {
             @RequestPart(name = "file") MultipartFile file,
             @RequestPart(name = "resumeName") @Size(
                     max = 50, message = "Resume name must be less than 50 characters")
-            String resumeName
+            String resumeName,
+            @AuthenticationPrincipal UserDetails userDetails
     ) {
         if (file.isEmpty() || resumeName.isEmpty()) {
             throw new IllegalArgumentException("File and resume name cannot be empty");
         }
-        ResponseTemplate<ResumeDto> savedResume = resumeService.saveResume(file, resumeName);
+        ResponseTemplate<ResumeDto> savedResume = resumeService.saveResume(file, resumeName, (User) userDetails);
         return ResponseEntity.status(HttpStatus.CREATED).body(savedResume);
     }
 
@@ -153,7 +153,6 @@ public class ResumeController {
             }
     )
     @PreAuthorize("hasRole('CANDIDATE')")
-//	@PostAuthorize("returnObject.body.data.ownerId == principal.getUsername().")
     @PutMapping(value = "/{id}", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     public ResponseEntity<ResponseTemplate<ResumeDto>> updateResume(
             @PathVariable Long id,

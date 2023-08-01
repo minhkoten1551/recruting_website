@@ -15,8 +15,10 @@ import javax.annotation.Nullable;
 public class PaginationDto {
     @Range(min = 1, max = 50, message = "size must be in range [1,50]")
     @JsonProperty(defaultValue = "10")
-    private int size;
+    @Nullable
+    private Integer size;
     @Range(min = 1, max = 10000, message = "page must be in range [1,10000]")
     @JsonProperty(defaultValue = "1")
-    private int page;
+    @Nullable
+    private Integer page;
 }

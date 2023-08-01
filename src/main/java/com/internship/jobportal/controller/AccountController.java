@@ -10,6 +10,10 @@ import com.internship.jobportal.service.AuthenticationService;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import org.hibernate.validator.constraints.Range;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Slice;
+import org.springframework.data.repository.query.Param;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -36,8 +40,13 @@ public class AccountController {
     }
 
     @GetMapping
-    public ResponseEntity<List<AccountDto>> getAccounts() {
-        return ResponseEntity.ok(accountService.getAccounts());
+    public ResponseEntity<List<AccountDto>> getAccounts(
+            @RequestParam(defaultValue = "1") @Range(min=1, max=10) int page,
+            @RequestParam(defaultValue = "10")@Range(min=1, max=50) int size
+    ) {
+        var pageFormat = PageRequest.of(page - 1, size);
+        List<AccountDto> accounts = accountService.getAccounts(pageFormat);
+        return ResponseEntity.ok(accounts);
     }
 
     @GetMapping("/{id}")
@@ -62,7 +71,7 @@ public class AccountController {
 
     @GetMapping("/interviewers")
     public ResponseEntity<List<ProfileDto>> getInterviewers(){
-        List<ProfileDto> interviewers = accountService.getAccounts("INTERVIEWER");
+        List<ProfileDto> interviewers = accountService.getAccountsByType("INTERVIEWER");
         return ResponseEntity.ok(interviewers);
     }
     @GetMapping("/interviewers/{id}")

@@ -6,13 +6,21 @@ import com.internship.jobportal.dto.AccountDto;
 import java.util.List;
 import java.util.Map;
 
-import org.springframework.context.annotation.Profile;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Slice;
 import org.springframework.web.multipart.MultipartFile;
 
 public interface AccountService {
 
-    List<AccountDto> getAccounts();
-    List<ProfileDto> getAccounts(final String type);
+    /**
+     * Get all accounts in the system
+     * Admin feature
+     *
+     * @param pageable page format to follow in the response
+     * @return a list of AccountDto
+     */
+    List<AccountDto> getAccounts(Pageable pageable);
+    List<ProfileDto> getAccountsByType(final String type);
     ProfileDto editProfile(String name, Map<String, Object> fields, MultipartFile avatarImage);
 
     AccountDto getAccount(Long id);

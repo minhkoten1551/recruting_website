@@ -39,29 +39,14 @@ import org.springframework.web.multipart.MultipartFile;
 @Primary
 @RequiredArgsConstructor
 public class ResumeServiceImpl implements ResumeService {
-
-	// 10MB
 	public static final long FILE_SIZE_LIMIT = 10 * 1024 * 1024; // 10MB
 	private static final String FIREBASE_FOLDER = "documents/resumes/";
-
 	private final ResumeRepository resumeRepository;
 	private final ResumeMapper resumeMapper = ResumeMapper.INSTANCE;
 	private final FirebaseService firebaseService;
 
-
-	/**
-	 * This method is used to uploads a resume to Firebase Cloud Storage and saves the resume
-	 * details in the database
-	 *
-	 * @param file       The resume file
-	 * @param resumeName The name of the resume
-	 * @return A ResponseTemplate containing the resume details
-	 * @throws FileSizeLimitExceededException If the file size exceeds the limit
-	 * @throws FileFormatException           If the file format is not supported
-	 * @throws ResourceNotFoundException     If the current user is not found
-	 */
 	@Override
-	public ResponseTemplate<ResumeDto> saveResume(MultipartFile file, String resumeName) {
+	public ResponseTemplate<ResumeDto> saveResume(MultipartFile file, String resumeName, User candidate) {
 		if (file.getSize() > FILE_SIZE_LIMIT) {
 			throw new FileSizeLimitExceededException(
 				"File size limit exceeded. File size must be less than 10MB.");
@@ -87,9 +72,7 @@ public class ResumeServiceImpl implements ResumeService {
 		resume.setFileFormat(fileFormat);
 		resume.setCreatedDate(LocalDateTime.now());
 		resume.setUpdatedDate(LocalDateTime.now());
-		Authentication auth = SecurityContextHolder.getContext().getAuthentication();
-		User user = ((User) auth.getPrincipal());
-		resume.setCandidateProfileId(user.getId());
+		resume.setCandidateProfileId(candidate.getId());
 		Resume savedResume = resumeRepository.save(resume);
 
 		ResumeDto resumeDto = resumeMapper.toResumeDto(savedResume);
@@ -102,17 +85,7 @@ public class ResumeServiceImpl implements ResumeService {
 			.build();
 	}
 
-	/**
-	 * This method is used to update a resume in Firebase Cloud Storage and the database
-	 *
-	 * @param id         The id of the resume to be updated
-	 * @param file       The resume file
-	 * @param resumeName The name of the resume
-	 * @return A ResponseTemplate containing the resume details
-	 * @throws FileSizeLimitExceededException If the file size exceeds the limit
-	 * @throws FileFormatException           If the file format is not supported
-	 * @throws ResourceNotFoundException     If the resume is not found
-	 */
+
 	@Override
 	public ResponseTemplate<ResumeDto> updateResume(Long id, MultipartFile file, String resumeName) {
 		Resume resume = resumeRepository.findById(id)
@@ -160,13 +133,7 @@ public class ResumeServiceImpl implements ResumeService {
 			.build();
 	}
 
-	/**
-	 * This method is used to get the details of a resume
-	 *
-	 * @param id         The id of the resume to be updated
-	 * @return A ResponseTemplate containing the resume details
-	 * @throws ResourceNotFoundException     If the resume is not found
-	 */
+
 	@Override
 	public ResponseTemplate<ResumeDto> getResumeById(Long id) {
 		Resume resume = resumeRepository.findById(id)
@@ -185,13 +152,7 @@ public class ResumeServiceImpl implements ResumeService {
 			.build();
 	}
 
-	/**
-	 * This method is used to get all the resumes of a candidate
-	 *
-	 * @param id         The id of the resume to be updated
-	 * @return A ResponseTemplate containing the resume details
-	 * @throws ResourceNotFoundException     If the resume is not found
-	 */
+
 	@Override
 	public PaginatedResponseTemplate<List<ResumeDto>> getResumesByCandidateId(Long id, int page,
 		int size) {
@@ -220,13 +181,7 @@ public class ResumeServiceImpl implements ResumeService {
 			.build();
 	}
 
-	/**
-	 * This method is used to get all the resumes
-	 *
-	 * @param page The page number
-	 * @param size The page size
-	 * @return A ResponseTemplate containing the resume details
-	 */
+
 	@Override
 	public PaginatedResponseTemplate<List<ResumeDto>> getResumes(int page, int size) {
 		Pageable pageable = PageRequest.of(page - 1, size);
@@ -253,12 +208,7 @@ public class ResumeServiceImpl implements ResumeService {
 			.build();
 	}
 
-	/**
-	 * This method is used to get the content of a resume from Firebase Cloud Storage
-	 * @param id: The id of the resume
-	 * @return A Resource containing the resume content
-	 * @throws ResourceNotFoundException If the resume with the given id is not found
-	 */
+
 	@Override
 	public Resource getResumeAsResource(Long id) {
 		Resume resume = resumeRepository.findById(id)
@@ -268,12 +218,7 @@ public class ResumeServiceImpl implements ResumeService {
 		return firebaseService.getFileAsResource(resume.getFilePath(), resume.getFileName());
 	}
 
-	/**
-	 * This method is used to delete a resume from Firebase Cloud Storage and the database
-	 * @param id: The id of the resume
-	 * @return A boolean indicating whether the resume was deleted successfully
-	 * @throws ResourceNotFoundException If the resume with the given id is not found
-	 */
+
 	@Override
 	public boolean deleteResumeById(Long id) {
 		Optional<Resume> optionalResume = resumeRepository.findById(id);

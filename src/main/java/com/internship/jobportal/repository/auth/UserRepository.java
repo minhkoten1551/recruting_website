@@ -1,9 +1,12 @@
 package com.internship.jobportal.repository.auth;
 
 import com.internship.jobportal.model.User;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Slice;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.repository.query.Param;
 
+import java.awt.print.Pageable;
 import java.util.List;
 import java.util.Optional;
 
