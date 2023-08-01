@@ -1,6 +1,7 @@
 package com.internship.jobportal.controller;
 
 import com.internship.jobportal.dto.AccountDto;
+import com.internship.jobportal.dto.profile.ProfileDto;
 import com.internship.jobportal.dto.ResponseTemplate;
 import com.internship.jobportal.dto.auth.AuthenticationResponse;
 import com.internship.jobportal.dto.auth.RegisterRequest;
@@ -26,7 +27,6 @@ public class AccountController {
     private final AuthenticationService authService;
     private final AccountService accountService;
 
-
     @PostMapping
     public ResponseEntity<ResponseTemplate<AuthenticationResponse>> createInternalAcc(
             @Valid @RequestBody RegisterRequest request
@@ -39,7 +39,6 @@ public class AccountController {
     public ResponseEntity<List<AccountDto>> getAccounts() {
         return ResponseEntity.ok(accountService.getAccounts());
     }
-
 
     @GetMapping("/{id}")
     public ResponseEntity<ResponseTemplate<AccountDto>> findAccount(@PathVariable("id") Long id) {
@@ -61,9 +60,16 @@ public class AccountController {
                 .build());
     }
 
-    @GetMapping("/interviewer")
-    public ResponseEntity<List<AccountDto>> getInterviewers(){
-        List<AccountDto> interviewers = accountService.getInterviewers();
+    @GetMapping("/interviewers")
+    public ResponseEntity<List<ProfileDto>> getInterviewers(){
+        List<ProfileDto> interviewers = accountService.getAccounts("INTERVIEWER");
         return ResponseEntity.ok(interviewers);
+    }
+    @GetMapping("/interviewers/{id}")
+    public ResponseEntity<ProfileDto> getInterviewerDetail(
+            @PathVariable("id") Long id
+    ){
+        var savedInterviewer = accountService.getAccount(id);
+        return ResponseEntity.ok((ProfileDto)savedInterviewer);
     }
 }

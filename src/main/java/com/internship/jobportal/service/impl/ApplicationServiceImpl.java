@@ -1,12 +1,11 @@
 package com.internship.jobportal.service.impl;
 
 import com.internship.jobportal.dto.PaginatedResponseTemplate;
-import com.internship.jobportal.dto.ProfileDto;
+import com.internship.jobportal.dto.profile.ProfileDto;
 import com.internship.jobportal.dto.ResponseTemplate;
 import com.internship.jobportal.dto.candidate.ResumeDto;
 import com.internship.jobportal.dto.post.ApplicationRequest;
 import com.internship.jobportal.dto.post.ApplicationResponse;
-import com.internship.jobportal.dto.post.ApplicationDto;
 import com.internship.jobportal.dto.post.ApplicationStatusRequest;
 import com.internship.jobportal.dto.post.ApplicationStatusResponse;
 import com.internship.jobportal.exception.ResourceNotFoundException;
@@ -26,11 +25,10 @@ import com.internship.jobportal.service.ApplicationService;
 import com.internship.jobportal.service.CloudinaryService;
 import com.internship.jobportal.service.FirebaseService;
 import jakarta.mail.internet.MimeMessage;
-import java.time.LocalDate;
+
 import java.time.LocalDateTime;
-import java.time.LocalTime;
 import java.util.List;
-import java.util.stream.Collectors;
+
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.data.domain.Page;

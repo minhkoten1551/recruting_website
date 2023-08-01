@@ -5,6 +5,7 @@ import com.internship.jobportal.dto.ResponseTemplate;
 import com.internship.jobportal.dto.candidate.ResumeDto;
 import com.internship.jobportal.dto.PaginatedResponseTemplate;
 import com.internship.jobportal.exception.ErrorDetail;
+import com.internship.jobportal.model.User;
 import com.internship.jobportal.service.ResumeService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
@@ -18,6 +19,8 @@ import jakarta.validation.Valid;
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.Size;
+
+import java.security.Principal;
 import java.util.List;
 import java.util.Objects;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -96,15 +99,16 @@ public class ResumeController {
 			})
 		}
 	)
-	@GetMapping("/candidate/{candidateId}/resumes")
-		public ResponseEntity<PaginatedResponseTemplate<List<ResumeDto>>> getAllResumesOfUser(
-		@PathVariable Long candidateId,
-		@RequestParam(defaultValue = "1") @Min(1) @Max(10000) int page,
-		@RequestParam(defaultValue = "10") @Min(1) @Max(50) int size
+	@PreAuthorize("hasRole('CANDIDATE')")
+	@GetMapping
+	public ResponseEntity<PaginatedResponseTemplate<List<ResumeDto>>> getAllResumesOfUser(
+			@RequestParam(defaultValue = "1") @Min(1) @Max(10000) int page,
+			@RequestParam(defaultValue = "10") @Min(1) @Max(50) int size,
+			Principal principal
 	) {
-
+		User candidate = (User)principal;
 		PaginatedResponseTemplate<List<ResumeDto>> resumes = resumeService.getResumesByCandidateId(
-			candidateId, page, size);
+				candidate.getId(), page, size);
 		return ResponseEntity.ok(resumes);
 	}
 

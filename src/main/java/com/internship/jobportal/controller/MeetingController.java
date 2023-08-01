@@ -6,9 +6,11 @@ import com.internship.jobportal.dto.meeting.MeetingQuestionResponse;
 import com.internship.jobportal.dto.meeting.MeetingRequest;
 import com.internship.jobportal.dto.ResponseTemplate;
 import com.internship.jobportal.dto.meeting.MeetingResponse;
+import com.internship.jobportal.dto.meeting.QuestionMeetingResponse;
 import com.internship.jobportal.service.EmailNotificationService;
 import com.internship.jobportal.service.EmailService;
 import com.internship.jobportal.service.MeetingService;
+import com.internship.jobportal.service.QuestionService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -31,6 +33,7 @@ import java.util.List;
 @RequestMapping(value = "/api/v1/meetings")
 @RequiredArgsConstructor
 public class MeetingController {
+    private final QuestionService questionService;
 
     private final MeetingService meetingService;
     private final EmailNotificationService emailNotificationService;
@@ -178,9 +181,13 @@ public class MeetingController {
     public ResponseEntity<List<MeetingResponse>> getAllMeetings(){
         return ResponseEntity.ok(meetingService.getAllMeetings());
     }
-    @PostMapping("/add-answer")
+    @PostMapping("/add-question ")
     public ResponseEntity<ResponseTemplate<MeetingQuestionResponse>> getMeetingQuestion(@RequestBody MeetingQuestionRequest req){
         return ResponseEntity.status(HttpStatus.CREATED)
             .body(meetingService.addMeetingQuestion(req.getMeetingId(),req.getQuestionId(),req.getNote(),req.getMark()));
+    }
+    @GetMapping("/{meetingId}/questions")
+    public ResponseEntity<QuestionMeetingResponse> getQuestionByMeetingId(@PathVariable Long meetingId){
+        return ResponseEntity.ok(questionService.getQuestionByMeetingId(meetingId));
     }
 }

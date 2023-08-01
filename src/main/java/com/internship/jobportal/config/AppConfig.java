@@ -63,11 +63,4 @@ public class AppConfig {
         filter.setMaxPayloadLength(10000);
         return filter;
     }
-    @Bean
-    @Primary
-    public ObjectMapper objectMapper() {
-        JavaTimeModule module = new JavaTimeModule();
-        return new ObjectMapper()
-                .registerModule(module);
-    }
 }
