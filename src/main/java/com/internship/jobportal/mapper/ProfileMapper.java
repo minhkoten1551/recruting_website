@@ -1,6 +1,6 @@
 package com.internship.jobportal.mapper;
 
-import com.internship.jobportal.dto.ProfileDto;
+import com.internship.jobportal.dto.profile.ProfileDto;
 import com.internship.jobportal.model.candidate.Profile;
 import java.util.List;
 import org.mapstruct.InjectionStrategy;

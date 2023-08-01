@@ -117,6 +117,11 @@ public class MeetingServiceImpl implements MeetingService {
     }
 
     private void mailMeetingInfo(User candidate, User interviewer, Meeting meeting) {
+//        String officeName = meeting.getOfficeLocation().getOfficeName();
+//        String street = meeting.getOfficeLocation().getStreet();
+//        String district = meeting.getOfficeLocation().getDistrict();
+//        String city = meeting.getOfficeLocation().getCity();
+
         try {
             MimeMessage mimeMessage = mailSender.createMimeMessage();
 
@@ -127,7 +132,7 @@ public class MeetingServiceImpl implements MeetingService {
             mimeMessageHelper.setSubject("New Meeting Notification");
             mimeMessageHelper.setText("This is your latest scheduled meeting: " + "\n"
                     + "Title: " + meeting.getTitle() + "\nPosition: " + meeting.getPosition()
-                    + "\nDate: " + meeting.getDate() + "\nLocation: " + meeting.getOfficeLocation()
+                    + "\nDate: " + meeting.getDate() + "\nLocation: " + meeting.getOfficeLocation().getOfficeName()
                     + "\nTime: " + meeting.getStartHour() + " - " + meeting.getEndHour()
                     + "\nType: " + meeting.getType()
                     + "\nMeeting Link: " + meeting.getMeetingLink()
