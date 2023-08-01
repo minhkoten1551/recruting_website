@@ -21,5 +21,10 @@ public class RoleServiceImpl implements RoleService {
         var roles = roleRepository.findAll();
         return roleMapper.toRoleDtoList(roles);
     }
+
+    @Override
+    public Boolean roleExists(String roleName) {
+        return roleRepository.existsByName(roleName);
+    }
 }
 

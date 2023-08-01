@@ -1,5 +1,6 @@
 package com.internship.jobportal.dto;
 
+import com.internship.jobportal.dto.profile.ProfileDto;
 import jakarta.validation.constraints.Email;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -11,7 +12,7 @@ import lombok.Setter;
 @Getter
 @Setter
 @NoArgsConstructor
-public class ProfileEmail extends ProfileDto{
+public class ProfileEmail extends ProfileDto {
     @Email
     private String email;
 }
