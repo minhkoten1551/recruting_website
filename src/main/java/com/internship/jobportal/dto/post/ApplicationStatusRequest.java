@@ -1,5 +1,6 @@
 package com.internship.jobportal.dto.post;
 
+import com.internship.jobportal.validator.ValidEnum;
 import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Pattern.Flag;
 import lombok.AllArgsConstructor;
