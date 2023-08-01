@@ -15,6 +15,8 @@ import com.internship.jobportal.model.contanst.Gender;
 import com.internship.jobportal.repository.auth.UserRepository;
 import com.internship.jobportal.service.AccountService;
 import com.internship.jobportal.service.CloudinaryService;
+
+import java.time.format.DateTimeFormatter;
 import java.util.Objects;
 import java.util.Optional;
 import lombok.RequiredArgsConstructor;
@@ -54,10 +56,11 @@ public class AccountServiceImpl implements AccountService {
 			.orElseThrow(() -> new ResourceNotFoundException("User not found with name: " + name));
 		fields.forEach((key, value) -> {
 			Field field = ReflectionUtils.findField(User.class, key.toString());
-			field.setAccessible(true);
+            field.setAccessible(true);
 			Class<?> type = field.getType();
 			if (type.equals(LocalDate.class)) {
-				value = LocalDate.parse((String) value);
+				DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd-MM-yyyy");
+				value = LocalDate.parse((String) value, formatter);
 			} else if (type.equals(Gender.class)) {
 				value = Gender.valueOf((String) value);
 			}

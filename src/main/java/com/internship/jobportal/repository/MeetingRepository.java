@@ -15,6 +15,8 @@ public interface MeetingRepository extends JpaRepository<Meeting, Long> {
     @Query("SELECT m from Meeting m WHERE m.date = CURRENT_DATE AND m.interviewer.id = :userId")
     public List<Meeting> getDailyAgenda(@Param("userId") Long userId);
 
+//    @Query("SELECT m FROM Meeting m WHERE m.id = :id")
+//    public List<Meeting> getMeetingById(@Param("id") Long id);
     @Query("SELECT m FROM Meeting m WHERE m.id = :id")
     public Meeting getMeetingById(@Param("id") Long id);
 

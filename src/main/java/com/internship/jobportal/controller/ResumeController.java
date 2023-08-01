@@ -97,7 +97,7 @@ public class ResumeController {
 		}
 	)
 	@GetMapping("/candidate/{candidateId}/resumes")
-	public ResponseEntity<PaginatedResponseTemplate<List<ResumeDto>>> getAllResumesOfUser(
+		public ResponseEntity<PaginatedResponseTemplate<List<ResumeDto>>> getAllResumesOfUser(
 		@PathVariable Long candidateId,
 		@RequestParam(defaultValue = "1") @Min(1) @Max(10000) int page,
 		@RequestParam(defaultValue = "10") @Min(1) @Max(50) int size

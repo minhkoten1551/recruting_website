@@ -5,9 +5,11 @@ import com.internship.jobportal.model.meeting.Meeting;
 import com.internship.jobportal.repository.MeetingRepository;
 import com.internship.jobportal.service.EmailNotificationService;
 import jakarta.mail.internet.MimeMessage;
+
 import java.time.LocalDate;
 import java.time.LocalTime;
 import java.util.List;
+
 import lombok.RequiredArgsConstructor;
 import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.mail.javamail.MimeMessageHelper;
@@ -45,8 +47,8 @@ public class EmailNotificationServiceImpl implements EmailNotificationService {
         if (!meetingList.isEmpty()) {
             for (Meeting meeting : meetingList) {
                 sendInfo(email, meeting.getTitle(), meeting.getPosition(), meeting.getDate(),
-                    meeting.getOfficeLocation().getOfficeName(), String.valueOf(meeting.getType()),
-                    meeting.getMeetingLink(), meeting.getStartHour(), meeting.getEndHour());
+                        meeting.getOfficeLocation().getOfficeName(), String.valueOf(meeting.getType()),
+                        meeting.getMeetingLink(), meeting.getStartHour(), meeting.getEndHour());
             }
         } else {
             throw new ResourceNotFoundException("Email " + email + " cannot be found!");
@@ -55,20 +57,18 @@ public class EmailNotificationServiceImpl implements EmailNotificationService {
 
     @Override
     public void sendMeetingInfoById(Long id) {
-        Meeting meeting = meetingRepository.getMeetingById(id);
+        Meeting meeting = meetingRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Meeting cannot found with id=" + id));
 
-        if (meeting != null) {
-            sendInfo(meeting.getCandidate().getEmail(), meeting.getTitle(),
+
+        sendInfo(meeting.getCandidate().getEmail(), meeting.getTitle(),
                 meeting.getPosition(), meeting.getDate(), meeting.getOfficeLocation().getOfficeName(),
                 String.valueOf(meeting.getType()), meeting.getMeetingLink(),
                 meeting.getStartHour(), meeting.getEndHour());
-        } else {
-            throw new ResourceNotFoundException("Id " + id + "cannot be found!");
-        }
     }
 
     private void sendInfo(String emailAddress, String title, String position, LocalDate date, String officeLocation,
-        String type, String meetingLink, LocalTime startHour, LocalTime endHour) {
+                          String type, String meetingLink, LocalTime startHour, LocalTime endHour) {
         try {
             MimeMessage mimeMessage = mailSender.createMimeMessage();
 
@@ -77,12 +77,12 @@ public class EmailNotificationServiceImpl implements EmailNotificationService {
             mimeMessageHelper.setTo(emailAddress);
             mimeMessageHelper.setSubject("Meeting Notification");
             mimeMessageHelper.setText("This is your scheduled meeting: " + "\n"
-                + "Title: " + title + "\nPosition: " + position
-                + "\nDate: " + date + "\nLocation: " + officeLocation
-                + "\nTime: " + startHour + " - " + endHour
-                + "\nType: " + type
-                + "\nMeeting Link: " + meetingLink
-                + "\n\nPlease take note and be on time!");
+                    + "Title: " + title + "\nPosition: " + position
+                    + "\nDate: " + date + "\nLocation: " + officeLocation
+                    + "\nTime: " + startHour + " - " + endHour
+                    + "\nType: " + type
+                    + "\nMeeting Link: " + meetingLink
+                    + "\n\nPlease take note and be on time!");
 
             mailSender.send(mimeMessage);
 
