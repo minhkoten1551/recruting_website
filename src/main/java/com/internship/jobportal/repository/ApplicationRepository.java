@@ -27,7 +27,4 @@ public interface ApplicationRepository extends JpaRepository<Application, Long>,
 	boolean existsApplicationByCandidateIdAndJobPostId(Long candidateId, Long jobPostId);
 
     Optional<Resume> findResumeById(Long id);
-
-	@Query("SELECT a FROM Application a WHERE a.resume.id =: id")
-	Application findByResumeId(Resume resumeId);
 }

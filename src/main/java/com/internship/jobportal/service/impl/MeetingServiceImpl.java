@@ -7,7 +7,6 @@ import com.internship.jobportal.dto.meeting.MeetingResponse;
 import com.internship.jobportal.exception.ResourceNotFoundException;
 import com.internship.jobportal.mapper.MeetingMapper;
 import com.internship.jobportal.model.User;
-import com.internship.jobportal.model.candidate.Resume;
 import com.internship.jobportal.model.contanst.ApplicationStatus;
 import com.internship.jobportal.model.cv.Application;
 import com.internship.jobportal.model.meeting.Meeting;
@@ -39,7 +38,6 @@ public class MeetingServiceImpl implements MeetingService {
     private final MeetingRepository meetingRepository;
     private final ApplicationRepository applicationRepository;
     private final OfficeLocationRepository officeLocationRepo;
-    private final ResumeRepository resumeRepository;
     private final UserRepository userRepository;
     private final MeetingMapper meetingMapper;
     private final JavaMailSender mailSender;
@@ -210,8 +208,8 @@ public class MeetingServiceImpl implements MeetingService {
                 .orElseThrow(() -> new ResourceNotFoundException(String.format("Unknown id %s", id)));
 
         meetingRepository.delete(meeting);
-        Resume resumeId = resumeRepository.findResumeId(meeting.getAttachedCvId());
-        Application application = applicationRepository.findByResumeId(resumeId);
+        var applicationId = meeting.getApplication().getId();
+        Application application = applicationRepository.findById(applicationId).get();
         application.setStatus(ApplicationStatus.REJECTED);
         applicationRepository.save(application);
         return true;

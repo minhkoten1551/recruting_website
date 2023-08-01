@@ -17,7 +17,4 @@ public interface ResumeRepository extends JpaRepository<Resume, Long> {
         " FROM resume WHERE candidate_profile_id = :candidateId) " +
         "SELECT * FROM latest_resumes WHERE rn = 1", nativeQuery = true)
 	Page<Resume> findLatestResumesByCandidateId(Long candidateId, Pageable pageable);
-
-    @Query("SELECT a FROM Application a WHERE a.resume.id =: id")
-    public Resume findResumeId(Resume resumeId);
 }
