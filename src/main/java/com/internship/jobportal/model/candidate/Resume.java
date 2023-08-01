@@ -72,14 +72,14 @@ public class Resume {
 		return Objects.equals(id, resume.id) && Objects.equals(resumeName,
 			resume.resumeName) && Objects.equals(fileName, resume.fileName)
 			&& Objects.equals(filePath, resume.filePath) && Objects.equals(
-			candidateProfileId, resume.candidateProfileId) && Objects.equals(fileFormat,
+			candidateProfile, resume.candidateProfile) && Objects.equals(fileFormat,
 			resume.fileFormat) && Objects.equals(createdDate, resume.createdDate)
 			&& Objects.equals(updatedDate, resume.updatedDate);
 	}
 
 	@Override
 	public int hashCode() {
-		return Objects.hash(id, resumeName, fileName, filePath, candidateProfileId, fileFormat,
+		return Objects.hash(id, resumeName, fileName, filePath, candidateProfile, fileFormat,
 			createdDate, updatedDate);
 	}
 
@@ -90,7 +90,7 @@ public class Resume {
 			", resumeName='" + resumeName + '\'' +
 			", fileName='" + fileName + '\'' +
 			", fileUrl='" + filePath + '\'' +
-			", candidateProfileId=" + candidateProfileId +
+			", candidateProfileId=" + candidateProfile +
 			", fileFormat='" + fileFormat + '\'' +
 			", createdDate=" + createdDate +
 			", updatedDate=" + updatedDate +
