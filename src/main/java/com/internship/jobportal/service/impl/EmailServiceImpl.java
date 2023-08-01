@@ -40,15 +40,13 @@ public class EmailServiceImpl implements EmailService {
 
     @Override
     public void sendMeetingInfoById(Long id) {
-        List<Meeting> meetingList = meetingRepository.getMeetingById(id);
+        Meeting meeting = meetingRepository.getMeetingById(id);
 
-        if (!meetingList.isEmpty()) {
-            for (Meeting meeting : meetingList) {
-                sendInfo(meeting.getCandidate().getEmail(), meeting.getTitle(),
-                        meeting.getPosition(), meeting.getDate(), meeting.getOfficeLocation().getOfficeName(),
-                        String.valueOf(meeting.getType()), meeting.getMeetingLink(),
-                        meeting.getStartHour(), meeting.getEndHour());
-            }
+        if (meeting != null) {
+            sendInfo(meeting.getCandidate().getEmail(), meeting.getTitle(),
+                meeting.getPosition(), meeting.getDate(), meeting.getOfficeLocation().getOfficeName(),
+                String.valueOf(meeting.getType()), meeting.getMeetingLink(),
+                meeting.getStartHour(), meeting.getEndHour());
         } else {
             throw new ResourceNotFoundException("Id " + id + "cannot be found!");
         }
