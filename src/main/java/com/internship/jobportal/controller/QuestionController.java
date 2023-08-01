@@ -24,7 +24,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 @RestController
-@RequestMapping("/api/v1/question")
+@RequestMapping("/api/v1/questions")
 public class QuestionController {
     private final MeetingQuestionRepository meetingQuestionRepository;
 
@@ -40,7 +40,7 @@ public class QuestionController {
         this.questionService = questionService;
     }
 
-    @GetMapping("/questions")
+    @GetMapping(" ")
     public List<Question> getAllQuestions() {
         return questionRepository.findAll();
     }
@@ -52,10 +52,10 @@ public class QuestionController {
         return optionalQuestion.map(ResponseEntity::ok).orElseGet(() -> ResponseEntity.notFound().build());
     }
 
-    @GetMapping("/{meetingId}/questions")
-    public ResponseEntity<QuestionMeetingResponse> getQuestionByMeetingId(@PathVariable Long meetingId){
-        return ResponseEntity.ok(questionService.getQuestionByMeetingId(meetingId));
-    }
+//    @GetMapping("/{meetingId}/questions")
+//    public ResponseEntity<QuestionMeetingResponse> getQuestionByMeetingId(@PathVariable Long meetingId){
+//        return ResponseEntity.ok(questionService.getQuestionByMeetingId(meetingId));
+//    }
 
 
     @PostMapping("create")
