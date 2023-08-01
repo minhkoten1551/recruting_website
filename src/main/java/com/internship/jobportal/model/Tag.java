@@ -24,20 +24,11 @@ public class Tag implements Serializable {
     @Column(name = "name", nullable = false, unique = true)
     private String name;
 
-//    @OneToMany(mappedBy = "tag", cascade = CascadeType.ALL, orphanRemoval = true)
-//    private List<JobPostTag> jobPostTags = new ArrayList<>();
-//
-//    @PreRemove
-//    private void preRemove() {
-//        for (JobPostTag jobPostTag : jobPostTags) {
-//            jobPostTag.getJobPost().getTags().remove(this);
-//        }
-//    }
     @ManyToMany(mappedBy = "tags")
     List<JobPost> jobPosts = new ArrayList<>();
 
     @PreRemove
-    public void removeUsers() {
+    public void removeJobPostTag() {
         for (JobPost jobPost : jobPosts) {
             jobPost.getTags().remove(this);
         }

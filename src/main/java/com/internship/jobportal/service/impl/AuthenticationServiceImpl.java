@@ -1,5 +1,6 @@
 package com.internship.jobportal.service.impl;
 
+import com.internship.jobportal.dto.ProfileDto;
 import com.internship.jobportal.dto.ResponseTemplate;
 import com.internship.jobportal.dto.auth.AuthenticationRequest;
 import com.internship.jobportal.dto.auth.AuthenticationResponse;
@@ -40,32 +41,35 @@ import static org.springframework.http.HttpHeaders.AUTHORIZATION;
 @RequiredArgsConstructor
 @Service
 public class AuthenticationServiceImpl implements AuthenticationService {
-    private final UserRepository userRepository;
+
+	private final UserRepository userRepository;
     private final UserVerifyRepository userVerifyRepository;
-    private final JwtService jwtService;
-    private final AuthenticationManager authenticationManager;
-    private final TokenRepository tokenRepository;
-    private final UserMapper userMapper;
-    private final PasswordEncoder passwordEncoder;
-    private final RoleRepository roleRepository;
+	private final JwtService jwtService;
+	private final CloudinaryService cloudinaryService;
+	private final AuthenticationManager authenticationManager;
+	private final TokenRepository tokenRepository;
+	private final UserMapper userMapper;
+	private final PasswordEncoder passwordEncoder;
+	private final RoleRepository roleRepository;
     private final EmailService emailService;
 
-    @Transactional
-    public ResponseTemplate<AuthenticationResponse> register(RegisterRequest request, boolean isInternal) {
-        User user = userMapper.toUser(request, roleRepository);
-        if (isInternal && user.getRoles().contains("Candidate")) {
-            throw new InvalidRoleException("Candidate is not an internal account");
-        }
-        user.setPassword(passwordEncoder.encode(user.getPassword()));
+	@Transactional
+	public ResponseTemplate<AuthenticationResponse> register(RegisterRequest request,
+		boolean isInternal) {
+		User user = userMapper.toUser(request, roleRepository);
+		if (isInternal && user.getRoles().contains("Candidate")) {
+			throw new InvalidRoleException("Candidate is not an internal account");
+		}
+		user.setPassword(passwordEncoder.encode(user.getPassword()));
 
-        String email = request.getEmail();
-        if (userRepository.findByEmail(email).isPresent()) {
-            throw new ExistingException("email", email);
-        }
-        if (userRepository.findByUsername(request.getUsername()).isPresent()) {
-            throw new ExistingException("username", request.getUsername());
-        }
-        var jwtToken = jwtService.generateToken(user);
+		String email = request.getEmail();
+		if (userRepository.findByEmail(email).isPresent()) {
+			throw new ExistingException("email", email);
+		}
+		if (userRepository.findByUsername(request.getUsername()).isPresent()) {
+			throw new ExistingException("username", request.getUsername());
+		}
+		var jwtToken = jwtService.generateToken(user);
 
         User savedUser = userRepository.save(user);
 
@@ -86,6 +90,7 @@ public class AuthenticationServiceImpl implements AuthenticationService {
                 .data(auth)
                 .build();
     }
+
     private void saveTokenAndUser(String jwtToken, User user) {
         var token = Token.builder()
                 .token(jwtToken)
@@ -95,66 +100,70 @@ public class AuthenticationServiceImpl implements AuthenticationService {
         tokenRepository.save(token);
     }
 
-    public ResponseTemplate<AuthenticationResponse> authenticate(AuthenticationRequest request) {
-        authenticationManager.authenticate(
-                new UsernamePasswordAuthenticationToken(
-                        request.getEmailOrUsername(),
-                        request.getPassword()
-                )
-        );
-        String usernameOrEmail = request.getEmailOrUsername();
-        var user = userRepository.findByEmailOrUsername(usernameOrEmail, usernameOrEmail)
-                .orElseThrow(() -> new BadCredentialsException("Cannot found the user account"));
-        var jwtToken = jwtService.generateToken(user);
-        var refreshToken = jwtService.generateRefreshToken(user);
+	public ResponseTemplate<AuthenticationResponse> authenticate(AuthenticationRequest request) {
+		authenticationManager.authenticate(
+			new UsernamePasswordAuthenticationToken(
+				request.getEmailOrUsername(),
+				request.getPassword()
+			)
+		);
+		String usernameOrEmail = request.getEmailOrUsername();
+		var user = userRepository.findByEmailOrUsername(usernameOrEmail, usernameOrEmail)
+			.orElseThrow(() -> new BadCredentialsException("Cannot found the user account"));
+		var jwtToken = jwtService.generateToken(user);
+		var refreshToken = jwtService.generateRefreshToken(user);
 
-        revokeAllUserTokens(user);
-        saveTokenAndUser(jwtToken, user);
+		revokeAllUserTokens(user);
+		saveTokenAndUser(jwtToken, user);
 
-        var auth =  AuthenticationResponse.builder()
-                .token(jwtToken)
-                .refreshToken(refreshToken)
-                .account(userMapper.toUserDto(user))
-                .profile(userMapper.toProfileDto(user))
-                .build();
-        return ResponseTemplate.<AuthenticationResponse>builder()
-                .code(HttpStatus.OK.value())
-                .messages("Login Successfully")
-                .data(auth)
-                .build();
-    }
+		ProfileDto profileDto = userMapper.toProfileDto(user);
+		profileDto.setAvatarImageUrl(
+			cloudinaryService.getTransformedImageUrl(user.getAvatarImagePath(), 200, 200));
+		var auth = AuthenticationResponse.builder()
+			.token(jwtToken)
+			.refreshToken(refreshToken)
+			.account(userMapper.toUserDto(user))
+			.profile(profileDto)
+			.build();
+		return ResponseTemplate.<AuthenticationResponse>builder()
+			.code(HttpStatus.OK.value())
+			.messages("Login Successfully")
+			.data(auth)
+			.build();
+	}
 
-    public Optional<AuthenticationResponse> refreshToken(WebRequest request) {
-        final String authHeader = request.getHeader(AUTHORIZATION);
-        final String emailOrUsername;
-        final String refreshToken;
-        if (authHeader == null || !authHeader.startsWith("Bearer ")) {
-            return Optional.empty();
-        }
-        refreshToken = authHeader.substring(7);
-        try {
-            emailOrUsername = jwtService.extractUsername(refreshToken);
-            if (emailOrUsername != null) {
-                User userDetails = userRepository.findByEmailOrUsername(emailOrUsername, emailOrUsername)
-                        .orElseThrow(() -> new BadCredentialsException("Invalid refresh token"));
-                if (jwtService.isTokenValid(userDetails, refreshToken)) {
-                    var accessToken = jwtService.generateToken(userDetails);
-                    revokeAllUserTokens(userDetails);
-                    saveTokenAndUser(accessToken, userDetails);
-                    var authResponse = AuthenticationResponse.builder()
-                            .token(accessToken)
-                            .refreshToken(refreshToken)
-                            .build();
-                    return Optional.of(authResponse);
-                } else {
-                    throw new JwtException("Invalid token");
-                }
-            }
-        } catch (Exception e) {
-            throw new CredentialsExpiredException("Invalid Jwt", e);
-        }
-        return Optional.empty();
-    }
+	public Optional<AuthenticationResponse> refreshToken(WebRequest request) {
+		final String authHeader = request.getHeader(AUTHORIZATION);
+		final String emailOrUsername;
+		final String refreshToken;
+		if (authHeader == null || !authHeader.startsWith("Bearer ")) {
+			return Optional.empty();
+		}
+		refreshToken = authHeader.substring(7);
+		try {
+			emailOrUsername = jwtService.extractUsername(refreshToken);
+			if (emailOrUsername != null) {
+				User userDetails = userRepository.findByEmailOrUsername(emailOrUsername,
+						emailOrUsername)
+					.orElseThrow(() -> new BadCredentialsException("Invalid refresh token"));
+				if (jwtService.isTokenValid(userDetails, refreshToken)) {
+					var accessToken = jwtService.generateToken(userDetails);
+					revokeAllUserTokens(userDetails);
+					saveTokenAndUser(accessToken, userDetails);
+					var authResponse = AuthenticationResponse.builder()
+						.token(accessToken)
+						.refreshToken(refreshToken)
+						.build();
+					return Optional.of(authResponse);
+				} else {
+					throw new JwtException("Invalid token");
+				}
+			}
+		} catch (Exception e) {
+			throw new CredentialsExpiredException("Invalid Jwt", e);
+		}
+		return Optional.empty();
+	}
 
     private void revokeAllUserTokens(User user) {
         List<Token> validTokens = tokenRepository.findTokensByUser(user.getId());
@@ -178,5 +187,4 @@ public class AuthenticationServiceImpl implements AuthenticationService {
             return true;
         }
     }
-
 }

@@ -18,5 +18,7 @@ public interface TagService {
 
 	TagDto createTag(TagDto tag);
 
-	boolean deleteTag(Long id);
+	TagDto updateTag(Long id, TagDto tag);
+
+	ResponseTemplate<TagDto>  deleteTag(Long id);
 }
