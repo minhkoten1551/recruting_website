@@ -9,8 +9,8 @@ import org.springframework.data.jpa.repository.Query;
 
 public interface ResumeRepository extends JpaRepository<Resume, Long> {
 
-	Page<Resume> findAllByCandidateProfileIdOrderByUpdatedDateDesc(Long candidateId,
-		Pageable pageable);
+//	Page<Resume> findAllByCandidateProfileIdOrderByUpdatedDateDesc(Long candidateId,
+//		Pageable pageable);
 
     @Query(value = "WITH latest_resumes AS " +
         "(SELECT *, ROW_NUMBER() OVER (PARTITION BY resume_name ORDER BY updated_date DESC) AS rn " +

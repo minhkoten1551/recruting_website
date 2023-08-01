@@ -13,6 +13,7 @@ import com.internship.jobportal.exception.ResourceNotFoundException;
 import com.internship.jobportal.mapper.ResumeMapper;
 import com.internship.jobportal.model.User;
 import com.internship.jobportal.model.candidate.Resume;
+import com.internship.jobportal.repository.ProfileRepository;
 import com.internship.jobportal.repository.ResumeRepository;
 import com.internship.jobportal.service.FirebaseService;
 import com.internship.jobportal.service.ResumeService;
@@ -47,6 +48,7 @@ public class ResumeServiceImpl implements ResumeService {
 	private final ResumeRepository resumeRepository;
 	private final ResumeMapper resumeMapper = ResumeMapper.INSTANCE;
 	private final FirebaseService firebaseService;
+	private final ProfileRepository profileRepository;
 
 
 	/**
@@ -89,7 +91,7 @@ public class ResumeServiceImpl implements ResumeService {
 		resume.setUpdatedDate(LocalDateTime.now());
 		Authentication auth = SecurityContextHolder.getContext().getAuthentication();
 		User user = ((User) auth.getPrincipal());
-		resume.setCandidateProfileId(user.getId());
+		resume.setCandidateProfile(profileRepository.getReferenceById(user.getId()));
 		Resume savedResume = resumeRepository.save(resume);
 
 		ResumeDto resumeDto = resumeMapper.toResumeDto(savedResume);
