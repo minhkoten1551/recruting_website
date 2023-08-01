@@ -1,7 +1,7 @@
 package com.internship.jobportal.service.impl;
 
 import com.internship.jobportal.dto.ResponseTemplate;
-import com.internship.jobportal.dto.meeting.MeetingQuestionResponse;
+import com.internship.jobportal.dto.meeting.MeetingQuestionDTO;
 import com.internship.jobportal.dto.meeting.MeetingRequest;
 import com.internship.jobportal.dto.meeting.MeetingResponse;
 import com.internship.jobportal.exception.ExistingException;
@@ -217,17 +217,26 @@ public class MeetingServiceImpl implements MeetingService {
         return true;
     }
 
-    public ResponseTemplate<MeetingQuestionResponse> addMeetingQuestion(Long meetingId, Long questionId, String note, int mark) {
+    public ResponseTemplate<MeetingQuestionDTO> addMeetingQuestion(Long meetingId, Long questionId,
+        String note, int mark) {
+
         Meeting meeting = meetingRepository.findById(meetingId)
-                .orElseThrow(() -> new ResourceNotFoundException("Meeting cannot found with id=" + meetingId.toString()));
+            .orElseThrow(() -> new ResourceNotFoundException(
+                "Meeting cannot found with id=" + meetingId));
+
         Question question = questionRepository.findById(questionId)
-                .orElseThrow(() -> new ResourceNotFoundException("Question cannot found with id=" + questionId.toString()));
-        MeetingQuestion meetingQuestionSave = meetingQuestionRepository.save(new MeetingQuestion(question.getId(), meeting.getId(), note, mark));
-        return ResponseTemplate.<MeetingQuestionResponse>builder()
-                .code(HttpStatus.OK.value())
-                .messages("Successfully")
-                .data(new MeetingQuestionResponse(meetingQuestionSave.getMeetingId(), meetingQuestionSave.getQuestionId(), meetingQuestionSave.getNote(), meetingQuestionSave.getMark()))
-                .build();
+            .orElseThrow(() -> new ResourceNotFoundException(
+                "Question cannot found with id=" + questionId));
+        MeetingQuestion meetingQuestionSave = meetingQuestionRepository.save(
+            new MeetingQuestion(question.getId(), meeting.getId(), note, mark));
+
+        return ResponseTemplate.<MeetingQuestionDTO>builder()
+            .code(HttpStatus.OK.value())
+            .messages("Successfully")
+            .data(new MeetingQuestionDTO(meetingQuestionSave.getMeetingId(),
+                meetingQuestionSave.getQuestionId(), meetingQuestionSave.getNote(),
+                meetingQuestionSave.getMark()))
+            .build();
     }
 }
 
