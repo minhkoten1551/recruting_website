@@ -1,4 +1,4 @@
-//package com.internship.jobportal.model.meeting;
+//package com.internship.jobportal.model;
 //
 //import com.internship.jobportal.model.cv.Application;
 //import jakarta.persistence.*;
@@ -26,8 +26,8 @@
 //    @Column(name = "status", updatable = false, nullable = false)
 //    private String status;
 //
-//    @OneToMany(mappedBy = "status", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
-//    private Set<Meeting> meetings;
+////    @OneToMany(mappedBy = "status", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
+////    private Set<Meeting> meetings;
 //
 //    @OneToMany(mappedBy = "status", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
 //    private Set<Application> applications;

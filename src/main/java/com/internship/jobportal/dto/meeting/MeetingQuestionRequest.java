@@ -16,7 +16,5 @@ public class MeetingQuestionRequest {
     private Long meetingId;
     private Long questionId;
     private String note;
-
     private int mark;
-
 }

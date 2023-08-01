@@ -1,5 +1,6 @@
 package com.internship.jobportal.model.meeting;
 
+import com.fasterxml.jackson.annotation.JsonProperty;
 import com.internship.jobportal.model.User;
 import com.internship.jobportal.model.candidate.Resume;
 import com.internship.jobportal.model.contanst.InterviewType;
@@ -27,7 +28,7 @@ import lombok.Setter;
 public class Meeting implements Serializable {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    @Column(name = "meeting_id", updatable = false)
+    @JsonProperty(access = JsonProperty.Access.READ_ONLY)
     private Long id;
 
     @ManyToOne(fetch = FetchType.LAZY)

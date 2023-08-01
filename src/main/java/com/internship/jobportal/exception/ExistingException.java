@@ -21,4 +21,9 @@ public class ExistingException extends  RuntimeException {
         this.field = field;
         this.value = value;
     }
+    public ExistingException(String msg) {
+        super(msg);
+        field = null;
+        value = null;
+    }
 }

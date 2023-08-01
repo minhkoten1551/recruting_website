@@ -14,7 +14,7 @@ public interface TagService {
 
 	List<TagDto> getTagsByIds(List<Long> ids);
 
-	PaginatedResponseTemplate<List<TagDto>> getTagsByName(String name, int page, int size);
+	PaginatedResponseTemplate<List<TagDto>> getTags(String name, int page, int size);
 
 	TagDto createTag(TagDto tag);
 

@@ -32,6 +32,7 @@ import org.springframework.web.multipart.MultipartFile;
 public class ProfileController {
 
 	private final AccountService accountService;
+	private final DtoUtil dtoUtil;
 	@Operation(summary = "Edit user profile",
 			description = "API used to update profile of a specific user who made this request",
 			responses = {
@@ -53,7 +54,7 @@ public class ProfileController {
 		Principal principal
 	) {
 		var savedProfile = accountService.editProfile(principal.getName(),
-			DtoUtil.filterNullValue(profileDto), avatarImage);
+			dtoUtil.filterNullValue(profileDto), avatarImage);
 		var result = ResponseTemplate.<ProfileDto>builder()
 			.code(HttpStatus.OK.value())
 			.data(savedProfile)

@@ -72,9 +72,15 @@ public class TagServiceImpl implements TagService {
 	}
 
 	@Override
-	public PaginatedResponseTemplate<List<TagDto>> getTagsByName(String name, int page, int size) {
+	public PaginatedResponseTemplate<List<TagDto>> getTags(String name, int page, int size) {
 		Pageable pageable = PageRequest.of(page - 1, size);
-		Page<Tag> tagPage = tagRepository.findAllByNameContainingIgnoreCase(name, pageable);
+
+		Page<Tag> tagPage;
+		if (Objects.isNull(name)) {
+			tagPage = tagRepository.findAll(pageable);
+		} else {
+			tagPage = tagRepository.findAllByNameContainingIgnoreCase(name, pageable);
+		}
 
 		List<TagDto> tagDtoList = tagPage.stream().map(tagMapper::toTagDto).toList();
 
@@ -82,8 +88,8 @@ public class TagServiceImpl implements TagService {
 			.code(HttpStatus.OK.value())
 			.message("Successfully retrieved tags")
 			.totalElements(tagPage.getTotalElements())
-			.pageNumber(tagPage.getNumber() + 1)
-			.pageSize(tagPage.getSize())
+			.pageNumber(page)
+			.pageSize(size)
 			.totalPages(tagPage.getTotalPages())
 			.data(tagDtoList)
 			.build();

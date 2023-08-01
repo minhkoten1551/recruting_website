@@ -21,6 +21,7 @@ import io.swagger.v3.oas.annotations.tags.Tags;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 
 import jakarta.validation.Valid;
@@ -158,8 +159,8 @@ public class JobPostController {
 			List<JobPostResponse> jobPostResponseList = jobPostService.getPostByLocationName(location);
 			return ResponseEntity.ok(jobPostResponseList);
 		} else if (createdDate != null) {
-			List<JobPostResponse> jobPostResponseList = jobPostService.getPostByCreatedDate(
-				LocalDate.parse(createdDate));
+			LocalDate parsedCreatedDate = LocalDate.parse(createdDate, DateTimeFormatter.ofPattern("dd-MM-yyyy"));
+			List<JobPostResponse> jobPostResponseList = jobPostService.getPostByCreatedDate(parsedCreatedDate);
 			return ResponseEntity.ok(jobPostResponseList);
 		} else if (salary != null) {
 			List<JobPostResponse> jobPostResponseList = jobPostService.postGetPostBySalary(salary);
