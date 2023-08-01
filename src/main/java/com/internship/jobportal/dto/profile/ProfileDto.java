@@ -1,8 +1,9 @@
-package com.internship.jobportal.dto;
+package com.internship.jobportal.dto.profile;
 
 import com.fasterxml.jackson.annotation.JsonFormat;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fasterxml.jackson.annotation.JsonView;
+import com.internship.jobportal.dto.AccountDto;
 import com.internship.jobportal.model.contanst.Gender;
 import com.internship.jobportal.validator.ValidEnum;
 import com.internship.jobportal.view.ProfileView;
@@ -20,7 +21,7 @@ import java.time.LocalDate;
 @Getter
 @Setter
 @NoArgsConstructor
-public class ProfileDto {
+public class ProfileDto extends AccountDto {
     @JsonProperty(access = JsonProperty.Access.READ_ONLY)
     private Long id;
 

@@ -1,5 +1,6 @@
 package com.internship.jobportal.model.meeting;
 
+import com.fasterxml.jackson.annotation.JsonFormat;
 import com.internship.jobportal.model.contanst.Category;
 import com.internship.jobportal.model.contanst.Difficulty;
 import jakarta.persistence.Column;
@@ -41,7 +42,9 @@ public class Question {
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)
     private Difficulty difficulty;
+    @JsonFormat(pattern = "dd-MM-yyyy")
     private LocalDate createDate;
+    @JsonFormat(pattern = "dd-MM-yyyy")
     private LocalDate updateDate;
 
 //    @OneToMany(mappedBy = "question")
