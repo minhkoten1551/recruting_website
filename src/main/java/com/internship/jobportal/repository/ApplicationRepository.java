@@ -1,6 +1,7 @@
 package com.internship.jobportal.repository;
 
 
+import com.internship.jobportal.model.candidate.Resume;
 import com.internship.jobportal.model.cv.Application;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -24,4 +25,7 @@ public interface ApplicationRepository extends JpaRepository<Application, Long>,
 	public List<Application> findAllByJobPostId(Long jobPostId);
 
 	public boolean existsApplicationByCandidateIdAndJobPostId(Long candidateId, Long jobPostId);
+
+	@Query("SELECT a FROM Application a WHERE a.resume.id =: id")
+	public Application findByResumeId(Resume resumeId);
 }

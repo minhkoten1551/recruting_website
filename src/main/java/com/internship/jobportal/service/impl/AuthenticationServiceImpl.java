@@ -16,6 +16,7 @@ import com.internship.jobportal.repository.auth.TokenRepository;
 import com.internship.jobportal.repository.auth.UserRepository;
 import com.internship.jobportal.service.AuthenticationService;
 import com.internship.jobportal.service.EmailService;
+import com.internship.jobportal.service.CloudinaryService;
 import com.internship.jobportal.service.JwtService;
 import io.jsonwebtoken.JwtException;
 import jakarta.transaction.Transactional;

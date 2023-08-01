@@ -11,4 +11,7 @@ public interface ResumeRepository extends JpaRepository<Resume, Long> {
 
     Page<Resume> findAllByCandidateProfileIdOrderByUpdatedDateDesc(Long candidateId,
         Pageable pageable);
+
+    @Query("SELECT a FROM Application a WHERE a.resume.id =: id")
+    public Resume findResumeId(Resume resumeId);
 }
