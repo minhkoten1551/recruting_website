@@ -21,7 +21,7 @@ import java.time.LocalDate;
 @Getter
 @Setter
 @NoArgsConstructor
-public class ProfileDto extends AccountDto {
+public class ProfileDto{
     @JsonProperty(access = JsonProperty.Access.READ_ONLY)
     private Long id;
 

@@ -111,7 +111,14 @@ public class AccountServiceImpl implements AccountService {
 		return userMapper.toUserDto(savedUser);
 	}
 
-	@Override
+    @Override
+    public ProfileDto getProfile(Long id) {
+		var savedUser = userRepository.findById(id)
+				.orElseThrow(() -> new ResourceNotFoundException("User cannot found with id=" + id));
+		return userMapper.toProfileDto(savedUser);
+    }
+
+    @Override
 	public void deleteAccount(Long id) {
 		User user = userRepository.findById(id).orElseThrow(
 			() -> new ResourceNotFoundException("User not found with id: " + id));

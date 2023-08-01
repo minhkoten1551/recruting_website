@@ -13,9 +13,10 @@ public interface AccountService {
 
     List<AccountDto> getAccounts();
     List<ProfileDto> getAccounts(final String type);
-     ProfileDto editProfile(String name, Map<String, Object> fields, MultipartFile avatarImage);
+    ProfileDto editProfile(String name, Map<String, Object> fields, MultipartFile avatarImage);
 
     AccountDto getAccount(Long id);
 
+    ProfileDto getProfile(Long id);
     void deleteAccount(Long id);
 }

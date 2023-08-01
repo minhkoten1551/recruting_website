@@ -6,10 +6,7 @@ import com.internship.jobportal.dto.ProfileEmail;
 import com.internship.jobportal.dto.auth.RegisterRequest;
 import com.internship.jobportal.model.User;
 import com.internship.jobportal.repository.auth.RoleRepository;
-import org.mapstruct.Context;
-import org.mapstruct.Mapper;
-import org.mapstruct.Mapping;
-import org.mapstruct.Named;
+import org.mapstruct.*;
 import org.springframework.context.annotation.Primary;
 
 @Primary

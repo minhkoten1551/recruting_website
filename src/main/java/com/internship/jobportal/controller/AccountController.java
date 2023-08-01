@@ -69,7 +69,7 @@ public class AccountController {
     public ResponseEntity<ProfileDto> getInterviewerDetail(
             @PathVariable("id") Long id
     ){
-        var savedInterviewer = accountService.getAccount(id);
-        return ResponseEntity.ok((ProfileDto)savedInterviewer);
+        var savedInterviewer = accountService.getProfile(id);
+        return ResponseEntity.ok(savedInterviewer);
     }
 }

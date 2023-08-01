@@ -33,6 +33,7 @@ public class QuestionController {
     private final QuestionRepository questionRepository;
 
     private final QuestionService questionService;
+    private final MeetingQuestionRepository meetingQuestionRepository;
 
     @Autowired
     public QuestionController(MeetingQuestionRepository meetingQuestionRepository,

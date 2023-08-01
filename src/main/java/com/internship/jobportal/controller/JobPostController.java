@@ -1,5 +1,7 @@
 package com.internship.jobportal.controller;
 
+import com.fasterxml.jackson.annotation.JsonFormat;
+import com.internship.jobportal.dto.ParamDto;
 import com.internship.jobportal.dto.ResponseTemplate;
 import com.internship.jobportal.dto.post.JobPostRequest;
 import com.internship.jobportal.dto.post.JobPostResponse;
@@ -15,7 +17,6 @@ import io.swagger.v3.oas.annotations.media.Content;
 import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
-import io.swagger.v3.oas.annotations.parameters.RequestBody;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import io.swagger.v3.oas.annotations.tags.Tags;
 
@@ -140,12 +141,12 @@ public class JobPostController {
 	)
 	@GetMapping("/filter")
 	public ResponseEntity<List<JobPostResponse>> filterPost(
-		@RequestParam(value = "salary", required = false) Integer salary,
-		@RequestParam(value = "minSalary", required = false) Integer minSalary,
-		@RequestParam(value = "maxSalary", required = false) Integer maxSalary,
-		@RequestParam(value = "location", required = false) String location,
-		@RequestParam(value = "createdDate", required = false) String createdDate
-	) {
+			@RequestParam(value = "salary", required = false) Integer salary,
+			@RequestParam(value = "minSalary", required = false) Integer minSalary,
+			@RequestParam(value = "maxSalary", required = false) Integer maxSalary,
+			@RequestParam(value = "location", required = false) String location,
+			@RequestParam(value = "createdDate", required = false) String createdDate
+			) {
 		if (minSalary != null && maxSalary != null) {
 			List<JobPostResponse> jobPostResponseList = jobPostService.getPostBySalaryRange(minSalary, maxSalary);
 			return ResponseEntity.ok(jobPostResponseList);
@@ -178,7 +179,7 @@ public class JobPostController {
 			@Parameter(name = "salary", description = "Salary to search for"),
 			@Parameter(name = "sortBy", description = "Field to sort by (createdDate, expectedSalary)"),
 			@Parameter(name = "sortOrder", description = "Sort order (ASC or DESC), default is DESC"),
-			@Parameter(name = "tags", description = "List of tags to search for")
+			@Parameter(name = "tags", description = "List of tags to search for"),
 		},
 		responses = {
 			@ApiResponse(responseCode = "200", description = "Successfully retrieved list of job posts, the data field of the response contains a list of JobPostResponse object", content = {
@@ -212,6 +213,7 @@ public class JobPostController {
 		@RequestParam(value = "tags", required = false) List<String> tags,
 		@RequestParam(defaultValue = "1") @Min(1) @Max(10000) int page,
 		@RequestParam(defaultValue = "10") @Min(1) @Max(50) int size
+//		@RequestBody ParamDto params
 	) {
 		PaginatedResponseTemplate<List<JobPostResponse>> response = jobPostService.searchJobPosts(
 			keyword, location, employmentType, salary, sortBy, sortOrder, tags, page, size
