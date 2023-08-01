@@ -29,7 +29,6 @@ import org.springframework.web.bind.annotation.RestController;
 @RestController
 @RequestMapping("/api/v1/questions")
 public class QuestionController {
-    private final MeetingQuestionRepository meetingQuestionRepository;
 
     private final QuestionRepository questionRepository;
 
@@ -64,11 +63,11 @@ public class QuestionController {
 
 
     @PatchMapping("/{id}")
-    public ResponseEntity<QuestionDto> updateQuestion(
+    public ResponseEntity<ResponseTemplate<QuestionDto>> updateQuestion(
             @PathVariable Long id,
             @RequestBody QuestionDto updatedQuestion
     ) {
-        questionService.updateQuestion(id, updatedQuestion);
+        return ResponseEntity.ok(questionService.updateQuestion(id, updatedQuestion));
     }
 
 
