@@ -17,8 +17,8 @@ import lombok.Setter;
 @Setter
 @NoArgsConstructor
 @AllArgsConstructor
-@IdClass(MeetingQuestionId.class)
 @Table(name = "meeting_question")
+@IdClass(MeetingQuestionId.class)
 public class MeetingQuestion {
     @Id
 //    @ManyToOne

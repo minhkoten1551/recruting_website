@@ -26,7 +26,7 @@ import lombok.Setter;
 @Builder
 @Getter
 @Setter
-@Table(name = "Question")
+@Table(name = "question")
 public class Question {
 
     @Id

@@ -153,7 +153,7 @@ public class MeetingController {
     }
 
     @Operation(
-            summary = "Find all meetings assigned for interviewer",
+            summary = "Find all meetings assigned for an interviewer",
             description = "Use this endpoint for interviewer to find their assigned meetings"
     )
     @ApiResponse(
@@ -165,13 +165,14 @@ public class MeetingController {
             description = "There is no meeting scheduled for this interviewer"
     )
     @GetMapping("/interviewer/{id}")
-    public ResponseEntity<ResponseTemplate<List<MeetingResponse>>> getMeetingByInterviewerId
-            (@PathVariable Long id){
+    public ResponseEntity<ResponseTemplate<List<MeetingResponse>>> getMeetingByInterviewerId(
+            @PathVariable Long id
+    ){
         return ResponseEntity.ok(meetingService.getMeetingByInterviewerId(id));
     }
 
     @Operation(
-            summary = "Find all meetings assigned for interviewer",
+            summary = "Find all meetings assigned for an user",
             description = "Use this endpoint for interviewer to find their assigned meetings"
     )
     @ApiResponse(
@@ -183,6 +184,7 @@ public class MeetingController {
     public ResponseEntity<List<MeetingResponse>> getAllMeetings(){
         return ResponseEntity.ok(meetingService.getAllMeetings());
     }
+
     @PostMapping("/add-question")
     public ResponseEntity<ResponseTemplate<MeetingQuestionDTO>> getMeetingQuestion(@RequestBody MeetingQuestionDTO req){
         return ResponseEntity.status(HttpStatus.CREATED)
