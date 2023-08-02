@@ -157,7 +157,7 @@ public class ResumeServiceImpl implements ResumeService {
 	public PaginatedResponseTemplate<List<ResumeDto>> getResumesByCandidateId(Long id, int page,
 		int size) {
 		Pageable pageable = PageRequest.of(page - 1, size);
-		Page<Resume> resumePage = resumeRepository.findLatestResumesByCandidateId(
+		Page<Resume> resumePage = resumeRepository.findAllByCandidateProfileIdAndDeletedFalseOrderByUpdatedDateDesc(
 			id, pageable);
 
 		List<ResumeDto> resumeDtoList = resumePage
@@ -247,5 +247,21 @@ public class ResumeServiceImpl implements ResumeService {
 		resumeDto.setViewUrl(viewUrl);
 
 		return resumeDto;
+	}
+
+	public ResponseTemplate<ResumeDto> softDeleteResumeById(Long id) {
+		Optional<Resume> optionalResume = resumeRepository.findById(id);
+		if (optionalResume.isEmpty()) {
+			throw new ResourceNotFoundException("Resume not found with id: %s".formatted(id));
+		}
+
+		Resume resume = optionalResume.get();
+		resume.setDeleted(true);
+		resumeRepository.save(resume);
+
+		return ResponseTemplate.<ResumeDto>builder()
+			.code(HttpStatus.OK.value())
+			.messages("Resume deleted successfully")
+			.build();
 	}
 }

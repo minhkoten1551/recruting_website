@@ -1,5 +1,6 @@
 package com.internship.jobportal.model.post;
 
+import com.fasterxml.jackson.annotation.JsonFormat;
 import com.internship.jobportal.model.Tag;
 import com.internship.jobportal.model.User;
 import jakarta.persistence.*;
@@ -27,7 +28,8 @@ import java.util.Objects;
 	uniqueConstraints = @UniqueConstraint(
 		name = "jobPost_pk",
 		columnNames = "id"))
-public class JobPost implements Serializable {
+public class
+JobPost implements Serializable {
 
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -43,9 +45,11 @@ public class JobPost implements Serializable {
 	@JoinColumn(name = "location_id", referencedColumnName = "id")
 	private OfficeLocation officeLocation;
 
+	@JsonFormat(pattern = "dd-MM-yyyy")
 	@Column(name = "start_date", nullable = false)
 	private LocalDate startDate;
 
+	@JsonFormat(pattern = "dd-MM-yyyy")
 	@Column(name = "end_date", nullable = false)
 	private LocalDate endDate;
 
