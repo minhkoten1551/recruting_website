@@ -1,8 +1,7 @@
 package com.internship.jobportal.controller;
 
 
-import com.internship.jobportal.dto.meeting.MeetingQuestionRequest;
-import com.internship.jobportal.dto.meeting.MeetingQuestionResponse;
+import com.internship.jobportal.dto.meeting.MeetingQuestionDTO;
 import com.internship.jobportal.dto.meeting.MeetingRequest;
 import com.internship.jobportal.dto.ResponseTemplate;
 import com.internship.jobportal.dto.meeting.MeetingResponse;
@@ -20,8 +19,6 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
-import org.springframework.security.core.annotation.AuthenticationPrincipal;
-import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.web.bind.annotation.*;
 
 import java.time.LocalDate;
@@ -186,19 +183,12 @@ public class MeetingController {
     public ResponseEntity<List<MeetingResponse>> getAllMeetings(){
         return ResponseEntity.ok(meetingService.getAllMeetings());
     }
-    @GetMapping
-    @PreAuthorize("hasRole('INTERVIEWER')")
-    public ResponseEntity<List<MeetingResponse>> getMeetingsOfInterviewer(
-            @AuthenticationPrincipal UserDetails userDetails
-    ){
-        return ResponseEntity.ok(meetingService.getAllMeetings());
+    @PostMapping("/add-question")
+    public ResponseEntity<ResponseTemplate<MeetingQuestionDTO>> getMeetingQuestion(@RequestBody MeetingQuestionDTO req){
+        return ResponseEntity.status(HttpStatus.CREATED)
+            .body(meetingService.addMeetingQuestion(req.getMeetingID(),req.getQuestionID(),req.getNote(),req.getMark()));
     }
 
-    @PostMapping("/add-question ")
-    public ResponseEntity<ResponseTemplate<MeetingQuestionResponse>> getMeetingQuestion(@RequestBody MeetingQuestionRequest req){
-        return ResponseEntity.status(HttpStatus.CREATED)
-            .body(meetingService.addMeetingQuestion(req.getMeetingId(),req.getQuestionId(),req.getNote(),req.getMark()));
-    }
     @GetMapping("/{meetingId}/questions")
     public ResponseEntity<QuestionMeetingResponse> getQuestionByMeetingId(@PathVariable Long meetingId){
         return ResponseEntity.ok(questionService.getQuestionByMeetingId(meetingId));
