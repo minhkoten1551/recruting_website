@@ -19,6 +19,9 @@ import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.web.bind.annotation.*;
 
 import java.time.LocalDate;
@@ -60,9 +63,11 @@ public class MeetingController {
             """
     )
     @PostMapping
-    public ResponseEntity<ResponseTemplate<MeetingResponse>> createMeeting(@Valid @RequestBody MeetingRequest request){
+    public ResponseEntity<ResponseTemplate<MeetingResponse>> createMeeting(
+            @Valid @RequestBody MeetingRequest request
+    ){
         return ResponseEntity.status(HttpStatus.CREATED)
-                .body(meetingService.createMeeting(request));
+                .body(meetingService.create(request));
     }
 
     @Operation(
@@ -77,8 +82,8 @@ public class MeetingController {
             responseCode = "404",
             description = "Unknown id"
     )
-    @GetMapping(path="/{id}")
-    public ResponseEntity<ResponseTemplate> getMeetings(@PathVariable long id){
+    @GetMapping("/{id}")
+    public ResponseEntity<ResponseTemplate<MeetingResponse>> getMeetings(@PathVariable long id){
         return ResponseEntity.ok(meetingService.find(id));
     }
 
@@ -94,12 +99,12 @@ public class MeetingController {
             responseCode = "404",
             description = "Unknown id"
     )
-    @PutMapping("/update/{id}")
+    @PutMapping("/{id}")
     public ResponseEntity<ResponseTemplate<MeetingResponse>> updateMeeting(
-        @PathVariable Long id, @RequestBody MeetingRequest meetingRequest) {
-        ResponseTemplate<MeetingResponse> meeting = meetingService.updateMeeting(id, meetingRequest);
-
-//        emailService.sendMeetingInfoById(id);
+        @PathVariable Long id,
+        @RequestBody MeetingRequest meetingRequest
+    ) {
+        ResponseTemplate<MeetingResponse> meeting = meetingService.update(id, meetingRequest);
         return ResponseEntity.status(HttpStatus.CREATED)
             .body(meeting);
     }
@@ -117,7 +122,7 @@ public class MeetingController {
             description = "Unknown id"
     )
     @DeleteMapping(path="/{id}")
-    public ResponseEntity<String> deleteMeetings(@PathVariable long id){
+    public ResponseEntity<String> cancelMeeting(@PathVariable long id){
         boolean isDeleted = meetingService.delete(id);
         if (isDeleted) {
             String successMessage = "Meeting deleted successfully";
@@ -177,9 +182,18 @@ public class MeetingController {
             description = "Successfully get all meetings"
     )
     @GetMapping
+    @PreAuthorize("hasAnyRole('ADMIN', 'RECRUITER')")
     public ResponseEntity<List<MeetingResponse>> getAllMeetings(){
         return ResponseEntity.ok(meetingService.getAllMeetings());
     }
+    @GetMapping
+    @PreAuthorize("hasRole('INTERVIEWER')")
+    public ResponseEntity<List<MeetingResponse>> getMeetingsOfInterviewer(
+            @AuthenticationPrincipal UserDetails userDetails
+    ){
+        return ResponseEntity.ok(meetingService.getAllMeetings());
+    }
+
     @PostMapping("/add-question ")
     public ResponseEntity<ResponseTemplate<MeetingQuestionResponse>> getMeetingQuestion(@RequestBody MeetingQuestionRequest req){
         return ResponseEntity.status(HttpStatus.CREATED)

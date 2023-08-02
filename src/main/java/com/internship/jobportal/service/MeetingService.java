@@ -4,7 +4,6 @@ import com.internship.jobportal.dto.meeting.MeetingQuestionResponse;
 import com.internship.jobportal.dto.meeting.MeetingRequest;
 import com.internship.jobportal.dto.meeting.MeetingResponse;
 import com.internship.jobportal.dto.ResponseTemplate;
-import com.internship.jobportal.model.meeting.Meeting;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDate;
@@ -21,11 +20,11 @@ public interface MeetingService {
      * @throws IllegalArgumentException the status is an external status
      * @author Tuan Nghiep
      */
-    ResponseTemplate<MeetingResponse> createMeeting(MeetingRequest request);
+    ResponseTemplate<MeetingResponse> create(MeetingRequest request);
 
     ResponseTemplate<MeetingResponse> find(long id);
 
-    ResponseTemplate<MeetingResponse> updateMeeting(Long id, MeetingRequest request);
+    ResponseTemplate<MeetingResponse> update(Long id, MeetingRequest request);
 
     boolean delete(final Long id);
 

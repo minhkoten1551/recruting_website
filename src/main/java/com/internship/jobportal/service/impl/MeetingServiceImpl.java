@@ -8,6 +8,7 @@ import com.internship.jobportal.exception.ExistingException;
 import com.internship.jobportal.exception.ResourceNotFoundException;
 import com.internship.jobportal.mapper.MeetingMapper;
 import com.internship.jobportal.model.User;
+import com.internship.jobportal.model.auth.Role;
 import com.internship.jobportal.model.contanst.ApplicationStatus;
 import com.internship.jobportal.model.cv.Application;
 import com.internship.jobportal.model.meeting.Meeting;
@@ -28,8 +29,7 @@ import org.springframework.mail.javamail.MimeMessageHelper;
 import org.springframework.stereotype.Service;
 
 import java.time.*;
-import java.util.ArrayList;
-import java.util.List;
+import java.util.*;
 
 @RequiredArgsConstructor
 @Service
@@ -76,23 +76,24 @@ public class MeetingServiceImpl implements MeetingService {
     }
 
     @Override
-    public ResponseTemplate<MeetingResponse> createMeeting(MeetingRequest request) {
+    public ResponseTemplate<MeetingResponse> create(MeetingRequest request) {
 
         OfficeLocation officeLocation = officeLocationRepo.findById(request.getOfficeLocationId())
                 .orElseThrow(() -> new ResourceNotFoundException("Office location not found with id=" + request.getOfficeLocationId()));
-        User candidate = userRepository.findById(request.getCandidateId())
-                .orElseThrow(() -> new ResourceNotFoundException("User with id=" + request.getCandidateId() + " not found"));
-        User recruiter = userRepository.findById(request.getAssignedById())
-                .orElseThrow(() -> new ResourceNotFoundException("User with id=" + request.getAssignedById() + " not found"));
-        User interviewer = userRepository.findById(request.getInterviewerId())
-                .orElseThrow(() -> new ResourceNotFoundException("User with id=" + request.getInterviewerId() + " not found"));
-
+//        User candidate = userRepository.findById(request.getCandidateId())
+//                .orElseThrow(() -> new ResourceNotFoundException("User with id=" + request.getCandidateId() + " not found"));
+//        User recruiter = userRepository.findById(request.getAssignedById())
+//                .orElseThrow(() -> new ResourceNotFoundException("User with id=" + request.getAssignedById() + " not found"));
+//        User interviewer = userRepository.findById(request.getInterviewerId())
+//                .orElseThrow(() -> new ResourceNotFoundException("User with id=" + request.getInterviewerId() + " not found"));
+        Map<String, Optional<User>> participants = new HashMap<>();
+        participants.put("RECRUITER", userRepository.findUserByIdAndRolesContaining(request.getAssignedById(), Set< Role >("RECRUITER")))
         Meeting meeting = meetingMapper.toMeetingEntity(request);
 
         meeting.setOfficeLocation(officeLocation);
-        meeting.setInterviewer(interviewer);
-        meeting.setCandidate(candidate);
-        meeting.setAssignedBy(recruiter);
+        meeting.setCandidate(participants.get(0));
+        meeting.setInterviewer(participants.get(1));
+        meeting.setAssignedBy(participants.get(2));
 
         // Resolve for application
         Application application = applicationRepository.findById(request.getApplicationId())
@@ -154,7 +155,7 @@ public class MeetingServiceImpl implements MeetingService {
     }
 
     @Override
-    public ResponseTemplate<MeetingResponse> updateMeeting(Long id, MeetingRequest request) {
+    public ResponseTemplate<MeetingResponse> update(Long id, MeetingRequest request) {
         Meeting meeting = meetingRepository
                 .findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException(String.format("Unknown ID %s", id)));
