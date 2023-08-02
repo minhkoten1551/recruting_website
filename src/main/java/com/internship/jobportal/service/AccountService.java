@@ -20,7 +20,7 @@ public interface AccountService {
      * @return a list of AccountDto
      */
     List<AccountDto> getAccounts(Pageable pageable);
-    List<ProfileDto> getAccountsByType(final String type);
+    List<ProfileDto> getAccountsByType(final String type, Pageable pageable);
     ProfileDto editProfile(String name, Map<String, Object> fields, MultipartFile avatarImage);
 
     AccountDto getAccount(Long id);

@@ -5,14 +5,12 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 import com.internship.jobportal.model.contanst.Category;
 import com.internship.jobportal.model.contanst.Difficulty;
 import com.internship.jobportal.validator.ValidEnum;
-import jakarta.validation.Valid;
+import java.time.LocalDate;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
-
-import java.time.LocalDate;
 
 @Getter
 @NoArgsConstructor

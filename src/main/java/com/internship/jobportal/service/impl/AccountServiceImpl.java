@@ -51,12 +51,12 @@ public class AccountServiceImpl implements AccountService {
 				.toList();
 	}
 	@Override
-	public List<ProfileDto> getAccountsByType(final String type) {
-		if(roleService.roleExists(type)){
-			throw new RuntimeException("Unknown " + type  + " role name");
+	public List<ProfileDto> getAccountsByType(final String type, Pageable pageable) {
+		if(!roleService.roleExists(type)){
+			throw new ResourceNotFoundException("Unknown " + type  + " role name");
 		}
 		// Retrieve Interviewers
-		List<User> interviewers = userRepository.findByRolesName(type);
+		List<User> interviewers = userRepository.findByRolesName(type, pageable);
 		return interviewers.stream()
 				.map(userMapper::toProfileDto)
 				.collect(Collectors.toList());
