@@ -77,5 +77,7 @@ public interface ResumeService {
 	 */
 	boolean deleteResumeById(Long id);
 
+	ResponseTemplate<ResumeDto> softDeleteResumeById(Long id);
+
 	ResumeDto getId(Long resumeId);
 }
