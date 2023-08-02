@@ -80,20 +80,20 @@ public class MeetingServiceImpl implements MeetingService {
 
         OfficeLocation officeLocation = officeLocationRepo.findById(request.getOfficeLocationId())
                 .orElseThrow(() -> new ResourceNotFoundException("Office location not found with id=" + request.getOfficeLocationId()));
-//        User candidate = userRepository.findById(request.getCandidateId())
-//                .orElseThrow(() -> new ResourceNotFoundException("User with id=" + request.getCandidateId() + " not found"));
-//        User recruiter = userRepository.findById(request.getAssignedById())
-//                .orElseThrow(() -> new ResourceNotFoundException("User with id=" + request.getAssignedById() + " not found"));
-//        User interviewer = userRepository.findById(request.getInterviewerId())
-//                .orElseThrow(() -> new ResourceNotFoundException("User with id=" + request.getInterviewerId() + " not found"));
-        Map<String, Optional<User>> participants = new HashMap<>();
-        participants.put("RECRUITER", userRepository.findUserByIdAndRolesContaining(request.getAssignedById(), Set< Role >("RECRUITER")))
+        User candidate = userRepository.findById(request.getCandidateId())
+                .orElseThrow(() -> new ResourceNotFoundException("User with id=" + request.getCandidateId() + " not found"));
+        User recruiter = userRepository.findById(request.getAssignedById())
+                .orElseThrow(() -> new ResourceNotFoundException("User with id=" + request.getAssignedById() + " not found"));
+        User interviewer = userRepository.findById(request.getInterviewerId())
+                .orElseThrow(() -> new ResourceNotFoundException("User with id=" + request.getInterviewerId() + " not found"));
+//        Map<String, Optional<User>> participants = new HashMap<>();
+//        participants.put("RECRUITER", userRepository.findUserByIdAndRolesContaining(request.getAssignedById(), Set< Role >("RECRUITER")))
         Meeting meeting = meetingMapper.toMeetingEntity(request);
 
         meeting.setOfficeLocation(officeLocation);
-        meeting.setCandidate(participants.get(0));
-        meeting.setInterviewer(participants.get(1));
-        meeting.setAssignedBy(participants.get(2));
+        meeting.setCandidate(candidate);
+        meeting.setInterviewer(interviewer);
+        meeting.setAssignedBy(recruiter);
 
         // Resolve for application
         Application application = applicationRepository.findById(request.getApplicationId())
