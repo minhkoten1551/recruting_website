@@ -128,7 +128,7 @@ public class JobPostController {
 
 	@Operation(
 		summary = "Filter job posts",
-		description = "Filter job posts based on salary range, location's name or created date"
+		description = "Filter job posts based on salary range"
 	)
 	@ApiResponse(
 		responseCode = "200",
@@ -141,11 +141,9 @@ public class JobPostController {
 	)
 	@GetMapping("/filter")
 	public ResponseEntity<List<JobPostResponse>> filterPost(
-			@RequestParam(value = "salary", required = false) Integer salary,
 			@RequestParam(value = "minSalary", required = false) Integer minSalary,
-			@RequestParam(value = "maxSalary", required = false) Integer maxSalary,
-			@RequestParam(value = "location", required = false) String location,
-			@RequestParam(value = "createdDate", required = false) String createdDate
+			@RequestParam(value = "maxSalary", required = false) Integer maxSalary
+//			@RequestParam(value = "createdDate", required = false) String createdDate
 			) {
 		if (minSalary != null && maxSalary != null) {
 			List<JobPostResponse> jobPostResponseList = jobPostService.getPostBySalaryRange(minSalary, maxSalary);
@@ -156,17 +154,12 @@ public class JobPostController {
 		} else if (maxSalary != null) {
 			List<JobPostResponse> jobPostResponseList = jobPostService.getPostByMaxSalary(maxSalary);
 			return ResponseEntity.ok(jobPostResponseList);
-		} else if (location != null) {
-			List<JobPostResponse> jobPostResponseList = jobPostService.getPostByLocationName(location);
-			return ResponseEntity.ok(jobPostResponseList);
-		} else if (createdDate != null) {
-			LocalDate parsedCreatedDate = LocalDate.parse(createdDate, DateTimeFormatter.ofPattern("dd-MM-yyyy"));
-			List<JobPostResponse> jobPostResponseList = jobPostService.getPostByCreatedDate(parsedCreatedDate);
-			return ResponseEntity.ok(jobPostResponseList);
-		} else if (salary != null) {
-			List<JobPostResponse> jobPostResponseList = jobPostService.postGetPostBySalary(salary);
-			return ResponseEntity.ok(jobPostResponseList);
 		}
+//		else if (createdDate != null) {
+//			LocalDate parsedCreatedDate = LocalDate.parse(createdDate, DateTimeFormatter.ofPattern("dd-MM-yyyy"));
+//			List<JobPostResponse> jobPostResponseList = jobPostService.getPostByCreatedDate(parsedCreatedDate);
+//			return ResponseEntity.ok(jobPostResponseList);
+//		}
 
 		return ResponseEntity.ok(new ArrayList<>());
 	}
