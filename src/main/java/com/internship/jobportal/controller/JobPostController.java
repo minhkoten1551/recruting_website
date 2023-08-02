@@ -102,30 +102,6 @@ public class JobPostController {
 		}
 	}
 
-	@GetMapping("/salary/range")
-	public ResponseEntity<List<JobPostResponse>> getPostBySalaryRange(
-		@RequestParam(value = "minSalary", required = false) Integer minSalary,
-		@RequestParam(value = "max", required = false) Integer maxSalary) {
-		List<JobPostResponse> jobPostResponseDtoList = jobPostService.getPostBySalaryRange(
-			minSalary, maxSalary);
-		return ResponseEntity.ok(jobPostResponseDtoList);
-	}
-
-	@GetMapping("/location")
-	public ResponseEntity<List<JobPostResponse>> getPostByLocationName(
-		@RequestParam(value = "name", required = false) String name) {
-		List<JobPostResponse> jobPostResponseDtoList = jobPostService.getPostByLocationName(name);
-		return ResponseEntity.ok(jobPostResponseDtoList);
-	}
-
-	@GetMapping("/date")
-	public ResponseEntity<List<JobPostResponse>> getPostByCreatedDate(
-		@RequestParam(value = "created", required = false)
-		String created) {
-		List<JobPostResponse> jobPostResponseDtoList = jobPostService.getPostByCreatedDate(LocalDate.parse(created));
-		return ResponseEntity.ok(jobPostResponseDtoList);
-	}
-
 	@Operation(
 		summary = "Filter job posts",
 		description = "Filter job posts based on salary range"
