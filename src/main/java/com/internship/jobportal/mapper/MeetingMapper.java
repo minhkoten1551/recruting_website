@@ -16,7 +16,7 @@ import org.mapstruct.factory.Mappers;
 @Mapper(
     componentModel = "spring",
     injectionStrategy = InjectionStrategy.CONSTRUCTOR,
-    uses = {OfficeLocationMapper.class, UserMapper.class, RoleMapper.class}
+    uses = {OfficeLocationMapper.class, UserMapper.class, RoleMapper.class, ApplicationMapper.class}
 )
 public interface MeetingMapper {
     MeetingMapper INSTANCE = Mappers.getMapper(MeetingMapper.class);
