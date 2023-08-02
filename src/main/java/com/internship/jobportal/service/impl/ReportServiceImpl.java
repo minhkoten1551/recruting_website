@@ -1,5 +1,6 @@
 package com.internship.jobportal.service.impl;
 
+import com.internship.jobportal.dto.ResponseTemplate;
 import com.internship.jobportal.dto.report.ReportDto;
 import com.internship.jobportal.model.contanst.ApplicationStatus;
 import com.internship.jobportal.model.cv.Application;
@@ -17,6 +18,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import lombok.RequiredArgsConstructor;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 
 @Service
@@ -26,7 +28,7 @@ public class ReportServiceImpl implements ReportService {
 	private final ApplicationRepository applicationRepository;
 	private final JobPostRepository jobPostRepository;
 
-	public ReportDto generateOverviewReport() {
+	public ResponseTemplate<ReportDto> generateOverviewReport() {
 		ReportDto reportDto = new ReportDto();
 
 		Map<String, Map<ApplicationStatus, Integer>> dayOfWeekApplicationStatusChart = calculateApplicationStatusForLast7Days();
@@ -41,7 +43,11 @@ public class ReportServiceImpl implements ReportService {
 		Map<String, Map<ApplicationStatus, Integer>> monthlyApplicationStatusChart = calculateMonthlyApplicationStatusChart();
 		reportDto.setMonthlyApplicationStatusChart(monthlyApplicationStatusChart);
 
-		return reportDto;
+		return ResponseTemplate.<ReportDto>builder()
+			.code(HttpStatus.OK.value())
+			.messages("Report generated successfully")
+			.data(reportDto)
+			.build();
 	}
 
 	/**
