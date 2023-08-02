@@ -1,5 +1,6 @@
 package com.internship.jobportal.controller;
 
+import com.internship.jobportal.dto.ResponseTemplate;
 import com.internship.jobportal.dto.candidate.ResumeDto;
 import com.internship.jobportal.dto.report.ReportDto;
 import com.internship.jobportal.exception.ErrorDetail;
@@ -33,8 +34,8 @@ public class ReportController {
 		}
 	)
 	@GetMapping()
-	public ResponseEntity<ReportDto> getApplicationReport() {
-		ReportDto reportDto = reportService.generateOverviewReport();
-		return ResponseEntity.ok(reportDto);
+	public ResponseEntity<ResponseTemplate<ReportDto>> getApplicationReport() {
+		ResponseTemplate<ReportDto> response = reportService.generateOverviewReport();
+		return ResponseEntity.ok(response);
 	}
 }
