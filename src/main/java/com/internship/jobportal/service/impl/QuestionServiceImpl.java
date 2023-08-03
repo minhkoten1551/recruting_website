@@ -2,24 +2,27 @@ package com.internship.jobportal.service.impl;
 
 import com.internship.jobportal.dto.PaginatedResponseTemplate;
 import com.internship.jobportal.dto.ResponseTemplate;
-import com.internship.jobportal.dto.meeting.MeetingQuestionResponse;
 import com.internship.jobportal.dto.meeting.QuestionDto;
 import com.internship.jobportal.dto.meeting.QuestionMeetingResponse;
-import com.internship.jobportal.dto.meeting.QuestionRequest;
-import com.internship.jobportal.dto.meeting.QuestionResponse;
 import com.internship.jobportal.dto.meeting.ShortQuestionResponse;
+import com.internship.jobportal.exception.ExistingException;
 import com.internship.jobportal.exception.ResourceNotFoundException;
 import com.internship.jobportal.mapper.QuestionMapper;
+import com.internship.jobportal.model.contanst.Category;
+import com.internship.jobportal.model.contanst.Difficulty;
 import com.internship.jobportal.model.meeting.MeetingQuestion;
 import com.internship.jobportal.model.meeting.Question;
 import com.internship.jobportal.repository.MeetingQuestionRepository;
 import com.internship.jobportal.repository.MeetingRepository;
 import com.internship.jobportal.repository.QuestionRepository;
 import com.internship.jobportal.service.QuestionService;
+
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Optional;
+
 import lombok.RequiredArgsConstructor;
+import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 
@@ -30,11 +33,21 @@ public class QuestionServiceImpl implements QuestionService {
 
     private final QuestionRepository questionRepository;
     private final QuestionMapper questionMapper;
+    private final MeetingRepository meetingRepository;
 
 
-    @Override
-    public List<Question> getAllQuestions(int page) {
-        return questionRepository.findAll();
+    public PaginatedResponseTemplate<List<QuestionDto>> getAllQuestions(Pageable pageable) {
+        var questions = questionRepository.findAll(pageable);
+        var questionDtos = questions.stream().map(questionMapper::toQuestionDto).toList();
+        return PaginatedResponseTemplate.<List<QuestionDto>>builder()
+                .code(HttpStatus.OK.value())
+                .message("Get questions successfully")
+                .data(questionDtos)
+                .pageNumber(pageable.getPageNumber() + 1)
+                .pageSize(pageable.getPageSize())
+                .totalElements(questions.getTotalElements())
+                .totalPages(questions.getTotalPages())
+                .build();
     }
 
 
@@ -61,26 +74,34 @@ public class QuestionServiceImpl implements QuestionService {
     }
 
     @Override
-    public ResponseTemplate<QuestionDto> createQuestion(
-        QuestionDto request) {
+    public ResponseTemplate<QuestionDto> createQuestion (
+        QuestionDto request){
         Question question = questionMapper.toQuestion(request);
-        questionRepository.save(question);
-        return ResponseTemplate.<QuestionDto>builder()
-            .code(HttpStatus.CREATED.value())
-            .messages("Create Question Successfully")
-            .data(request)
-            .build();
+        try{
+            var savedQuestion = questionRepository.save(question);
+            return ResponseTemplate.<QuestionDto>builder()
+                    .code(HttpStatus.CREATED.value())
+                    .messages("Create Question Successfully")
+                    .data(questionMapper.toQuestionDto(savedQuestion))
+                    .build();
+        }
+        catch(DataIntegrityViolationException exception){
+            throw new ExistingException("Question with existing content already exists");
+        }
     }
 
     @Override
     public ResponseTemplate<QuestionDto> updateQuestion(Long id, QuestionDto request) {
         Question question = questionRepository.findById(id)
             .orElseThrow(() -> new ResourceNotFoundException(String.format("Question cannot found id: " + id)));
-        question.setCategory(request.getCategory());
-        question.setDifficulty(request.getDifficulty());
+
+        question.setCategory(Category.valueOf(request.getCategory()));
+        question.setDifficulty(Difficulty.valueOf(request.getDifficulty()));
         question.setUpdateDate(request.getUpdateDate());
+        question.setQuestion(request.getQuestion());
 
         Question updateQuestion = questionRepository.save(question);
+
         return ResponseTemplate.<QuestionDto>builder()
             .code(HttpStatus.OK.value())
             .messages("Update Question Successfully")
@@ -89,22 +110,29 @@ public class QuestionServiceImpl implements QuestionService {
     }
 
     @Override
-    public boolean deleteQuestion(long id) {
+    public ResponseTemplate<String> deleteQuestion(long id) {
         Question question = questionRepository.findById(id)
-                .orElseThrow(() -> new ResourceNotFoundException("not found id:%" + id));
+                .orElseThrow(() -> new ResourceNotFoundException("not found id: " + id));
         questionRepository.delete(question);
-        return true;
+        return ResponseTemplate.<String>builder()
+                .code(HttpStatus.OK.value())
+                .messages("Successfully Deleted")
+                .build();
     }
 
 
     @Override
-    public QuestionMeetingResponse getQuestionByMeetingId(Long meetingId) {
-        List<MeetingQuestion> meetingQuestions = meetingQuestionRepository.findAllByMeetingId(meetingId);
+    public QuestionMeetingResponse getQuestionSheetForMeeting(Long id) {
+        if(!meetingRepository.existsById(id)){
+            throw new ResourceNotFoundException("Meeting not found with id=" + id);
+        }
+        List<MeetingQuestion> meetingQuestions = meetingQuestionRepository.findAllByMeetingId(id);
+
         List<ShortQuestionResponse> shortQuestionResponses = new ArrayList<>();
         for (MeetingQuestion mq : meetingQuestions) {
             Question q = questionRepository.findById(mq.getQuestion().getId()).orElseThrow(() -> new ResourceNotFoundException("not found Questionid:%" + mq.getQuestion().getId()));
             shortQuestionResponses.add(new ShortQuestionResponse(q.getId(), q.getQuestion(),mq.getNote(),mq.getMark()));
         }
-        return new QuestionMeetingResponse(meetingId, shortQuestionResponses);
+        return new QuestionMeetingResponse(id, shortQuestionResponses);
     }
 }

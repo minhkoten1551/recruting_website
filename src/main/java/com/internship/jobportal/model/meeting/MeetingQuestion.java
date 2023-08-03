@@ -33,5 +33,5 @@ public class MeetingQuestion {
 
     @Column(name = "mark")
     @Range(min = 0, max=100)
-    private int mark;
+    private Integer mark;
 }

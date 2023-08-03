@@ -6,8 +6,9 @@ import com.internship.jobportal.dto.AccountDto;
 import java.util.List;
 import java.util.Map;
 
+import com.internship.jobportal.exception.ResourceNotFoundException;
 import org.springframework.data.domain.Pageable;
-import org.springframework.data.domain.Slice;
+import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.web.multipart.MultipartFile;
 
 public interface AccountService {
@@ -20,11 +21,37 @@ public interface AccountService {
      * @return a list of AccountDto
      */
     List<AccountDto> getAccounts(Pageable pageable);
+    /**
+     * Get all accounts of a certain type
+     *
+     * @param type account type to retrieve
+     * @param pageable page format to follow in the response
+     * @return a list of ProfileDto
+     */
     List<ProfileDto> getAccountsByType(final String type, Pageable pageable);
-    ProfileDto editProfile(String name, Map<String, Object> fields, MultipartFile avatarImage);
+    /**
+     * Update profile of an authenticated user
+     *
+     * @param userDetails information of the current user
+     * @param fields fields that is made changed
+     * @param avatarImage new avatar to update
+     * @return a list of ProfileDto
+     */
+    ProfileDto editProfile(UserDetails userDetails, Map<String, Object> fields, MultipartFile avatarImage);
 
+    /**
+     * Get a certain account with id
+     *
+     * @param id of the account to search for
+     * @throws ResourceNotFoundException
+     * @return information related to the required account
+     */
     AccountDto getAccount(Long id);
-
-    ProfileDto getProfile(Long id);
+    /**
+     * Delete a certain account with id
+     *
+     * @param id of the account to search for
+     * @throws ResourceNotFoundException
+     */
     void deleteAccount(Long id);
 }

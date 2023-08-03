@@ -3,20 +3,18 @@ package com.internship.jobportal.dto.meeting;
 import com.fasterxml.jackson.annotation.JsonFormat;
 import com.internship.jobportal.dto.ProfileEmail;
 import com.internship.jobportal.dto.post.ApplicationDto;
-import com.internship.jobportal.dto.post.ApplicationResponse;
 import com.internship.jobportal.dto.post.OfficeLocationDto;
-import java.io.Serializable;
-import java.time.LocalDate;
-import java.time.LocalTime;
-
 import com.internship.jobportal.model.contanst.InterviewType;
 import com.internship.jobportal.model.contanst.MeetingStatus;
-import com.internship.jobportal.model.cv.Application;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
+
+import java.io.Serializable;
+import java.time.LocalDate;
+import java.time.LocalTime;
 
 @Getter
 @Setter
@@ -28,13 +26,13 @@ public class MeetingResponse implements Serializable {
     private OfficeLocationDto officeLocation;
     private String title;
     @Schema(
-            example="12-03-2023"
-            )
-    @JsonFormat(pattern="dd-MM-yyyy")
+            example = "12-03-2023"
+    )
+    @JsonFormat(pattern = "dd-MM-yyyy")
     private LocalDate date;
     private String position;
     @Schema(
-          example = "11:00"
+            example = "11:00"
     )
     @JsonFormat(pattern = "hh:mm")
     private LocalTime startHour;

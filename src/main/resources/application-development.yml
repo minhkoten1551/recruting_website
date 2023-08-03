@@ -1,8 +1,8 @@
 spring:
   datasource:
-    url: ${application.database.connection-string}
-    username: ${application.database.username}
-    password: ${application.database.password}
+    url: ${application.dev-database.connection-string}
+    username: ${application.dev-database.username}
+    password: ${application.dev-database.password}
 
   jpa:
     hibernate:

@@ -1,8 +1,7 @@
 package com.internship.jobportal.controller;
 
 
-import co.elastic.clients.elasticsearch.ml.Page;
-import com.internship.jobportal.dto.meeting.MeetingQuestionDTO;
+import com.internship.jobportal.dto.meeting.MeetingQuestionDto;
 import com.internship.jobportal.dto.meeting.MeetingRequest;
 import com.internship.jobportal.dto.ResponseTemplate;
 import com.internship.jobportal.dto.meeting.MeetingResponse;
@@ -17,14 +16,11 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 
 import lombok.RequiredArgsConstructor;
-import org.hibernate.validator.constraints.Range;
-import org.springframework.data.domain.PageRequest;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
-import java.awt.print.PageFormat;
 import java.time.LocalDate;
 import java.util.List;
 
@@ -191,14 +187,17 @@ public class MeetingController {
         return ResponseEntity.ok(meetingService.getAllMeetings());
     }
 
-    @PostMapping("/add-question")
-    public ResponseEntity<ResponseTemplate<MeetingQuestionDTO>> getMeetingQuestion(@RequestBody MeetingQuestionDTO req){
+    @PostMapping("/{meetingId}/questions")
+    public ResponseEntity<ResponseTemplate<MeetingQuestionDto>> addQuestionToMeeting(
+            @RequestBody MeetingQuestionDto req,
+            @PathVariable("meetingId") Long meetingId
+    ){
         return ResponseEntity.status(HttpStatus.CREATED)
-            .body(meetingService.addMeetingQuestion(req.getMeetingID(),req.getQuestionID(),req.getNote(),req.getMark()));
+            .body(meetingService.addMeetingQuestion(meetingId,req.getQuestionID(),req.getNote(),req.getMark()));
     }
 
     @GetMapping("/{meetingId}/questions")
     public ResponseEntity<QuestionMeetingResponse> getQuestionByMeetingId(@PathVariable Long meetingId){
-        return ResponseEntity.ok(questionService.getQuestionByMeetingId(meetingId));
+        return ResponseEntity.ok(questionService.getQuestionSheetForMeeting(meetingId));
     }
 }

@@ -1,12 +1,13 @@
 package com.internship.jobportal.service.impl;
 
 import com.internship.jobportal.dto.ResponseTemplate;
-import com.internship.jobportal.dto.meeting.MeetingQuestionDTO;
+import com.internship.jobportal.dto.meeting.MeetingQuestionDto;
 import com.internship.jobportal.dto.meeting.MeetingRequest;
 import com.internship.jobportal.dto.meeting.MeetingResponse;
 import com.internship.jobportal.exception.ExistingException;
 import com.internship.jobportal.exception.ResourceNotFoundException;
 import com.internship.jobportal.mapper.MeetingMapper;
+import com.internship.jobportal.mapper.QuestionMapper;
 import com.internship.jobportal.model.User;
 import com.internship.jobportal.model.contanst.ApplicationStatus;
 import com.internship.jobportal.model.cv.Application;
@@ -23,7 +24,6 @@ import jakarta.mail.internet.MimeMessage;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
 import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.mail.javamail.MimeMessageHelper;
@@ -47,6 +47,7 @@ public class MeetingServiceImpl implements MeetingService {
 
     @Value("${spring.mail.username}")
     private String fromEmail;
+    private final QuestionMapper questionMapper;
 
     public List<MeetingResponse> getAllMeetings(){
         List<Meeting> meetings = new ArrayList<>();
@@ -219,8 +220,8 @@ public class MeetingServiceImpl implements MeetingService {
         return true;
     }
 
-    public ResponseTemplate<MeetingQuestionDTO> addMeetingQuestion(Long meetingId, Long questionId,
-        String note, int mark) {
+    public ResponseTemplate<MeetingQuestionDto> addMeetingQuestion(Long meetingId, Long questionId,
+                                                                   String note, Integer mark) {
 
         Meeting meeting = meetingRepository.findById(meetingId)
             .orElseThrow(() -> new ResourceNotFoundException(
@@ -232,8 +233,8 @@ public class MeetingServiceImpl implements MeetingService {
         MeetingQuestionId id = new MeetingQuestionId(questionId, meetingId);
         meetingQuestionRepository.save(new MeetingQuestion(id, question, meeting, note, mark));
 
-        var response = new MeetingQuestionDTO(meetingId, questionId, note, mark);
-        return ResponseTemplate.<MeetingQuestionDTO>builder()
+        var response = new MeetingQuestionDto(questionId, questionMapper.toQuestionDto(question), note, mark);
+        return ResponseTemplate.<MeetingQuestionDto>builder()
             .code(HttpStatus.OK.value())
             .messages("Successfully")
             .data(response)

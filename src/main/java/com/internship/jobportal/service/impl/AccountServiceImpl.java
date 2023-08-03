@@ -22,6 +22,7 @@ import org.springframework.context.annotation.Profile;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Slice;
+import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.stereotype.Service;
 import org.springframework.util.ReflectionUtils;
 
@@ -63,10 +64,12 @@ public class AccountServiceImpl implements AccountService {
 	}
 
 	@Override
-	public ProfileDto editProfile(final String name, Map<String, Object> fields,
-		MultipartFile avatarImage) {
-		var savedProfile = userRepository.findByUsername(name)
-			.orElseThrow(() -> new ResourceNotFoundException("User not found with name: " + name));
+	public ProfileDto editProfile(
+			UserDetails userDetails,
+			Map<String, Object> fields,
+			MultipartFile avatarImage
+	) {
+		var savedProfile = (User) userDetails;
 		fields.forEach((key, value) -> {
 			Field field = ReflectionUtils.findField(User.class, key.toString());
             field.setAccessible(true);
@@ -78,8 +81,8 @@ public class AccountServiceImpl implements AccountService {
 				value = Gender.valueOf((String) value);
 			}
 			ReflectionUtils.setField(field, savedProfile, value);
+			field.setAccessible(false);
 		});
-
 		if (avatarImage != null) {
 			String fileFormat = getFileExtension(avatarImage.getOriginalFilename());
 			long maxSize = 5 * 1024 * 1024; // 5MB
@@ -113,13 +116,6 @@ public class AccountServiceImpl implements AccountService {
 		);
 		return userMapper.toUserDto(savedUser);
 	}
-
-    @Override
-    public ProfileDto getProfile(Long id) {
-		var savedUser = userRepository.findById(id)
-				.orElseThrow(() -> new ResourceNotFoundException("User cannot found with id=" + id));
-		return userMapper.toProfileDto(savedUser);
-    }
 
     @Override
 	public void deleteAccount(Long id) {

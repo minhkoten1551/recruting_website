@@ -14,6 +14,8 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestPart;
@@ -26,7 +28,6 @@ import org.springframework.web.multipart.MultipartFile;
 @RequestMapping("/api/v1/profile")
 @RequiredArgsConstructor
 public class ProfileController {
-
 	private final AccountService accountService;
 	private final DtoUtil dtoUtil;
 	@Operation(summary = "Edit user profile",
@@ -45,11 +46,11 @@ public class ProfileController {
 	})
 	@PatchMapping(consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
 	public ResponseEntity<ResponseTemplate<ProfileDto>> editProfile(
-		@Valid @RequestPart(value = "data") ProfileDto profileDto,
-		@RequestPart(required = false, value = "avatar") MultipartFile avatarImage,
-		Principal principal
-	) {
-		var savedProfile = accountService.editProfile(principal.getName(),
+			@Valid @RequestPart(value = "data") ProfileDto profileDto,
+			@RequestPart(required = false, value = "avatar") MultipartFile avatarImage,
+			@AuthenticationPrincipal UserDetails userDetails
+			) {
+		var savedProfile = accountService.editProfile(userDetails,
 			dtoUtil.filterNullValue(profileDto), avatarImage);
 		var result = ResponseTemplate.<ProfileDto>builder()
 			.code(HttpStatus.OK.value())

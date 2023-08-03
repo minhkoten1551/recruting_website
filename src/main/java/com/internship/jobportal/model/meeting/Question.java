@@ -14,6 +14,8 @@ import lombok.Data;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
+import org.hibernate.annotations.CreationTimestamp;
+import org.hibernate.annotations.UpdateTimestamp;
 
 @Entity
 @Data
@@ -24,12 +26,11 @@ import lombok.Setter;
 @Setter
 @Table(name = "question")
 public class Question {
-
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name = "question_id")
     private Long id;
-    @Column(name = "question", nullable = false, columnDefinition = "TEXT")
+    @Column(name = "question", nullable = false, columnDefinition = "TEXT", unique = true)
     private String question;
 
     @Enumerated(EnumType.STRING)
@@ -41,9 +42,11 @@ public class Question {
     private Difficulty difficulty;
 
     @JsonFormat(pattern = "dd-MM-yyyy")
+    @CreationTimestamp
     private LocalDate createDate;
 
     @JsonFormat(pattern = "dd-MM-yyyy")
+    @UpdateTimestamp
     private LocalDate updateDate;
 
     @OneToMany(cascade = CascadeType.ALL, mappedBy = "question")

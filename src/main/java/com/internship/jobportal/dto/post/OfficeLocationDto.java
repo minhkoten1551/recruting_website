@@ -1,7 +1,6 @@
 package com.internship.jobportal.dto.post;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
-import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
 import lombok.*;
 
@@ -15,6 +14,7 @@ import java.util.Objects;
 @AllArgsConstructor
 public class OfficeLocationDto implements Serializable {
     @JsonProperty(access = JsonProperty.Access.READ_ONLY)
+
     private Long id;
 
     @Size(max = 50, message = "Office name cannot exceed 50 characters")

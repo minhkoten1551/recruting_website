@@ -18,7 +18,6 @@ import lombok.*;
 @NoArgsConstructor
 @AllArgsConstructor
 public class AuthenticationResponse {
-    @JsonInclude(Include.NON_NULL)
     @Schema(description = "account information")
     @JsonUnwrapped
     private AccountDto account;

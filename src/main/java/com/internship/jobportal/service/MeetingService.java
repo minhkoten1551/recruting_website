@@ -1,10 +1,9 @@
 package com.internship.jobportal.service;
 
-import com.internship.jobportal.dto.meeting.MeetingQuestionDTO;
+import com.internship.jobportal.dto.meeting.MeetingQuestionDto;
 import com.internship.jobportal.dto.meeting.MeetingRequest;
 import com.internship.jobportal.dto.meeting.MeetingResponse;
 import com.internship.jobportal.dto.ResponseTemplate;
-import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDate;
@@ -35,8 +34,8 @@ public interface MeetingService {
 
     List<MeetingResponse> getAllMeetings();
 
-    ResponseTemplate<MeetingQuestionDTO > addMeetingQuestion(Long meetingid ,
-        Long questionId, String note,int mark);
+    ResponseTemplate<MeetingQuestionDto> addMeetingQuestion(Long meetingid ,
+                                                            Long questionId, String note, Integer mark);
 
 }
 
