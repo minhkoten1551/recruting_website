@@ -1,6 +1,7 @@
 package com.internship.jobportal.controller;
 
 
+import co.elastic.clients.elasticsearch.ml.Page;
 import com.internship.jobportal.dto.meeting.MeetingQuestionDTO;
 import com.internship.jobportal.dto.meeting.MeetingRequest;
 import com.internship.jobportal.dto.ResponseTemplate;
@@ -16,11 +17,14 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 
 import lombok.RequiredArgsConstructor;
+import org.hibernate.validator.constraints.Range;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
+import java.awt.print.PageFormat;
 import java.time.LocalDate;
 import java.util.List;
 
@@ -80,7 +84,9 @@ public class MeetingController {
             description = "Unknown id"
     )
     @GetMapping("/{id}")
-    public ResponseEntity<ResponseTemplate<MeetingResponse>> getMeetings(@PathVariable long id){
+    public ResponseEntity<ResponseTemplate<MeetingResponse>> getMeetings(
+            @PathVariable long id
+    ){
         return ResponseEntity.ok(meetingService.find(id));
     }
 

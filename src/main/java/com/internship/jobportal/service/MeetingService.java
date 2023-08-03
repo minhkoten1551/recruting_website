@@ -4,6 +4,7 @@ import com.internship.jobportal.dto.meeting.MeetingQuestionDTO;
 import com.internship.jobportal.dto.meeting.MeetingRequest;
 import com.internship.jobportal.dto.meeting.MeetingResponse;
 import com.internship.jobportal.dto.ResponseTemplate;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDate;

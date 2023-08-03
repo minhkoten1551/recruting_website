@@ -30,7 +30,6 @@ public class QuestionServiceImpl implements QuestionService {
 
     private final QuestionRepository questionRepository;
     private final QuestionMapper questionMapper;
-    private final MeetingRepository meetingRepository;
 
 
     @Override
@@ -103,7 +102,7 @@ public class QuestionServiceImpl implements QuestionService {
         List<MeetingQuestion> meetingQuestions = meetingQuestionRepository.findAllByMeetingId(meetingId);
         List<ShortQuestionResponse> shortQuestionResponses = new ArrayList<>();
         for (MeetingQuestion mq : meetingQuestions) {
-            Question q = questionRepository.findById(mq.getQuestionId()).orElseThrow(() -> new ResourceNotFoundException("not found Questionid:%" + mq.getQuestionId()));
+            Question q = questionRepository.findById(mq.getQuestion().getId()).orElseThrow(() -> new ResourceNotFoundException("not found Questionid:%" + mq.getQuestion().getId()));
             shortQuestionResponses.add(new ShortQuestionResponse(q.getId(), q.getQuestion(),mq.getNote(),mq.getMark()));
         }
         return new QuestionMeetingResponse(meetingId, shortQuestionResponses);

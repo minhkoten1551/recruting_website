@@ -11,4 +11,5 @@ import java.util.List;
 
 public interface PermissionService {
     List<PermissionDto> getSystemPermissions();
+
 }

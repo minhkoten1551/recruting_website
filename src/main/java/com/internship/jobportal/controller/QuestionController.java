@@ -7,6 +7,8 @@ import com.internship.jobportal.repository.QuestionRepository;
 import com.internship.jobportal.service.QuestionService;
 import java.util.List;
 import java.util.Optional;
+
+import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -21,20 +23,12 @@ import org.springframework.web.bind.annotation.RestController;
 
 @RestController
 @RequestMapping("/api/v1/questions")
+@RequiredArgsConstructor
 public class QuestionController {
-
     private final QuestionRepository questionRepository;
-
     private final QuestionService questionService;
 
-    @Autowired
-    public QuestionController(QuestionRepository questionRepository,
-        QuestionService questionService) {
-        this.questionRepository = questionRepository;
-        this.questionService = questionService;
-    }
-
-    @GetMapping("")
+    @GetMapping
     public List<Question> getAllQuestions() {
         return questionRepository.findAll();
     }

@@ -16,6 +16,8 @@ import jakarta.validation.constraints.Size;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
 import org.hibernate.validator.constraints.Range;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.HttpStatusCode;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -28,7 +30,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 @RestController
-@RequestMapping("/office-locations")
+@RequestMapping("/api/v1/office-locations")
 @RequiredArgsConstructor
 public class OfficeLocationController {
 
@@ -103,11 +105,12 @@ public class OfficeLocationController {
 				})
 		}
 	)
-	@PostMapping()
+	@PostMapping
 	public ResponseEntity<ResponseTemplate<OfficeLocationDto>> createOfficeLocation(
 		@RequestBody @Valid OfficeLocationDto officeLocationDto){
 		ResponseTemplate<OfficeLocationDto> response = officeLocationService.createOfficeLocation(officeLocationDto);
-		return ResponseEntity.ok(response);
+		return ResponseEntity.status(HttpStatus.CREATED)
+				.body(response);
 	}
 
 	@Operation(summary = "Update a office location", description = "Update a office location",
@@ -151,8 +154,7 @@ public class OfficeLocationController {
 	@DeleteMapping("/{id}")
 	public ResponseEntity<ResponseTemplate<OfficeLocationDto>> deleteOfficeLocation(
 		@PathVariable Long id) {
-		ResponseTemplate<OfficeLocationDto> response = officeLocationService.deleteOfficeLocation(
-			id);
+		ResponseTemplate<OfficeLocationDto> response = officeLocationService.deleteOfficeLocation(id);
 		return ResponseEntity.ok(response);
 	}
 }

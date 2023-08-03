@@ -18,6 +18,7 @@ import org.springframework.data.domain.Sort;
 import org.springframework.data.repository.query.Param;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
 import javax.naming.Name;
@@ -30,6 +31,7 @@ import java.util.List;
         description = "Admin can use this endpoints to carry out any CRUD operations involving accounts in the system."
 )
 @RequiredArgsConstructor
+@Validated
 public class AccountController {
     private final AuthenticationService authService;
     private final AccountService accountService;

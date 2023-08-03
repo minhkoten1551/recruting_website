@@ -1,5 +1,6 @@
 package com.internship.jobportal.dto.post;
 
+import com.fasterxml.jackson.annotation.JsonFormat;
 import com.internship.jobportal.dto.ProfileEmail;
 import com.internship.jobportal.dto.candidate.ResumeDto;
 import com.internship.jobportal.dto.profile.ProfileDto;
@@ -22,6 +23,8 @@ public class ApplicationDto {
     private String introduction;
     private ResumeDto resume;
     private ProfileEmail candidate;
+    @JsonFormat(pattern = "dd-MM-yyyy HH:mm:ss")
     private LocalDateTime createdAt;
+    @JsonFormat(pattern = "dd-MM-yyyy HH:mm:ss")
     private LocalDateTime updatedAt;
 }

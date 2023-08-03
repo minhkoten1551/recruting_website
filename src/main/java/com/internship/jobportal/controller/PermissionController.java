@@ -1,16 +1,16 @@
 package com.internship.jobportal.controller;
 
+import com.internship.jobportal.dto.PaginatedResponseTemplate;
 import com.internship.jobportal.dto.PermissionDto;
-import com.internship.jobportal.model.auth.Permission;
+
+import com.internship.jobportal.dto.post.JobPostResponse;
 import com.internship.jobportal.service.PermissionService;
 import lombok.RequiredArgsConstructor;
-import org.antlr.v4.runtime.tree.pattern.ParseTreePattern;
-import org.apache.coyote.Response;
-import org.springframework.http.HttpHeaders;
+
+import org.hibernate.validator.constraints.Range;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
@@ -21,7 +21,11 @@ public class PermissionController {
     private final PermissionService permissionService;
 
     @GetMapping
-    public ResponseEntity<List<PermissionDto>> getSystemPermissions() {
+    public ResponseEntity<List<PermissionDto>> getSystemPermissions(
+//            @RequestParam(defaultValue = "1") @Range(min=1, max=10) int page,
+//            @RequestParam(defaultValue = "10")@Range(min=1, max=50) int size
+    ) {
+        List<PermissionDto> permissionDtoList = permissionService.getSystemPermissions();
         return ResponseEntity.ok(permissionService.getSystemPermissions());
     }
 }

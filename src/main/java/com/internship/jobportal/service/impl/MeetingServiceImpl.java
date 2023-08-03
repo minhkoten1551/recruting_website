@@ -8,11 +8,11 @@ import com.internship.jobportal.exception.ExistingException;
 import com.internship.jobportal.exception.ResourceNotFoundException;
 import com.internship.jobportal.mapper.MeetingMapper;
 import com.internship.jobportal.model.User;
-import com.internship.jobportal.model.auth.Role;
 import com.internship.jobportal.model.contanst.ApplicationStatus;
 import com.internship.jobportal.model.cv.Application;
 import com.internship.jobportal.model.meeting.Meeting;
 import com.internship.jobportal.model.meeting.MeetingQuestion;
+import com.internship.jobportal.model.meeting.MeetingQuestionId;
 import com.internship.jobportal.model.meeting.Question;
 import com.internship.jobportal.model.post.OfficeLocation;
 import com.internship.jobportal.repository.*;
@@ -23,6 +23,7 @@ import jakarta.mail.internet.MimeMessage;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
 import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.mail.javamail.MimeMessageHelper;
@@ -228,15 +229,14 @@ public class MeetingServiceImpl implements MeetingService {
         Question question = questionRepository.findById(questionId)
             .orElseThrow(() -> new ResourceNotFoundException(
                 "Question cannot found with id=" + questionId));
-        MeetingQuestion meetingQuestionSave = meetingQuestionRepository.save(
-            new MeetingQuestion(question.getId(), meeting.getId(), note, mark));
+        MeetingQuestionId id = new MeetingQuestionId(questionId, meetingId);
+        meetingQuestionRepository.save(new MeetingQuestion(id, question, meeting, note, mark));
 
+        var response = new MeetingQuestionDTO(meetingId, questionId, note, mark);
         return ResponseTemplate.<MeetingQuestionDTO>builder()
             .code(HttpStatus.OK.value())
             .messages("Successfully")
-            .data(new MeetingQuestionDTO(meetingQuestionSave.getMeetingId(),
-                meetingQuestionSave.getQuestionId(), meetingQuestionSave.getNote(),
-                meetingQuestionSave.getMark()))
+            .data(response)
             .build();
     }
 }

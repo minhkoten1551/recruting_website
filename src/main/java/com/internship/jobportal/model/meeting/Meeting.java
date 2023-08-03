@@ -12,6 +12,8 @@ import jakarta.persistence.*;
 import java.io.Serializable;
 import java.time.LocalDate;
 import java.time.LocalTime;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Objects;
 
 import lombok.AllArgsConstructor;
@@ -30,7 +32,7 @@ public class Meeting implements Serializable {
     @JsonProperty(access = JsonProperty.Access.READ_ONLY)
     private Long id;
 
-    @ManyToOne(fetch = FetchType.LAZY)
+    @ManyToOne(fetch = FetchType.LAZY, cascade = CascadeType.ALL)
     @JoinColumn(name = "meeting_location_id", referencedColumnName = "id")
     private OfficeLocation officeLocation;
 
@@ -54,6 +56,9 @@ public class Meeting implements Serializable {
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "candidate_id", referencedColumnName = "id")
     private User candidate;
+
+    @OneToMany(cascade = CascadeType.ALL, mappedBy = "meeting")
+    private List<MeetingQuestion> questions = new ArrayList<>();
 
     @Column(name = "start_hour")
     private LocalTime startHour;
