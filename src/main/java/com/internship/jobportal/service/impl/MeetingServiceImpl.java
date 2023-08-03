@@ -38,11 +38,11 @@ public class MeetingServiceImpl implements MeetingService {
     private final QuestionRepository questionRepository;
     private final MeetingQuestionRepository meetingQuestionRepository;
     private final MeetingRepository meetingRepository;
+    private final ApplicationRepository applicationRepository;
     private final OfficeLocationRepository officeLocationRepo;
     private final UserRepository userRepository;
     private final MeetingMapper meetingMapper;
     private final JavaMailSender mailSender;
-    private final ApplicationRepository applicationRepository;
 
     @Value("${spring.mail.username}")
     private String fromEmail;
@@ -215,6 +215,10 @@ public class MeetingServiceImpl implements MeetingService {
                 .orElseThrow(() -> new ResourceNotFoundException(String.format("Unknown id %s", id)));
 
         meetingRepository.delete(meeting);
+        var applicationId = meeting.getApplication().getId();
+        Application application = applicationRepository.findById(applicationId).get();
+        application.setStatus(ApplicationStatus.REJECTED);
+        applicationRepository.save(application);
         return true;
     }
 

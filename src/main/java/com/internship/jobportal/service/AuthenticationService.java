@@ -39,4 +39,6 @@ public interface AuthenticationService {
      */
     Optional<AuthenticationResponse> refreshToken(WebRequest request)
             throws Exception;
+
+    boolean verify(String username);
 }
