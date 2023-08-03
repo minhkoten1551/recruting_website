@@ -29,7 +29,7 @@ public class EmailServiceImpl implements EmailService {
 
 
     @Override
-    public void sendMail(String email){
+    public void sendMail(String email) {
         List<Meeting> meetingList = meetingRepository.getMeetingByCandidateEmail(email);
 
         if (!meetingList.isEmpty()) {
@@ -45,19 +45,14 @@ public class EmailServiceImpl implements EmailService {
 
     @Override
     public void sendMeetingInfoById(Long id) {
-        List<Meeting> meetingList = meetingRepository.getMeetingById(id);
+        Meeting meeting = meetingRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Meeting cannot found wiht id=" + id.toString()));
 
-        if (!meetingList.isEmpty()) {
-            for (Meeting meeting : meetingList) {
-                sendInfo(meeting.getCandidate().getEmail(), meeting.getTitle(),
-                        meeting.getPosition(), meeting.getDate(), meeting.getOfficeLocation().getOfficeName(),
-                        String.valueOf(meeting.getType()), meeting.getMeetingLink(),
-                        meeting.getStartHour(), meeting.getEndHour());
-            }
-        } else {
-            throw new ResourceNotFoundException("Id " + id + "cannot be found!");
-        }
-    }
+        sendInfo(meeting.getCandidate().getEmail(), meeting.getTitle(),
+                meeting.getPosition(), meeting.getDate(), meeting.getOfficeLocation().getOfficeName(),
+                String.valueOf(meeting.getType()), meeting.getMeetingLink(),
+                meeting.getStartHour(), meeting.getEndHour());
+}
 
     private void sendInfo(String emailAddress, String title, String position, LocalDate date, String officeLocation,
                           String type, String meetingLink, LocalTime startHour, LocalTime endHour) {

@@ -41,10 +41,12 @@ public class MeetingRequest implements Serializable {
     private Long interviewerId;
     private Long assignedById;
     private Long candidateId;
+    private Long attachedCvId;
     private InterviewType type;
     private String meetingLink;
     private MeetingStatus status;
     private Long applicationId;
+
 }
 
 

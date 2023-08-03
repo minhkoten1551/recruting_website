@@ -1,5 +1,6 @@
 package com.internship.jobportal.mapper;
 
+import com.internship.jobportal.dto.post.ApplicationDto;
 import com.internship.jobportal.dto.post.ApplicationRequest;
 import com.internship.jobportal.dto.post.ApplicationResponse;
 import com.internship.jobportal.dto.post.ApplicationStatusResponse;
@@ -27,4 +28,6 @@ public interface ApplicationMapper {
     ApplicationStatusResponse applicationToStatusResponse(Application application);
     Application requestToApplication(ApplicationRequest applicationRequest);
     List<ApplicationResponse> applicationToResponseList(List<Application> applicationList);
+
+    ApplicationDto toApplicationDto(Application application);
 }

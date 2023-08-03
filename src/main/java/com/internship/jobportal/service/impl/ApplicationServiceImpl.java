@@ -1,12 +1,11 @@
 package com.internship.jobportal.service.impl;
 
 import com.internship.jobportal.dto.PaginatedResponseTemplate;
-import com.internship.jobportal.dto.ProfileDto;
+import com.internship.jobportal.dto.profile.ProfileDto;
 import com.internship.jobportal.dto.ResponseTemplate;
 import com.internship.jobportal.dto.candidate.ResumeDto;
 import com.internship.jobportal.dto.post.ApplicationRequest;
 import com.internship.jobportal.dto.post.ApplicationResponse;
-import com.internship.jobportal.dto.post.ApplicationDto;
 import com.internship.jobportal.dto.post.ApplicationStatusRequest;
 import com.internship.jobportal.dto.post.ApplicationStatusResponse;
 import com.internship.jobportal.exception.ResourceNotFoundException;
@@ -25,14 +24,19 @@ import com.internship.jobportal.repository.auth.UserRepository;
 import com.internship.jobportal.service.ApplicationService;
 import com.internship.jobportal.service.CloudinaryService;
 import com.internship.jobportal.service.FirebaseService;
+import jakarta.mail.internet.MimeMessage;
+
 import java.time.LocalDateTime;
 import java.util.List;
-import java.util.stream.Collectors;
+
 import lombok.RequiredArgsConstructor;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.http.HttpStatus;
+import org.springframework.mail.javamail.JavaMailSender;
+import org.springframework.mail.javamail.MimeMessageHelper;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
@@ -52,6 +56,11 @@ public class ApplicationServiceImpl implements ApplicationService {
 	private final ResumeMapper resumeMapper;
 	private final FirebaseService firebaseService;
 	private final CloudinaryService cloudinaryService;
+
+	private final JavaMailSender mailSender;
+
+	@Value("${spring.mail.username}")
+	private String fromEmail;
 
 //	public ResponseTemplate<ApplicationResponse> findResume(long id) {
 //		var find = from(
@@ -370,11 +379,39 @@ public class ApplicationServiceImpl implements ApplicationService {
 		statusResponse.setCandidateId(savedApplication.getCandidate().getId());
 		statusResponse.setResumeId(savedApplication.getResume().getId());
 
+		// Send email to the candidate to update status
+		sendUpdate(savedApplication);
+
 		return ResponseTemplate.<ApplicationStatusResponse>builder()
 			.code(HttpStatus.OK.value())
 			.messages("Successfully updated the status")
 			.data(statusResponse)
 			.build();
+	}
+
+	private void sendUpdate(Application application) {
+		try {
+			MimeMessage mimeMessage = mailSender.createMimeMessage();
+
+			MimeMessageHelper mimeMessageHelper = new MimeMessageHelper(mimeMessage, true);
+			mimeMessageHelper.setFrom(fromEmail);
+			mimeMessageHelper.setTo(application.getCandidate().getEmail());
+			mimeMessageHelper.setSubject("Update Application Status");
+			mimeMessageHelper.setText("Dear " + application.getCandidate().getFirstName()
+				+ " " + application.getCandidate().getLastName() + ","
+				+ "\nThis is an update for your application status:"
+				+ "\nJob title: " + application.getJobPost().getJobTitle()
+				+ "\nDescription: " + application.getJobPost().getJobDescription()
+				+ "\n\nUpdated status: " + application.getStatus()
+				+ "\n\nThis is an auto-reply email. Please do not reply. Thank you for your attention!");
+
+			mailSender.send(mimeMessage);
+
+			System.out.println("Email sent successfully!");
+
+		} catch (Exception e) {
+			throw new RuntimeException(e);
+		}
 	}
 
 	@Override

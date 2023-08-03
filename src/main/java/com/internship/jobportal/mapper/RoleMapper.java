@@ -31,7 +31,6 @@ public abstract class RoleMapper {
     public abstract RoleDto toRoleDto(Role role);
 
     @IterableMapping(elementTargetType = Role.class, qualifiedByName = "nameToRole")
-//    @IterableMapping(elementTargetType = Role.class, expression = "nameToRole")
     public abstract Set<Role> roleNamesToRoles(Set<String> roles, @Context RoleRepository roleRepository);
     @IterableMapping(elementTargetType = String.class, qualifiedByName = "roleToName")
     public abstract Set<String> rolesToNames(Set<Role> roles);

@@ -1,5 +1,7 @@
 package com.internship.jobportal.controller;
 
+import com.fasterxml.jackson.annotation.JsonFormat;
+import com.internship.jobportal.dto.ParamDto;
 import com.internship.jobportal.dto.ResponseTemplate;
 import com.internship.jobportal.dto.post.JobPostRequest;
 import com.internship.jobportal.dto.post.JobPostResponse;
@@ -15,12 +17,12 @@ import io.swagger.v3.oas.annotations.media.Content;
 import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
-import io.swagger.v3.oas.annotations.parameters.RequestBody;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import io.swagger.v3.oas.annotations.tags.Tags;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 
 import jakarta.validation.Valid;
@@ -100,33 +102,9 @@ public class JobPostController {
 		}
 	}
 
-	@GetMapping("/salary/range")
-	public ResponseEntity<List<JobPostResponse>> getPostBySalaryRange(
-		@RequestParam(value = "minSalary", required = false) Integer minSalary,
-		@RequestParam(value = "max", required = false) Integer maxSalary) {
-		List<JobPostResponse> jobPostResponseDtoList = jobPostService.getPostBySalaryRange(
-			minSalary, maxSalary);
-		return ResponseEntity.ok(jobPostResponseDtoList);
-	}
-
-	@GetMapping("/location")
-	public ResponseEntity<List<JobPostResponse>> getPostByLocationName(
-		@RequestParam(value = "name", required = false) String name) {
-		List<JobPostResponse> jobPostResponseDtoList = jobPostService.getPostByLocationName(name);
-		return ResponseEntity.ok(jobPostResponseDtoList);
-	}
-
-	@GetMapping("/date")
-	public ResponseEntity<List<JobPostResponse>> getPostByCreatedDate(
-		@RequestParam(value = "created", required = false)
-		String created) {
-		List<JobPostResponse> jobPostResponseDtoList = jobPostService.getPostByCreatedDate(LocalDate.parse(created));
-		return ResponseEntity.ok(jobPostResponseDtoList);
-	}
-
 	@Operation(
 		summary = "Filter job posts",
-		description = "Filter job posts based on salary range, location's name or created date"
+		description = "Filter job posts based on salary range"
 	)
 	@ApiResponse(
 		responseCode = "200",
@@ -139,12 +117,10 @@ public class JobPostController {
 	)
 	@GetMapping("/filter")
 	public ResponseEntity<List<JobPostResponse>> filterPost(
-		@RequestParam(value = "salary", required = false) Integer salary,
-		@RequestParam(value = "minSalary", required = false) Integer minSalary,
-		@RequestParam(value = "maxSalary", required = false) Integer maxSalary,
-		@RequestParam(value = "location", required = false) String location,
-		@RequestParam(value = "createdDate", required = false) String createdDate
-	) {
+			@RequestParam(value = "minSalary", required = false) Integer minSalary,
+			@RequestParam(value = "maxSalary", required = false) Integer maxSalary
+//			@RequestParam(value = "createdDate", required = false) String createdDate
+			) {
 		if (minSalary != null && maxSalary != null) {
 			List<JobPostResponse> jobPostResponseList = jobPostService.getPostBySalaryRange(minSalary, maxSalary);
 			return ResponseEntity.ok(jobPostResponseList);
@@ -154,17 +130,12 @@ public class JobPostController {
 		} else if (maxSalary != null) {
 			List<JobPostResponse> jobPostResponseList = jobPostService.getPostByMaxSalary(maxSalary);
 			return ResponseEntity.ok(jobPostResponseList);
-		} else if (location != null) {
-			List<JobPostResponse> jobPostResponseList = jobPostService.getPostByLocationName(location);
-			return ResponseEntity.ok(jobPostResponseList);
-		} else if (createdDate != null) {
-			List<JobPostResponse> jobPostResponseList = jobPostService.getPostByCreatedDate(
-				LocalDate.parse(createdDate));
-			return ResponseEntity.ok(jobPostResponseList);
-		} else if (salary != null) {
-			List<JobPostResponse> jobPostResponseList = jobPostService.postGetPostBySalary(salary);
-			return ResponseEntity.ok(jobPostResponseList);
 		}
+//		else if (createdDate != null) {
+//			LocalDate parsedCreatedDate = LocalDate.parse(createdDate, DateTimeFormatter.ofPattern("dd-MM-yyyy"));
+//			List<JobPostResponse> jobPostResponseList = jobPostService.getPostByCreatedDate(parsedCreatedDate);
+//			return ResponseEntity.ok(jobPostResponseList);
+//		}
 
 		return ResponseEntity.ok(new ArrayList<>());
 	}
@@ -177,7 +148,7 @@ public class JobPostController {
 			@Parameter(name = "salary", description = "Salary to search for"),
 			@Parameter(name = "sortBy", description = "Field to sort by (createdDate, expectedSalary)"),
 			@Parameter(name = "sortOrder", description = "Sort order (ASC or DESC), default is DESC"),
-			@Parameter(name = "tags", description = "List of tags to search for")
+			@Parameter(name = "tags", description = "List of tags to search for"),
 		},
 		responses = {
 			@ApiResponse(responseCode = "200", description = "Successfully retrieved list of job posts, the data field of the response contains a list of JobPostResponse object", content = {
@@ -211,6 +182,7 @@ public class JobPostController {
 		@RequestParam(value = "tags", required = false) List<String> tags,
 		@RequestParam(defaultValue = "1") @Min(1) @Max(10000) int page,
 		@RequestParam(defaultValue = "10") @Min(1) @Max(50) int size
+//		@RequestBody ParamDto params
 	) {
 		PaginatedResponseTemplate<List<JobPostResponse>> response = jobPostService.searchJobPosts(
 			keyword, location, employmentType, salary, sortBy, sortOrder, tags, page, size

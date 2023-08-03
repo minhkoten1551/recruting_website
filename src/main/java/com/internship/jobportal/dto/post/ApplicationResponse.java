@@ -1,10 +1,9 @@
 package com.internship.jobportal.dto.post;
 
-import com.internship.jobportal.dto.ProfileDto;
+import com.internship.jobportal.dto.profile.ProfileDto;
 import com.internship.jobportal.dto.candidate.ResumeDto;
-import com.internship.jobportal.model.candidate.Resume;
 import com.internship.jobportal.model.contanst.ApplicationStatus;
-import com.internship.jobportal.model.post.JobPost;
+
 import java.time.LocalDateTime;
 import lombok.AllArgsConstructor;
 import lombok.Getter;

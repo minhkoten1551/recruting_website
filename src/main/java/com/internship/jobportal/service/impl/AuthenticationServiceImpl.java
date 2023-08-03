@@ -1,6 +1,6 @@
 package com.internship.jobportal.service.impl;
 
-import com.internship.jobportal.dto.ProfileDto;
+import com.internship.jobportal.dto.profile.ProfileDto;
 import com.internship.jobportal.dto.ResponseTemplate;
 import com.internship.jobportal.dto.auth.AuthenticationRequest;
 import com.internship.jobportal.dto.auth.AuthenticationResponse;
@@ -22,7 +22,6 @@ import com.internship.jobportal.service.JwtService;
 import io.jsonwebtoken.JwtException;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
-import org.springframework.context.annotation.Primary;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.BadCredentialsException;
@@ -34,7 +33,6 @@ import org.springframework.web.context.request.WebRequest;
 
 import java.util.List;
 import java.util.Optional;
-import java.util.Set;
 
 import static org.springframework.http.HttpHeaders.AUTHORIZATION;
 

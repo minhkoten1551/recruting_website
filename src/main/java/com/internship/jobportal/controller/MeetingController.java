@@ -1,14 +1,15 @@
 package com.internship.jobportal.controller;
 
 
-import com.internship.jobportal.dto.meeting.MeetingQuestionRequest;
-import com.internship.jobportal.dto.meeting.MeetingQuestionResponse;
+import com.internship.jobportal.dto.meeting.MeetingQuestionDTO;
 import com.internship.jobportal.dto.meeting.MeetingRequest;
 import com.internship.jobportal.dto.ResponseTemplate;
 import com.internship.jobportal.dto.meeting.MeetingResponse;
+import com.internship.jobportal.dto.meeting.QuestionMeetingResponse;
 import com.internship.jobportal.service.EmailNotificationService;
 import com.internship.jobportal.service.EmailService;
 import com.internship.jobportal.service.MeetingService;
+import com.internship.jobportal.service.QuestionService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -17,6 +18,7 @@ import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 import java.time.LocalDate;
@@ -30,6 +32,7 @@ import java.util.List;
 @RequestMapping(value = "/api/v1/meetings")
 @RequiredArgsConstructor
 public class MeetingController {
+    private final QuestionService questionService;
 
     private final MeetingService meetingService;
     private final EmailNotificationService emailNotificationService;
@@ -57,9 +60,11 @@ public class MeetingController {
             """
     )
     @PostMapping
-    public ResponseEntity<ResponseTemplate<MeetingResponse>> createMeeting(@Valid @RequestBody MeetingRequest request){
+    public ResponseEntity<ResponseTemplate<MeetingResponse>> createMeeting(
+            @Valid @RequestBody MeetingRequest request
+    ){
         return ResponseEntity.status(HttpStatus.CREATED)
-                .body(meetingService.createMeeting(request));
+                .body(meetingService.create(request));
     }
 
     @Operation(
@@ -74,8 +79,8 @@ public class MeetingController {
             responseCode = "404",
             description = "Unknown id"
     )
-    @GetMapping(path="/{id}")
-    public ResponseEntity<ResponseTemplate> getMeetings(@PathVariable long id){
+    @GetMapping("/{id}")
+    public ResponseEntity<ResponseTemplate<MeetingResponse>> getMeetings(@PathVariable long id){
         return ResponseEntity.ok(meetingService.find(id));
     }
 
@@ -91,12 +96,12 @@ public class MeetingController {
             responseCode = "404",
             description = "Unknown id"
     )
-    @PutMapping("/update/{id}")
+    @PutMapping("/{id}")
     public ResponseEntity<ResponseTemplate<MeetingResponse>> updateMeeting(
-        @PathVariable Long id, @RequestBody MeetingRequest meetingRequest) {
-        ResponseTemplate<MeetingResponse> meeting = meetingService.updateMeeting(id, meetingRequest);
-
-//        emailService.sendMeetingInfoById(id);
+        @PathVariable Long id,
+        @RequestBody MeetingRequest meetingRequest
+    ) {
+        ResponseTemplate<MeetingResponse> meeting = meetingService.update(id, meetingRequest);
         return ResponseEntity.status(HttpStatus.CREATED)
             .body(meeting);
     }
@@ -114,7 +119,7 @@ public class MeetingController {
             description = "Unknown id"
     )
     @DeleteMapping(path="/{id}")
-    public ResponseEntity<String> deleteMeetings(@PathVariable long id){
+    public ResponseEntity<String> cancelMeeting(@PathVariable long id){
         boolean isDeleted = meetingService.delete(id);
         if (isDeleted) {
             String successMessage = "Meeting deleted successfully";
@@ -148,7 +153,7 @@ public class MeetingController {
     }
 
     @Operation(
-            summary = "Find all meetings assigned for interviewer",
+            summary = "Find all meetings assigned for an interviewer",
             description = "Use this endpoint for interviewer to find their assigned meetings"
     )
     @ApiResponse(
@@ -160,13 +165,14 @@ public class MeetingController {
             description = "There is no meeting scheduled for this interviewer"
     )
     @GetMapping("/interviewer/{id}")
-    public ResponseEntity<ResponseTemplate<List<MeetingResponse>>> getMeetingByInterviewerId
-            (@PathVariable Long id){
+    public ResponseEntity<ResponseTemplate<List<MeetingResponse>>> getMeetingByInterviewerId(
+            @PathVariable Long id
+    ){
         return ResponseEntity.ok(meetingService.getMeetingByInterviewerId(id));
     }
 
     @Operation(
-            summary = "Find all meetings assigned for interviewer",
+            summary = "Find all meetings assigned for an user",
             description = "Use this endpoint for interviewer to find their assigned meetings"
     )
     @ApiResponse(
@@ -174,12 +180,19 @@ public class MeetingController {
             description = "Successfully get all meetings"
     )
     @GetMapping
+    @PreAuthorize("hasAnyRole('ADMIN', 'RECRUITER')")
     public ResponseEntity<List<MeetingResponse>> getAllMeetings(){
         return ResponseEntity.ok(meetingService.getAllMeetings());
     }
-    @PostMapping("/add-answer")
-    public ResponseEntity<ResponseTemplate<MeetingQuestionResponse>> getMeetingQuestion(@RequestBody MeetingQuestionRequest req){
+
+    @PostMapping("/add-question")
+    public ResponseEntity<ResponseTemplate<MeetingQuestionDTO>> getMeetingQuestion(@RequestBody MeetingQuestionDTO req){
         return ResponseEntity.status(HttpStatus.CREATED)
-            .body(meetingService.addMeetingQuestion(req.getMeetingId(),req.getQuestionId(),req.getNote(),req.getMark()));
+            .body(meetingService.addMeetingQuestion(req.getMeetingID(),req.getQuestionID(),req.getNote(),req.getMark()));
+    }
+
+    @GetMapping("/{meetingId}/questions")
+    public ResponseEntity<QuestionMeetingResponse> getQuestionByMeetingId(@PathVariable Long meetingId){
+        return ResponseEntity.ok(questionService.getQuestionByMeetingId(meetingId));
     }
 }

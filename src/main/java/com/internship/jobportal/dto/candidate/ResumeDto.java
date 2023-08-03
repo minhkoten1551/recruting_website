@@ -1,5 +1,6 @@
 package com.internship.jobportal.dto.candidate;
 
+import com.fasterxml.jackson.annotation.JsonProperty;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import lombok.AllArgsConstructor;
@@ -15,6 +16,7 @@ import lombok.Setter;
 @AllArgsConstructor
 public class ResumeDto {
 
+	@JsonProperty(access = JsonProperty.Access.READ_ONLY)
 	private Long id;
 	private String resumeName;
 	private String fileName;

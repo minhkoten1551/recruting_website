@@ -4,8 +4,7 @@ import static com.internship.jobportal.utils.FileFormatValidator.isSupportedImag
 import static com.internship.jobportal.utils.UniqueFileNameGenerator.getFileExtension;
 
 import com.internship.jobportal.dto.AccountDto;
-import com.internship.jobportal.dto.ProfileDto;
-import com.internship.jobportal.dto.ResponseTemplate;
+import com.internship.jobportal.dto.profile.ProfileDto;
 import com.internship.jobportal.exception.FileFormatException;
 import com.internship.jobportal.exception.ResourceNotFoundException;
 import com.internship.jobportal.mapper.UserMapper;
@@ -14,10 +13,15 @@ import com.internship.jobportal.model.contanst.Gender;
 import com.internship.jobportal.repository.auth.UserRepository;
 import com.internship.jobportal.service.AccountService;
 import com.internship.jobportal.service.CloudinaryService;
-import java.util.Objects;
-import java.util.Optional;
+
+import java.time.format.DateTimeFormatter;
+
+import com.internship.jobportal.service.RoleService;
 import lombok.RequiredArgsConstructor;
-import org.springframework.http.HttpStatus;
+import org.springframework.context.annotation.Profile;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Slice;
 import org.springframework.stereotype.Service;
 import org.springframework.util.ReflectionUtils;
 
@@ -36,14 +40,26 @@ public class AccountServiceImpl implements AccountService {
 	private final UserRepository userRepository;
 	private final CloudinaryService cloudinaryService;
 	private final UserMapper userMapper;
+	private final RoleService roleService;
 
 	// TODO: add pagination and filter for this service
 	@Override
-	public List<AccountDto> getAccounts() {
-		return userRepository.findAll()
-			.stream()
-			.map(userMapper::toUserDto)
-			.collect(Collectors.toList());
+	public List<AccountDto> getAccounts(Pageable pageable) {
+		return userRepository.findAll(pageable)
+				.stream()
+				.map(userMapper::toUserDto)
+				.toList();
+	}
+	@Override
+	public List<ProfileDto> getAccountsByType(final String type, Pageable pageable) {
+		if(!roleService.roleExists(type)){
+			throw new ResourceNotFoundException("Unknown " + type  + " role name");
+		}
+		// Retrieve Interviewers
+		List<User> interviewers = userRepository.findByRolesName(type, pageable);
+		return interviewers.stream()
+				.map(userMapper::toProfileDto)
+				.collect(Collectors.toList());
 	}
 
 	@Override
@@ -53,10 +69,11 @@ public class AccountServiceImpl implements AccountService {
 			.orElseThrow(() -> new ResourceNotFoundException("User not found with name: " + name));
 		fields.forEach((key, value) -> {
 			Field field = ReflectionUtils.findField(User.class, key.toString());
-			field.setAccessible(true);
+            field.setAccessible(true);
 			Class<?> type = field.getType();
 			if (type.equals(LocalDate.class)) {
-				value = LocalDate.parse((String) value);
+				DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd-MM-yyyy");
+				value = LocalDate.parse((String) value, formatter);
 			} else if (type.equals(Gender.class)) {
 				value = Gender.valueOf((String) value);
 			}
@@ -97,7 +114,14 @@ public class AccountServiceImpl implements AccountService {
 		return userMapper.toUserDto(savedUser);
 	}
 
-	@Override
+    @Override
+    public ProfileDto getProfile(Long id) {
+		var savedUser = userRepository.findById(id)
+				.orElseThrow(() -> new ResourceNotFoundException("User cannot found with id=" + id));
+		return userMapper.toProfileDto(savedUser);
+    }
+
+    @Override
 	public void deleteAccount(Long id) {
 		User user = userRepository.findById(id).orElseThrow(
 			() -> new ResourceNotFoundException("User not found with id: " + id));

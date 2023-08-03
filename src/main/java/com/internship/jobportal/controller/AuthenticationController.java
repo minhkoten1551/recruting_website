@@ -1,11 +1,13 @@
 package com.internship.jobportal.controller;
 
+import com.fasterxml.jackson.annotation.JsonView;
 import com.internship.jobportal.dto.ResponseTemplate;
 import com.internship.jobportal.dto.auth.AuthenticationRequest;
 import com.internship.jobportal.dto.auth.AuthenticationResponse;
 import com.internship.jobportal.dto.auth.RegisterRequest;
 import com.internship.jobportal.exception.ErrorDetail;
 import com.internship.jobportal.service.AuthenticationService;
+import com.internship.jobportal.view.ProfileView;
 import io.jsonwebtoken.security.SignatureException;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
@@ -78,6 +80,7 @@ public class AuthenticationController {
     }
     )
 
+//    @JsonView(ProfileView.ProfileEmail.class)
     @PostMapping(value = "/register")
     public ResponseEntity<ResponseTemplate<AuthenticationResponse>> register(
             @Valid @RequestBody RegisterRequest request
