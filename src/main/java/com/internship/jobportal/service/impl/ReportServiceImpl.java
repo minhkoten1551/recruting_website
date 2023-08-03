@@ -81,8 +81,8 @@ public class ReportServiceImpl implements ReportService {
 		for (Application application : allApplications) {
 			LocalDateTime createdAt = application.getCreatedAt();
 			if (createdAt.isAfter(startDate.minusDays(1))) {
-				String dayName = createdAt.getDayOfWeek().toString();
-				Map<ApplicationStatus, Integer> statusMap = applicationStatistic.get(dayName);
+				String formattedDate = createdAt.format(dateFormatter);
+				Map<ApplicationStatus, Integer> statusMap = applicationStatistic.get(formattedDate);
 				statusMap.put(application.getStatus(),
 					statusMap.getOrDefault(application.getStatus(), 0) + 1);
 			}
