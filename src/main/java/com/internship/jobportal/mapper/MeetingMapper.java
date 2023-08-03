@@ -8,9 +8,12 @@ import com.internship.jobportal.model.meeting.Meeting;
 import java.util.List;
 import java.util.Set;
 
+import jdk.jfr.Name;
 import org.mapstruct.InjectionStrategy;
+import org.mapstruct.IterableMapping;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
+import org.mapstruct.Named;
 import org.mapstruct.factory.Mappers;
 
 @Mapper(
@@ -27,7 +30,12 @@ public interface MeetingMapper {
     @Mapping(target = "assignedBy", ignore = true)
     Meeting toMeetingEntity(MeetingRequest requestDto);
 
+    @Mapping(target = "candidate", qualifiedByName = "toProfileDto")
+    @Mapping(target = "assignedBy", qualifiedByName = "toProfileDto")
+    @Mapping(target = "interviewer", qualifiedByName = "toProfileDto")
+    @Named("toMeetingResponse")
     MeetingResponse meetingToResponse(Meeting meeting);
 
+    @IterableMapping(elementTargetType = MeetingResponse.class, qualifiedByName = "toMeetingResponse")
     List<MeetingResponse> meetingToResponseList(List<Meeting> meetingList);
 }

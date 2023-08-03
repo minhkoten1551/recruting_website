@@ -3,6 +3,7 @@ package com.internship.jobportal.service.impl;
 import static com.internship.jobportal.utils.FileFormatValidator.isSupportedImageFormat;
 import static com.internship.jobportal.utils.UniqueFileNameGenerator.getFileExtension;
 
+import com.fasterxml.jackson.databind.ObjectMapper;
 import com.internship.jobportal.dto.ResponseTemplate;
 import com.internship.jobportal.dto.post.JobPostRequest;
 import com.internship.jobportal.dto.post.JobPostResponse;
@@ -32,7 +33,7 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 
 
-
+import org.springframework.data.domain.Sort.Direction;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.core.Authentication;
@@ -66,13 +67,12 @@ public class JobPostServiceImpl implements JobPostService {
 		this.jobPostMapper = jobPostMapper;
 	}
 
-	/**
-	 * @param page: The page number for pagination
-	 * @param size: The number of job posts for each page
-	 * @return The list of job posts and metadata of the pagination
-	 */
 	public PaginatedResponseTemplate<List<JobPostResponse>> getJobPosts(int page, int size) {
 		Sort sortByCreatedDate = Sort.by(Sort.Direction.DESC, "createdDate");
+		if (page < 1) {
+			page = 1;
+		}
+
 		Pageable pageable = PageRequest.of(page - 1, size, sortByCreatedDate);
 		Page<JobPost> jobPostPage = jobPostRepository.findAll(pageable);
 
@@ -186,12 +186,6 @@ public class JobPostServiceImpl implements JobPostService {
 		}
 	}
 
-	/**
-	 * @param data:      The job post data contains the information of the job post
-	 * @param imageFile: The icon image of the job post
-	 * @return The created job post
-	 * @throws FileFormatException if the icon image is not supported
-	 */
 	@Override
 	public ResponseTemplate<JobPostResponse> createJobPost(JobPostRequest data,
 														   MultipartFile imageFile
@@ -232,19 +226,11 @@ public class JobPostServiceImpl implements JobPostService {
 		jobPostToResponse.setIconImageUrl(iconImageUrl);
 		return ResponseTemplate.<JobPostResponse>builder()
 				.code(HttpStatus.CREATED.value())
-				.messages("Create Job Post Successfully")
+				.messages("Request Job Post Successfully")
 				.data(jobPostToResponse)
 				.build();
 	}
 
-	/**
-	 * @param id:             The id of the job post
-	 * @param jobPostRequest: The job post data contains the information of the job post
-	 * @param iconImage:      The icon image of the job post
-	 * @return The job post with updated information
-	 * @throws ResourceNotFoundException if the job post with the given id is not found
-	 * @throws FileFormatException       if the icon image is not supported
-	 */
 	@Override
 	public ResponseTemplate<JobPostResponse> updateJobPost(Long id, JobPostRequest jobPostRequest,
 														   MultipartFile iconImage) {
@@ -309,14 +295,6 @@ public class JobPostServiceImpl implements JobPostService {
 				.build();
 	}
 
-	/**
-	 * This method is used to delete a job post by id, and delete the icon image from Cloudinary,
-	 * and delete the job post from Elasticsearch
-	 *
-	 * @param id: The id of the job post
-	 * @return The response template with the message of the result
-	 * @throws ResourceNotFoundException if the job post with the given id is not found
-	 */
 	@Override
 	public ResponseTemplate<JobPostResponse> deleteJobPost(Long id) {
 		JobPost jobPost = jobPostRepository.findById(id)
@@ -334,27 +312,11 @@ public class JobPostServiceImpl implements JobPostService {
 				.build();
 	}
 
-	/**
-	 * This method is used to search for job posts by keyword, location, employment type, salary,
-	 * tags, and sort the results by createdDate or expectedSalary with pagination. It uses the Spring
-	 * Data JPA Specification to build the query.
-	 *
-	 * @param keyword:        The search keyword on job title (case-insensitive)
-	 * @param location:       The location of the job (City)
-	 * @param employmentType: The employment type of the job
-	 * @param salary:         The minimum salary
-	 * @param sortBy:         The field need to sorted (createdDate, expectedSalary)
-	 * @param sortDirection:  Descending by default (asc, desc)
-	 * @param tags:           The list of tag names to filter
-	 * @param page:           The page number for pagination
-	 * @param size:           The number of job posts for each page
-	 * @return: The list of job posts and metadata of the search result
-	 */
 	public PaginatedResponseTemplate<List<JobPostResponse>> searchJobPosts(
 			String keyword, String location, String employmentType, Integer salary,
 			String sortBy, String sortDirection, List<String> tags, int page, int size) {
 
-		// Create a specification
+		// Request a specification
 		Specification<JobPost> specification = Specification.where(null);
 
 		// filters if given
@@ -390,8 +352,8 @@ public class JobPostServiceImpl implements JobPostService {
 		if (sortBy != null && !sortBy.isEmpty()) {
 			// Convert the sort direction to an enum (default to ascending)
 			Sort.Direction direction =
-					sortDirection != null && sortDirection.equalsIgnoreCase("desc")
-							? Sort.Direction.DESC : Sort.Direction.ASC;
+					sortDirection != null && sortDirection.equalsIgnoreCase("asc")
+							? Direction.ASC : Sort.Direction.DESC;
 			String[] sortByProperties = sortBy.split(",");
 			sort = Sort.by(direction, sortByProperties);
 		}
