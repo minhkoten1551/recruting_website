@@ -22,9 +22,8 @@ import lombok.Setter;
 @Getter
 @Setter
 @NoArgsConstructor
-@AllArgsConstructor
 @Entity
-@Table(name = "meetings")
+@Table(name = "meeting")
 public class Meeting implements Serializable {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -63,7 +62,7 @@ public class Meeting implements Serializable {
     private LocalTime endHour;
 
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "application_id", referencedColumnName = "id")
+    @JoinColumn(name = "application_id", referencedColumnName = "id", unique = true, nullable = false)
     private Application application;
 
     @Enumerated(EnumType.STRING)

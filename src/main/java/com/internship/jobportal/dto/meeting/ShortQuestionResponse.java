@@ -16,4 +16,6 @@ import lombok.Setter;
 public class ShortQuestionResponse {
     private Long questionId;
     private String question;
+    private String note;
+    private int mark;
 }

@@ -19,6 +19,9 @@ import java.time.format.DateTimeFormatter;
 import com.internship.jobportal.service.RoleService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.context.annotation.Profile;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Slice;
 import org.springframework.stereotype.Service;
 import org.springframework.util.ReflectionUtils;
 
@@ -41,19 +44,19 @@ public class AccountServiceImpl implements AccountService {
 
 	// TODO: add pagination and filter for this service
 	@Override
-	public List<AccountDto> getAccounts() {
-		return userRepository.findAll()
-			.stream()
-			.map(userMapper::toUserDto)
-			.collect(Collectors.toList());
+	public List<AccountDto> getAccounts(Pageable pageable) {
+		return userRepository.findAll(pageable)
+				.stream()
+				.map(userMapper::toUserDto)
+				.toList();
 	}
 	@Override
-	public List<ProfileDto> getAccounts(final String type) {
-		if(roleService.roleExists(type)){
-			throw new RuntimeException("Unknown " + type  + " role name");
+	public List<ProfileDto> getAccountsByType(final String type, Pageable pageable) {
+		if(!roleService.roleExists(type)){
+			throw new ResourceNotFoundException("Unknown " + type  + " role name");
 		}
 		// Retrieve Interviewers
-		List<User> interviewers = userRepository.findByRolesName(type);
+		List<User> interviewers = userRepository.findByRolesName(type, pageable);
 		return interviewers.stream()
 				.map(userMapper::toProfileDto)
 				.collect(Collectors.toList());

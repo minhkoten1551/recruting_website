@@ -61,6 +61,9 @@ public class Resume {
 	@Column(name = "updated_date", nullable = false)
 	private LocalDateTime updatedDate;
 
+	@Column(name = "is_deleted")
+	private boolean deleted = false;
+
 	@Override
 	public boolean equals(Object o) {
 		if (this == o) {
