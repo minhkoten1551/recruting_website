@@ -1,12 +1,17 @@
 package com.internship.jobportal.controller;
 
 import com.internship.jobportal.dto.AccountDto;
+import com.internship.jobportal.dto.PaginatedResponseTemplate;
 import com.internship.jobportal.dto.profile.ProfileDto;
 import com.internship.jobportal.dto.ResponseTemplate;
 import com.internship.jobportal.dto.auth.AuthenticationResponse;
 import com.internship.jobportal.dto.auth.RegisterRequest;
+import com.internship.jobportal.model.User;
 import com.internship.jobportal.service.AccountService;
 import com.internship.jobportal.service.AuthenticationService;
+import com.internship.jobportal.service.UserService;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import jakarta.websocket.server.PathParam;
@@ -33,6 +38,7 @@ import java.util.List;
 public class AccountController {
     private final AuthenticationService authService;
     private final AccountService accountService;
+    private final UserService userService;
 
     @PostMapping
     public ResponseEntity<ResponseTemplate<AuthenticationResponse>> createInternalAcc(
@@ -42,14 +48,23 @@ public class AccountController {
                 .body(authService.register(request, true));
     }
 
+    @Operation(summary = "Get all accounts",
+    parameters = {
+        @Parameter(name = "username", description = "Username of the account"),
+        @Parameter(name = "role", description = "Role of the account (ADMIN, RECRUITER, INTERVIEWER, CANDIDATE)"),
+        @Parameter(name = "page", description = "Page number"),
+        @Parameter(name = "size", description = "Number of items per page")
+    })
     @GetMapping
-    public ResponseEntity<List<AccountDto>> getAccounts(
-            @RequestParam(defaultValue = "1") @Range(min=1, max=10) int page,
+    public ResponseEntity<PaginatedResponseTemplate<List<AccountDto>>> getAccounts(
+            @RequestParam(name = "username", required = false) String username,
+            @RequestParam(name = "role", required = false) String role,
+            @RequestParam(defaultValue = "1") @Range(min=1, max=1000) int page,
             @RequestParam(defaultValue = "10")@Range(min=1, max=50) int size
     ) {
         var pageFormat = PageRequest.of(page - 1, size);
-        List<AccountDto> accounts = accountService.getAccounts(pageFormat);
-        return ResponseEntity.ok(accounts);
+        PaginatedResponseTemplate<List<AccountDto>> response = accountService.getAccounts(username, role, pageFormat);
+        return ResponseEntity.ok(response);
     }
 
     @GetMapping("/{id:[\\d]+}")
