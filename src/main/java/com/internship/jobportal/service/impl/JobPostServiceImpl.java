@@ -33,7 +33,7 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 
 
-
+import org.springframework.data.domain.Sort.Direction;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.core.Authentication;
@@ -352,8 +352,8 @@ public class JobPostServiceImpl implements JobPostService {
 		if (sortBy != null && !sortBy.isEmpty()) {
 			// Convert the sort direction to an enum (default to ascending)
 			Sort.Direction direction =
-					sortDirection != null && sortDirection.equalsIgnoreCase("desc")
-							? Sort.Direction.DESC : Sort.Direction.ASC;
+					sortDirection != null && sortDirection.equalsIgnoreCase("asc")
+							? Direction.ASC : Sort.Direction.DESC;
 			String[] sortByProperties = sortBy.split(",");
 			sort = Sort.by(direction, sortByProperties);
 		}

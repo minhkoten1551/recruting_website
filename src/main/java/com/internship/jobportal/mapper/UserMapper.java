@@ -6,20 +6,31 @@ import com.internship.jobportal.dto.ProfileEmail;
 import com.internship.jobportal.dto.auth.RegisterRequest;
 import com.internship.jobportal.model.User;
 import com.internship.jobportal.repository.auth.RoleRepository;
+import com.internship.jobportal.service.CloudinaryService;
 import org.mapstruct.*;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Primary;
 
 @Primary
 @Mapper(componentModel = "spring", uses = {RoleMapper.class})
-public interface UserMapper {
+public abstract class UserMapper {
+    @Autowired
+    private CloudinaryService cloudinaryService;
     @Mapping(source = "roles", target = "roles")
-    AccountDto toUserDto(User user);
+    public abstract AccountDto toUserDto(User user);
 
-    User toUser(RegisterRequest request, @Context RoleRepository roleRepository);
+    public abstract User toUser(RegisterRequest request, @Context RoleRepository roleRepository);
 
     @Named("toProfileDto")
-    ProfileDto toProfileDto(User savedUser);
+    @Mapping(source="avatarImagePath", target="avatarImageUrl", qualifiedByName = "mapToImgUrl")
+    public abstract ProfileDto toProfileDto(User savedUser);
 
     @Named("toProfileEmail")
-    ProfileEmail toProfileEmail(User savedUser);
+    @Mapping(source="avatarImagePath", target="avatarImageUrl", qualifiedByName = "mapToImgUrl")
+    public abstract ProfileEmail toProfileEmail(User savedUser);
+
+    @Named("mapToImgUrl")
+    public String mapToImgUrl(String path) {
+        return cloudinaryService.getTransformedImageUrl(path, 200, 200);
+    }
 }
