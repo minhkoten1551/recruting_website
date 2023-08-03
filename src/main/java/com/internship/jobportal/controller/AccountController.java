@@ -61,9 +61,15 @@ public class AccountController {
                 .build());
     }
 
-    @GetMapping("/interviewer")
-    public ResponseEntity<List<AccountDto>> getInterviewers(){
+
+    @GetMapping("/interviewers")
+    public ResponseEntity<ResponseTemplate<List<AccountDto>>> getInterviewers(){
         List<AccountDto> interviewers = accountService.getInterviewers();
-        return ResponseEntity.ok(interviewers);
+        var result = ResponseTemplate.<List<AccountDto>>builder()
+            .data(interviewers)
+            .messages("Retrieved Successfully")
+            .code(HttpStatus.OK.value())
+            .build();
+        return ResponseEntity.ok(result);
     }
 }
