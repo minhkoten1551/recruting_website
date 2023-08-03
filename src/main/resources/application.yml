@@ -1,4 +1,9 @@
 spring:
+  servlet:
+    multipart:
+      enabled: true
+      max-file-size: 128MB
+      max-request-size: 128MB
   data:
     elasticsearch:
       rest:
@@ -29,6 +34,14 @@ spring:
   jpa:
     database: postgresql
     database-platform: org.hibernate.dialect.PostgreSQLDialect
+  jackson:
+    date-format: dd-MM-yyyy HH:mm:ss
+    mapper:
+      ACCEPT_CASE_INSENSITIVE_PROPERTIES: true
+      ACCEPT_CASE_INSENSITIVE_ENUMS: true
+      DEFAULT_VIEW_INCLUSION: true
+
+
 log4j:
   rootLogger: DEBUG, console
 
@@ -57,3 +70,7 @@ logging:
         web:
           filter:
             CommonsRequestLoggingFilter: DEBUG
+server:
+  jetty:
+    threads:
+      max-queue-capacity:

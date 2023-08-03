@@ -1,5 +1,6 @@
 package com.internship.jobportal.dto.post;
 
+import com.fasterxml.jackson.annotation.JsonFormat;
 import jakarta.validation.constraints.Future;
 import jakarta.validation.constraints.FutureOrPresent;
 import jakarta.validation.constraints.Max;
@@ -34,9 +35,11 @@ public class JobPostRequest implements Serializable {
 
 	@NotNull(message = "Start date is required")
 	@FutureOrPresent(message = "Start date must be in the future or today")
+	@JsonFormat(pattern = "dd-MM-yyyy")
 	private LocalDate startDate;
 
 	@Future(message = "End date must be in the future")
+	@JsonFormat(pattern = "dd-MM-yyyy")
 	private LocalDate endDate;
 
 	@Min(value = 1, message = "Application limit must be at least 1")

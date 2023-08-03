@@ -1,5 +1,6 @@
 package com.internship.jobportal.model;
 
+import com.fasterxml.jackson.annotation.JsonProperty;
 import com.internship.jobportal.model.auth.Role;
 import com.internship.jobportal.model.auth.Token;
 import com.internship.jobportal.model.contanst.Gender;
@@ -24,7 +25,7 @@ import java.util.*;
 @AllArgsConstructor
 @Builder
 @Table(name = "account")
-public class User implements UserDetails {
+public class  User implements UserDetails {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
@@ -33,6 +34,7 @@ public class User implements UserDetails {
     private String username;
 
     @Column(nullable = false)
+    @JsonProperty(access = JsonProperty.Access.WRITE_ONLY)
     private String password;
 
     @Enumerated(EnumType.STRING)

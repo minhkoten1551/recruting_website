@@ -22,6 +22,4 @@ public class QuestionRequest {
     private Category category;
 
     private Difficulty difficulty;
-    private LocalDate createDate;
-    private LocalDate updateDate;
 }

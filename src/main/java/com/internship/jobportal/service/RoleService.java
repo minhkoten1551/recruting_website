@@ -10,4 +10,5 @@ import java.util.List;
 
 public interface RoleService {
     List<RoleDto> getSystemRoles();
+    Boolean roleExists(String roleName);
 }

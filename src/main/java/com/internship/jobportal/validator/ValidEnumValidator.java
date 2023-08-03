@@ -19,6 +19,7 @@ public class ValidEnumValidator implements ConstraintValidator<ValidEnum, String
         }
 
         try {
+            value = value.toUpperCase();
             Enum.valueOf(enumClass.asSubclass(Enum.class), value);
             return true;
         } catch (IllegalArgumentException ex) {

@@ -46,6 +46,7 @@ public class MeetingRequest implements Serializable {
     private String meetingLink;
     private MeetingStatus status;
     private Long applicationId;
+
 }
 
 
