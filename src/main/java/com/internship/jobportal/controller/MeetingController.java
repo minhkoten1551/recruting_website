@@ -10,6 +10,7 @@ import com.internship.jobportal.service.EmailNotificationService;
 import com.internship.jobportal.service.EmailService;
 import com.internship.jobportal.service.MeetingService;
 import com.internship.jobportal.service.QuestionService;
+import com.internship.jobportal.utils.DtoUtil;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -17,6 +18,7 @@ import jakarta.validation.Valid;
 
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
@@ -33,7 +35,7 @@ import java.util.List;
 @RequiredArgsConstructor
 public class MeetingController {
     private final QuestionService questionService;
-
+    private final DtoUtil dtoUtil;
     private final MeetingService meetingService;
     private final EmailNotificationService emailNotificationService;
     private final EmailService emailService;
@@ -96,12 +98,13 @@ public class MeetingController {
             responseCode = "404",
             description = "Unknown id"
     )
-    @PutMapping("/{id}")
+    @RequestMapping(value = "/update/{id}", method = RequestMethod.PATCH,
+            consumes = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<ResponseTemplate<MeetingResponse>> updateMeeting(
         @PathVariable Long id,
         @RequestBody MeetingRequest meetingRequest
     ) {
-        ResponseTemplate<MeetingResponse> meeting = meetingService.update(id, meetingRequest);
+        var meeting = meetingService.update(id, dtoUtil.filterNullValue(meetingRequest));
         return ResponseEntity.status(HttpStatus.CREATED)
             .body(meeting);
     }

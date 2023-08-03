@@ -5,9 +5,8 @@ import java.io.Serializable;
 import java.time.LocalDate;
 import java.time.LocalTime;
 
-import com.fasterxml.jackson.annotation.JsonFilter;
 import com.internship.jobportal.model.contanst.InterviewType;
-import com.internship.jobportal.model.contanst.MeetingStatus;
+import com.internship.jobportal.validator.ValidEnum;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
@@ -39,12 +38,10 @@ public class MeetingRequest implements Serializable {
     )
     private LocalTime endHour;
     private Long interviewerId;
-    private Long assignedById;
     private Long candidateId;
-    private Long attachedCvId;
+    @ValidEnum(enumClass = InterviewType.class)
     private InterviewType type;
     private String meetingLink;
-    private MeetingStatus status;
     private Long applicationId;
 
 }
