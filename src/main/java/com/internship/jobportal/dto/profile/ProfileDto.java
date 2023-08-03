@@ -4,6 +4,10 @@ import com.fasterxml.jackson.annotation.JsonFormat;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fasterxml.jackson.annotation.JsonView;
 import com.internship.jobportal.dto.AccountDto;
+import com.internship.jobportal.dto.candidate.CandidateSkillDto;
+import com.internship.jobportal.dto.candidate.EducationDetailDto;
+import com.internship.jobportal.dto.candidate.ExperienceDetailDto;
+import com.internship.jobportal.dto.candidate.ResumeDto;
 import com.internship.jobportal.model.contanst.Gender;
 import com.internship.jobportal.validator.ValidEnum;
 import com.internship.jobportal.view.ProfileView;
@@ -67,4 +71,9 @@ public class ProfileDto{
     @Email
 //    @JsonView(ProfileView.ProfileEmail.class)
     private String email;
+
+    private CandidateSkillDto candidateSkill;
+    private EducationDetailDto educationDetail;
+    private ExperienceDetailDto experienceDetail;
+    private ResumeDto resume;
 }

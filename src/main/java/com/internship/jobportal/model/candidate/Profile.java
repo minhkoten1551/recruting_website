@@ -1,5 +1,8 @@
 package com.internship.jobportal.model.candidate;
 
+import static jakarta.persistence.FetchType.EAGER;
+
+import com.internship.jobportal.model.User;
 import com.internship.jobportal.model.contanst.Gender;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -12,7 +15,9 @@ import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.JoinTable;
 import jakarta.persistence.ManyToMany;
+import jakarta.persistence.ManyToOne;
 import jakarta.persistence.OneToMany;
+import jakarta.persistence.OneToOne;
 import jakarta.persistence.Table;
 import java.io.Serializable;
 import java.time.LocalDate;
@@ -101,6 +106,10 @@ public class Profile implements Serializable {
         inverseJoinColumns = @JoinColumn(name = "resume_id")
     )
     private List<Resume> resumes;
+
+    @OneToOne(fetch = EAGER)
+    @JoinColumn(name = "user_id")
+    private User user;
 
     @Override
     public int hashCode() {
