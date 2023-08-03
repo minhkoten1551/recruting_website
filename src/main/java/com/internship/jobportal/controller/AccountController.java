@@ -7,6 +7,8 @@ import com.internship.jobportal.dto.auth.AuthenticationResponse;
 import com.internship.jobportal.dto.auth.RegisterRequest;
 import com.internship.jobportal.service.AccountService;
 import com.internship.jobportal.service.AuthenticationService;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import jakarta.websocket.server.PathParam;
@@ -74,6 +76,14 @@ public class AccountController {
                 .build());
     }
 
+    @Operation(
+        summary = "Retrieve account list by role",
+        description = "Use this endpoint for admin to find account information by role"
+    )
+    @ApiResponse(
+        responseCode = "201",
+        description = "Retrieved Successfully"
+    )
     @GetMapping("/{accountType:interviewers|admins|candidates|recruiters}")
     public ResponseEntity<List<ProfileDto>> getAccountsByType(
             @PathVariable String accountType,

@@ -1,6 +1,7 @@
 package com.internship.jobportal.controller;
 
 
+import com.internship.jobportal.dto.meeting.MeetingQuestionDTO;
 import com.internship.jobportal.dto.meeting.MeetingQuestionDto;
 import com.internship.jobportal.dto.meeting.MeetingRequest;
 import com.internship.jobportal.dto.ResponseTemplate;
@@ -80,9 +81,7 @@ public class MeetingController {
             description = "Unknown id"
     )
     @GetMapping("/{id}")
-    public ResponseEntity<ResponseTemplate<MeetingResponse>> getMeetings(
-            @PathVariable long id
-    ){
+    public ResponseEntity<ResponseTemplate<MeetingResponse>> getMeetings(@PathVariable long id){
         return ResponseEntity.ok(meetingService.find(id));
     }
 
@@ -182,20 +181,34 @@ public class MeetingController {
             description = "Successfully get all meetings"
     )
     @GetMapping
-    @PreAuthorize("hasAnyRole('ADMIN', 'RECRUITER')")
     public ResponseEntity<List<MeetingResponse>> getAllMeetings(){
         return ResponseEntity.ok(meetingService.getAllMeetings());
     }
 
+    @Operation(
+            summary = "Add questions into a meeting",
+            description = "Use this endpoint for interviewer to add questions into their assigned meetings"
+    )
+    @ApiResponse(
+            responseCode = "201",
+            description = "Successfully add question"
+    )
     @PostMapping("/{meetingId}/questions")
     public ResponseEntity<ResponseTemplate<MeetingQuestionDto>> addQuestionToMeeting(
             @RequestBody MeetingQuestionDto req,
             @PathVariable("meetingId") Long meetingId
-    ){
+    ) {
         return ResponseEntity.status(HttpStatus.CREATED)
-            .body(meetingService.addMeetingQuestion(meetingId,req.getQuestionID(),req.getNote(),req.getMark()));
+                .body(meetingService.addMeetingQuestion(meetingId, req.getQuestionID(), req.getNote(), req.getMark()));
     }
-
+    @Operation(
+        summary = "Find all questions used in a meeting",
+        description = "Use this endpoint for interviewer to find questions in meetings"
+    )
+    @ApiResponse(
+        responseCode = "201",
+        description = "Successfully get questions"
+    )
     @GetMapping("/{meetingId}/questions")
     public ResponseEntity<QuestionMeetingResponse> getQuestionByMeetingId(@PathVariable Long meetingId){
         return ResponseEntity.ok(questionService.getQuestionSheetForMeeting(meetingId));
