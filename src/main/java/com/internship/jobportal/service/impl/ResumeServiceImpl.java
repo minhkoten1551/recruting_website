@@ -29,6 +29,7 @@ import org.springframework.core.io.Resource;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
@@ -39,6 +40,7 @@ import org.springframework.web.multipart.MultipartFile;
 @Primary
 @RequiredArgsConstructor
 public class ResumeServiceImpl implements ResumeService {
+
 	public static final long FILE_SIZE_LIMIT = 10 * 1024 * 1024; // 10MB
 	private static final String FIREBASE_FOLDER = "documents/resumes/";
 	private final ResumeRepository resumeRepository;
@@ -46,7 +48,9 @@ public class ResumeServiceImpl implements ResumeService {
 	private final FirebaseService firebaseService;
 
 	@Override
-	public ResponseTemplate<ResumeDto> saveResume(MultipartFile file, String resumeName, User candidate) {
+	public ResponseTemplate<ResumeDto> saveResume(MultipartFile file, String resumeName,
+		User candidate) {
+
 		if (file.getSize() > FILE_SIZE_LIMIT) {
 			throw new FileSizeLimitExceededException(
 				"File size limit exceeded. File size must be less than 10MB.");
@@ -87,7 +91,8 @@ public class ResumeServiceImpl implements ResumeService {
 
 
 	@Override
-	public ResponseTemplate<ResumeDto> updateResume(Long id, MultipartFile file, String resumeName) {
+	public ResponseTemplate<ResumeDto> updateResume(Long id, MultipartFile file,
+		String resumeName) {
 		Resume resume = resumeRepository.findById(id)
 			.orElseThrow(
 				() -> new ResourceNotFoundException("Resume not found with id: %s".formatted(id))
@@ -154,16 +159,22 @@ public class ResumeServiceImpl implements ResumeService {
 
 
 	@Override
-	public PaginatedResponseTemplate<List<ResumeDto>> getResumesByCandidateId(Long id, int page,
-		int size) {
-		Pageable pageable = PageRequest.of(page - 1, size);
-		Page<Resume> resumePage = resumeRepository.findAllByCandidateProfileIdAndDeletedFalseOrderByUpdatedDateDesc(
-			id, pageable);
+	public PaginatedResponseTemplate<List<ResumeDto>> getResumesByCandidateId(Long id,
+		String resumeName, int page, int size
+	) {
+		Pageable pageable = PageRequest.of(page - 1, size, Sort.by("updatedDate").descending());
+		Page<Resume> resumePage;
+		if (resumeName != null && !resumeName.isBlank()) {
+			resumePage = resumeRepository.findAllByCandidateProfileIdAndDeletedFalseAndResumeNameContainingIgnoreCase(
+				id, resumeName.trim(), pageable);
+		} else {
+			resumePage = resumeRepository.findAllByCandidateProfileIdAndDeletedFalse(
+				id, pageable);
+		}
 
 		List<ResumeDto> resumeDtoList = resumePage
 			.stream()
 			.map(resume -> {
-//				String viewUrl = "/resumes/" + resume.getId() + "/view";
 				ResumeDto resumeDto = resumeMapper.toResumeDto(resume);
 				resumeDto.setViewUrl(firebaseService.generateDownloadUrl(resume.getFilePath()));
 				return resumeDto;
@@ -182,31 +193,31 @@ public class ResumeServiceImpl implements ResumeService {
 	}
 
 
-	@Override
-	public PaginatedResponseTemplate<List<ResumeDto>> getResumes(int page, int size) {
-		Pageable pageable = PageRequest.of(page - 1, size);
-		Page<Resume> resumePage = resumeRepository.findAll(pageable);
-
-		List<ResumeDto> resumeDtoList = resumePage.getContent()
-			.stream()
-			.map(resume -> {
-				String viewUrl = "/resumes/" + resume.getId() + "/view";
-				ResumeDto resumeDto = resumeMapper.toResumeDto(resume);
-				resumeDto.setViewUrl(viewUrl);
-				return resumeDto;
-			})
-			.collect(Collectors.toList());
-
-		return PaginatedResponseTemplate.<List<ResumeDto>>builder()
-			.code(200)
-			.message("Resumes retrieved successfully")
-			.totalElements(resumePage.getTotalElements())
-			.pageNumber(page)
-			.pageSize(size)
-			.totalPages(resumePage.getTotalPages())
-			.data(resumeDtoList)
-			.build();
-	}
+//	@Override
+//	public PaginatedResponseTemplate<List<ResumeDto>> getResumes(int page, int size) {
+//		Pageable pageable = PageRequest.of(page - 1, size);
+//		Page<Resume> resumePage = resumeRepository.findAll(pageable);
+//
+//		List<ResumeDto> resumeDtoList = resumePage.getContent()
+//			.stream()
+//			.map(resume -> {
+//				String viewUrl = "/resumes/" + resume.getId() + "/view";
+//				ResumeDto resumeDto = resumeMapper.toResumeDto(resume);
+//				resumeDto.setViewUrl(viewUrl);
+//				return resumeDto;
+//			})
+//			.collect(Collectors.toList());
+//
+//		return PaginatedResponseTemplate.<List<ResumeDto>>builder()
+//			.code(200)
+//			.message("Resumes retrieved successfully")
+//			.totalElements(resumePage.getTotalElements())
+//			.pageNumber(page)
+//			.pageSize(size)
+//			.totalPages(resumePage.getTotalPages())
+//			.data(resumeDtoList)
+//			.build();
+//	}
 
 
 	@Override
