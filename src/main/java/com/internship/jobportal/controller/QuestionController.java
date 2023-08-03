@@ -5,6 +5,8 @@ import com.internship.jobportal.dto.meeting.QuestionDto;
 import com.internship.jobportal.model.meeting.Question;
 import com.internship.jobportal.repository.QuestionRepository;
 import com.internship.jobportal.service.QuestionService;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import java.util.List;
 import java.util.Optional;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -34,12 +36,28 @@ public class QuestionController {
         this.questionService = questionService;
     }
 
+    @Operation(
+        summary = "Find all the questions",
+        description = "Use this endpoint for interviewer/recruiter/admin to get all existed questions."
+    )
+    @ApiResponse(
+        responseCode = "201",
+        description = "Successfully find all questions"
+    )
     @GetMapping("")
     public List<Question> getAllQuestions() {
         return questionRepository.findAll();
     }
 
 
+    @Operation(
+        summary = "Find question by id",
+        description = "Use this endpoint for interviewer/recruiter/admin to get a question by id."
+    )
+    @ApiResponse(
+        responseCode = "201",
+        description = "Successfully get question by id"
+    )
     @GetMapping("/{id}")
     public ResponseEntity<Question> getQuestionById(@PathVariable Long id) {
         Optional<Question> optionalQuestion = questionRepository.findById(id);
@@ -48,6 +66,14 @@ public class QuestionController {
     }
 
 
+    @Operation(
+        summary = "Create questions",
+        description = "Use this endpoint for interviewer/recruiter/admin to create new questions"
+    )
+    @ApiResponse(
+        responseCode = "201",
+        description = "Successfully create question"
+    )
     @PostMapping("/create")
     public ResponseEntity<ResponseTemplate<QuestionDto>> createQuestion(
         @RequestBody QuestionDto question) {
@@ -56,6 +82,14 @@ public class QuestionController {
     }
 
 
+    @Operation(
+        summary = "Update questions",
+        description = "Use this endpoint for interviewer/recruiter/admin to update created questions"
+    )
+    @ApiResponse(
+        responseCode = "201",
+        description = "Successfully update question"
+    )
     @PatchMapping("/{id}")
     public ResponseEntity<ResponseTemplate<QuestionDto>> updateQuestion(
         @PathVariable Long id,
@@ -65,6 +99,14 @@ public class QuestionController {
     }
 
 
+    @Operation(
+        summary = "Delete questions",
+        description = "Use this endpoint for interviewer/recruiter/admin to delete existed questions"
+    )
+    @ApiResponse(
+        responseCode = "201",
+        description = "Successfully delete question"
+    )
     @DeleteMapping("/{id}")
     public ResponseEntity<Boolean> deleteQuestion(@PathVariable Long id) {
         return ResponseEntity.ok().body(questionService.deleteQuestion(id));

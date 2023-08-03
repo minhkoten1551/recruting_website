@@ -185,12 +185,28 @@ public class MeetingController {
         return ResponseEntity.ok(meetingService.getAllMeetings());
     }
 
+    @Operation(
+        summary = "Add questions into a meeting",
+        description = "Use this endpoint for interviewer to add questions into their assigned meetings"
+    )
+    @ApiResponse(
+        responseCode = "201",
+        description = "Successfully add question"
+    )
     @PostMapping("/add-question")
     public ResponseEntity<ResponseTemplate<MeetingQuestionDTO>> getMeetingQuestion(@RequestBody MeetingQuestionDTO req){
         return ResponseEntity.status(HttpStatus.CREATED)
             .body(meetingService.addMeetingQuestion(req.getMeetingID(),req.getQuestionID(),req.getNote(),req.getMark()));
     }
 
+    @Operation(
+        summary = "Find all questions used in a meeting",
+        description = "Use this endpoint for interviewer to find questions in meetings"
+    )
+    @ApiResponse(
+        responseCode = "201",
+        description = "Successfully get questions"
+    )
     @GetMapping("/{meetingId}/questions")
     public ResponseEntity<QuestionMeetingResponse> getQuestionByMeetingId(@PathVariable Long meetingId){
         return ResponseEntity.ok(questionService.getQuestionByMeetingId(meetingId));
