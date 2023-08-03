@@ -8,8 +8,9 @@ import com.internship.jobportal.exception.ExistingException;
 import com.internship.jobportal.exception.ResourceNotFoundException;
 import com.internship.jobportal.mapper.MeetingMapper;
 import com.internship.jobportal.model.User;
-import com.internship.jobportal.model.auth.Role;
 import com.internship.jobportal.model.contanst.ApplicationStatus;
+import com.internship.jobportal.model.contanst.InterviewType;
+import com.internship.jobportal.model.contanst.MeetingStatus;
 import com.internship.jobportal.model.cv.Application;
 import com.internship.jobportal.model.meeting.Meeting;
 import com.internship.jobportal.model.meeting.MeetingQuestion;
@@ -26,9 +27,14 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
 import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.mail.javamail.MimeMessageHelper;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
+import org.springframework.util.ReflectionUtils;
 
+import java.lang.reflect.Field;
 import java.time.*;
+import java.time.format.DateTimeFormatter;
 import java.util.*;
 
 @RequiredArgsConstructor
@@ -82,18 +88,20 @@ public class MeetingServiceImpl implements MeetingService {
                 .orElseThrow(() -> new ResourceNotFoundException("Office location not found with id=" + request.getOfficeLocationId()));
         User candidate = userRepository.findById(request.getCandidateId())
                 .orElseThrow(() -> new ResourceNotFoundException("User with id=" + request.getCandidateId() + " not found"));
-        User recruiter = userRepository.findById(request.getAssignedById())
-                .orElseThrow(() -> new ResourceNotFoundException("User with id=" + request.getAssignedById() + " not found"));
         User interviewer = userRepository.findById(request.getInterviewerId())
                 .orElseThrow(() -> new ResourceNotFoundException("User with id=" + request.getInterviewerId() + " not found"));
 //        Map<String, Optional<User>> participants = new HashMap<>();
 //        participants.put("RECRUITER", userRepository.findUserByIdAndRolesContaining(request.getAssignedById(), Set< Role >("RECRUITER")))
         Meeting meeting = meetingMapper.toMeetingEntity(request);
 
+        Authentication auth = SecurityContextHolder.getContext().getAuthentication();
+        User recruiter = ((User) auth.getPrincipal());
+
         meeting.setOfficeLocation(officeLocation);
         meeting.setCandidate(candidate);
         meeting.setInterviewer(interviewer);
         meeting.setAssignedBy(recruiter);
+        meeting.setStatus(MeetingStatus.SCHEDULED);
 
         // Resolve for application
         Application application = applicationRepository.findById(request.getApplicationId())
@@ -160,50 +168,34 @@ public class MeetingServiceImpl implements MeetingService {
     }
 
     @Override
-    public ResponseTemplate<MeetingResponse> update(Long id, MeetingRequest request) {
+    public ResponseTemplate<MeetingResponse> update(Long id, Map<String, Object> fields) {
         Meeting meeting = meetingRepository
                 .findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException(String.format("Unknown ID %s", id)));
-
-        OfficeLocation officeLocation = officeLocationRepo.getReferenceById(request.getOfficeLocationId());
-        User userCandidate = userRepository.getReferenceById(request.getCandidateId());
-        User userInterviewer = userRepository.getReferenceById(request.getInterviewerId());
-
-
-        if (request.getOfficeLocationId() != null) {
-            meeting.setOfficeLocation(
-                    officeLocationRepo.findById(request.getOfficeLocationId()).get()
-            );
-        }
-        if (request.getTitle() != null) {
-            meeting.setTitle(request.getTitle());
-        }
-        if (request.getDate() != null) {
-            meeting.setDate(request.getDate());
-        }
-        if (request.getPosition() != null) {
-            meeting.setPosition(request.getPosition());
-        }
-        if (request.getStartHour() != null) {
-            meeting.setStartHour(request.getStartHour());
-        }
-        if (request.getEndHour() != null) {
-            meeting.setEndHour(request.getEndHour());
-        }
-        if (request.getType() != null) {
-            meeting.setType(request.getType());
-        }
-        if (request.getMeetingLink() != null) {
-            meeting.setMeetingLink(request.getMeetingLink());
-        }
-        if (request.getStatus() != null) {
-            meeting.setStatus(request.getStatus());
-        }
+        fields.forEach((key, value) ->{
+            Field field = ReflectionUtils.findField(Meeting.class, key.toString());
+            field.setAccessible(true);
+            Class<?> type = field.getType();
+            if (type.equals(LocalDate.class)) {
+                DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd-MM-yyyy");
+                value = LocalDate.parse((String) value, formatter);
+            } else if(type.equals(LocalTime.class)){
+                DateTimeFormatter formatter = DateTimeFormatter.ofPattern("hh:mm");
+                value = LocalTime.parse((String) value, formatter);
+            } else if (type.equals(MeetingStatus.class)){
+                value = MeetingStatus.valueOf((String) value);
+            } else if (type.equals(InterviewType.class)){
+                value = InterviewType.valueOf((String) value);
+            }
+            ReflectionUtils.setField(field, meeting, value);
+        });
 
         // Update to database
         Meeting updatedMeeting = meetingRepository.save(meeting);
 
         // send meeting's information after created
+        User userCandidate = userRepository.getReferenceById(meeting.getCandidate().getId());
+        User userInterviewer = userRepository.getReferenceById(meeting.getInterviewer().getId());
         mailMeetingInfo(userCandidate, userInterviewer, meeting);
 // TODO: fix this error
         return ResponseTemplate.<MeetingResponse>builder()
@@ -220,6 +212,11 @@ public class MeetingServiceImpl implements MeetingService {
                 .orElseThrow(() -> new ResourceNotFoundException(String.format("Unknown id %s", id)));
 
         meetingRepository.delete(meeting);
+        var applicationId = meeting.getApplication().getId();
+        Application application = applicationRepository.findById(applicationId).get();
+        application.setStatus(ApplicationStatus.REJECTED);
+        applicationRepository.save(application);
+
         return true;
     }
 

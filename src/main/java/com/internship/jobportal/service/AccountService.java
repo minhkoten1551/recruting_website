@@ -1,5 +1,6 @@
 package com.internship.jobportal.service;
 
+import com.internship.jobportal.dto.PaginatedResponseTemplate;
 import com.internship.jobportal.dto.profile.ProfileDto;
 import com.internship.jobportal.dto.AccountDto;
 
@@ -19,7 +20,7 @@ public interface AccountService {
      * @param pageable page format to follow in the response
      * @return a list of AccountDto
      */
-    List<AccountDto> getAccounts(Pageable pageable);
+    PaginatedResponseTemplate<List<AccountDto>> getAccounts(String username, String role, Pageable pageable);
     List<ProfileDto> getAccountsByType(final String type, Pageable pageable);
     ProfileDto editProfile(String name, Map<String, Object> fields, MultipartFile avatarImage);
 
