@@ -1,13 +1,11 @@
 package com.internship.jobportal.controller;
 
-import com.fasterxml.jackson.annotation.JsonView;
-import com.internship.jobportal.dto.ResponseTemplate;
+import com.internship.jobportal.dto.template.ResponseTemplate;
 import com.internship.jobportal.dto.auth.AuthenticationRequest;
 import com.internship.jobportal.dto.auth.AuthenticationResponse;
 import com.internship.jobportal.dto.auth.RegisterRequest;
 import com.internship.jobportal.exception.ErrorDetail;
 import com.internship.jobportal.service.AuthenticationService;
-import com.internship.jobportal.view.ProfileView;
 import io.jsonwebtoken.security.SignatureException;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
@@ -19,13 +17,10 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.servlet.ServletException;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
-import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.web.bind.annotation.*;
-import org.springframework.web.client.HttpClientErrorException;
 import org.springframework.web.context.request.WebRequest;
 
 

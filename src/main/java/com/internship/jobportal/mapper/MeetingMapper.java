@@ -6,14 +6,8 @@ import com.internship.jobportal.model.auth.Role;
 import com.internship.jobportal.model.meeting.Meeting;
 
 import java.util.List;
-import java.util.Set;
 
-import jdk.jfr.Name;
-import org.mapstruct.InjectionStrategy;
-import org.mapstruct.IterableMapping;
-import org.mapstruct.Mapper;
-import org.mapstruct.Mapping;
-import org.mapstruct.Named;
+import org.mapstruct.*;
 import org.mapstruct.factory.Mappers;
 
 @Mapper(
@@ -27,11 +21,11 @@ public interface MeetingMapper {
     @Mapping(target = "officeLocation", ignore = true)
     @Mapping(target = "interviewer", ignore = true)
     @Mapping(target = "candidate", ignore = true)
-    @Mapping(target = "assignedBy", ignore = true)
-    Meeting toMeetingEntity(MeetingRequest requestDto);
+    @Mapping(target = "recruiter", ignore = true)
+    Meeting toMeetingEntity(MeetingRequest request);
 
     @Mapping(target = "candidate", qualifiedByName = "toProfileEmail")
-    @Mapping(target = "assignedBy", qualifiedByName = "toProfileEmail")
+    @Mapping(target = "recruiter", qualifiedByName = "toProfileEmail")
     @Mapping(target = "interviewer", qualifiedByName = "toProfileEmail")
     @Named("toMeetingResponse")
     MeetingResponse meetingToResponse(Meeting meeting);

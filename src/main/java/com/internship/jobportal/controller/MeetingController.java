@@ -1,13 +1,10 @@
 package com.internship.jobportal.controller;
 
 
-import com.internship.jobportal.dto.meeting.MeetingQuestionDTO;
-import com.internship.jobportal.dto.meeting.MeetingRequest;
-import com.internship.jobportal.dto.ResponseTemplate;
-import com.internship.jobportal.dto.meeting.MeetingResponse;
-import com.internship.jobportal.dto.meeting.QuestionMeetingResponse;
-import com.internship.jobportal.service.EmailNotificationService;
-import com.internship.jobportal.service.EmailService;
+import com.internship.jobportal.dto.template.ResponseTemplate;
+import com.internship.jobportal.dto.meeting.*;
+import com.internship.jobportal.dto.question.MeetingQuestionDto;
+import com.internship.jobportal.dto.question.QuestionSheet;
 import com.internship.jobportal.service.MeetingService;
 import com.internship.jobportal.service.QuestionService;
 import com.internship.jobportal.utils.DtoUtil;
@@ -15,12 +12,16 @@ import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
-
 import lombok.RequiredArgsConstructor;
+import org.hibernate.validator.constraints.Range;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.security.core.userdetails.UserDetails;
+import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
 import java.time.LocalDate;
@@ -33,16 +34,15 @@ import java.util.List;
 @RestController
 @RequestMapping(value = "/api/v1/meetings")
 @RequiredArgsConstructor
+@Validated
 public class MeetingController {
     private final QuestionService questionService;
     private final DtoUtil dtoUtil;
     private final MeetingService meetingService;
-    private final EmailNotificationService emailNotificationService;
-    private final EmailService emailService;
 
     @Operation(
             summary = "Creating new meeting",
-            description = "Use this endpoint to create a new meeting"
+            description = "Recruiter user makes a request to this API to hold a new meeting"
     )
     @ApiResponse(
             responseCode = "201",
@@ -60,10 +60,11 @@ public class MeetingController {
     )
     @PostMapping
     public ResponseEntity<ResponseTemplate<MeetingResponse>> createMeeting(
-            @Valid @RequestBody MeetingRequest request
-    ){
+            @Valid @RequestBody MeetingRequest request,
+            @AuthenticationPrincipal UserDetails userDetails
+            ) {
         return ResponseEntity.status(HttpStatus.CREATED)
-                .body(meetingService.create(request));
+                .body(meetingService.create(request, userDetails));
     }
 
     @Operation(
@@ -98,12 +99,12 @@ public class MeetingController {
     @RequestMapping(value = "/update/{id}", method = RequestMethod.PATCH,
             consumes = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<ResponseTemplate<MeetingResponse>> updateMeeting(
-        @PathVariable Long id,
-        @RequestBody MeetingRequest meetingRequest
+            @PathVariable Long id,
+            @RequestBody MeetingRequest request
     ) {
-        var meeting = meetingService.update(id, dtoUtil.filterNullValue(meetingRequest));
+        var meeting = meetingService.update(id, dtoUtil.filterNullValue(request));
         return ResponseEntity.status(HttpStatus.CREATED)
-            .body(meeting);
+                .body(meeting);
     }
 
     @Operation(
@@ -118,8 +119,8 @@ public class MeetingController {
             responseCode = "404",
             description = "Unknown id"
     )
-    @DeleteMapping(path="/{id}")
-    public ResponseEntity<String> cancelMeeting(@PathVariable long id){
+    @DeleteMapping(path = "/{id}")
+    public ResponseEntity<String> cancelMeeting(@PathVariable long id) {
         boolean isDeleted = meetingService.delete(id);
         if (isDeleted) {
             String successMessage = "Meeting deleted successfully";
@@ -148,8 +149,8 @@ public class MeetingController {
         if (date != null) {
             meetingDate = LocalDate.parse(date);
         }
-        List<MeetingResponse> meetingResponseList = meetingService.getMeetingByDate(meetingDate);
-        return ResponseEntity.ok(meetingResponseList);
+        List<MeetingResponse> meetingDtoList = meetingService.getMeetingByDate(meetingDate);
+        return ResponseEntity.ok(meetingDtoList);
     }
 
     @Operation(
@@ -167,7 +168,7 @@ public class MeetingController {
     @GetMapping("/interviewer/{id}")
     public ResponseEntity<ResponseTemplate<List<MeetingResponse>>> getMeetingByInterviewerId(
             @PathVariable Long id
-    ){
+    ) {
         return ResponseEntity.ok(meetingService.getMeetingByInterviewerId(id));
     }
 
@@ -180,19 +181,43 @@ public class MeetingController {
             description = "Successfully get all meetings"
     )
     @GetMapping
-    @PreAuthorize("hasAnyRole('ADMIN', 'RECRUITER')")
-    public ResponseEntity<List<MeetingResponse>> getAllMeetings(){
-        return ResponseEntity.ok(meetingService.getAllMeetings());
+    @PreAuthorize("hasRole('INTERVIEWER')")
+    public ResponseEntity<List<MeetingResponse>> getAllMeetings(
+            @AuthenticationPrincipal UserDetails userDetails,
+            @RequestParam(defaultValue = "1") @Range(min = 1, max = 10) int page,
+            @RequestParam(defaultValue = "10") @Range(min = 1, max = 50) int size
+    ) {
+        PageRequest pageFormat = PageRequest.of(page, size);
+        return ResponseEntity.ok(meetingService.getAllMeetings(userDetails, pageFormat));
     }
 
-    @PostMapping("/add-question")
-    public ResponseEntity<ResponseTemplate<MeetingQuestionDTO>> getMeetingQuestion(@RequestBody MeetingQuestionDTO req){
+    @Operation(
+            summary = "Add questions into a meeting",
+            description = "Use this endpoint for interviewer to add questions into their assigned meetings"
+    )
+    @ApiResponse(
+            responseCode = "201",
+            description = "Successfully add question"
+    )
+    @PostMapping("/{meetingId}/questions")
+    public ResponseEntity<ResponseTemplate<MeetingQuestionDto>> addQuestionToMeeting(
+            @RequestBody MeetingQuestionDto req,
+            @PathVariable("meetingId") Long meetingId
+    ) {
         return ResponseEntity.status(HttpStatus.CREATED)
-            .body(meetingService.addMeetingQuestion(req.getMeetingID(),req.getQuestionID(),req.getNote(),req.getMark()));
+                .body(meetingService.addMeetingQuestion(meetingId, req.getQuestionID(), req.getNote(), req.getMark()));
     }
 
+    @Operation(
+            summary = "Find all questions used in a meeting",
+            description = "Use this endpoint for interviewer to find questions in meetings"
+    )
+    @ApiResponse(
+            responseCode = "201",
+            description = "Successfully get questions"
+    )
     @GetMapping("/{meetingId}/questions")
-    public ResponseEntity<QuestionMeetingResponse> getQuestionByMeetingId(@PathVariable Long meetingId){
-        return ResponseEntity.ok(questionService.getQuestionByMeetingId(meetingId));
+    public ResponseEntity<ResponseTemplate<QuestionSheet>> getQuestionByMeetingId(@PathVariable Long meetingId) {
+        return ResponseEntity.ok(questionService.getQuestionSheetForMeeting(meetingId));
     }
 }

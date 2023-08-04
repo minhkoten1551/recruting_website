@@ -1,7 +1,7 @@
 package com.internship.jobportal.service;
 
 
-import com.internship.jobportal.dto.ResponseTemplate;
+import com.internship.jobportal.dto.template.ResponseTemplate;
 import com.internship.jobportal.dto.auth.AuthenticationRequest;
 import com.internship.jobportal.dto.auth.AuthenticationResponse;
 import com.internship.jobportal.dto.auth.RegisterRequest;
@@ -10,8 +10,6 @@ import com.internship.jobportal.dto.auth.RegisterRequest;
 import com.internship.jobportal.exception.ExistingException;
 import com.internship.jobportal.exception.InvalidRoleException;
 import io.jsonwebtoken.ExpiredJwtException;
-import jakarta.servlet.http.HttpServletRequest;
-import jakarta.servlet.http.HttpServletResponse;
 import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.web.context.request.WebRequest;
 

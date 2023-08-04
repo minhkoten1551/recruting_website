@@ -1,6 +1,6 @@
 package com.internship.jobportal.mapper;
 
-import com.internship.jobportal.dto.candidate.ResumeDto;
+import com.internship.jobportal.dto.resume.ResumeDto;
 import com.internship.jobportal.model.candidate.Resume;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;

@@ -1,17 +1,15 @@
 spring:
   datasource:
-    url: ${application.database.connection-string}
-    username: ${application.database.username}
-    password: ${application.database.password}
+    url: ${application.dev-database.connection-string}
+    username: ${application.dev-database.username}
+    password: ${application.dev-database.password}
 
   jpa:
     hibernate:
       ddl-auto: update
-    show-sql: true
-    properties:
-      hibernate:
-        format_sql: true
+#    show-sql: true
+#    properties:
+#      hibernate:
+#        format_sql: true
 server:
   port: 3000
-
-  #jdbc:postgresql://localhost:5432/postgres

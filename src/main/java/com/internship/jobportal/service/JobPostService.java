@@ -1,14 +1,13 @@
 package com.internship.jobportal.service;
 
-import com.internship.jobportal.dto.ResponseTemplate;
+import com.internship.jobportal.dto.template.PaginatedResponseTemplate;
+import com.internship.jobportal.dto.template.ResponseTemplate;
 import com.internship.jobportal.dto.post.JobPostRequest;
 import com.internship.jobportal.dto.post.JobPostResponse;
-import com.internship.jobportal.dto.PaginatedResponseTemplate;
+import java.time.LocalDate;
+
 import com.internship.jobportal.exception.FileFormatException;
 import com.internship.jobportal.exception.ResourceNotFoundException;
-import java.time.LocalDate;
-import java.time.LocalDateTime;
-import org.springframework.core.io.Resource;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -80,13 +79,13 @@ public interface JobPostService {
 	/**
 	 * @param id:             The id of the job post
 	 * @param jobPostRequest: The job post data contains the information of the job post
-	 * @param iconImage:      The icon image of the job post
+	 * @param imageFile:      The icon image of the job post
 	 * @return The job post with updated information
 	 * @throws ResourceNotFoundException if the job post with the given id is not found
 	 * @throws FileFormatException       if the icon image is not supported
 	 */
 	ResponseTemplate<JobPostResponse> updateJobPost(Long id, JobPostRequest jobPostRequest,
-													MultipartFile iconImage);
+													MultipartFile imageFile);
 
 	/**
 	 * This method is used to delete a job post by id, and delete the icon image from Cloudinary,

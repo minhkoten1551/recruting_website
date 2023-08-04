@@ -2,11 +2,14 @@ package com.internship.jobportal.model.meeting;
 
 import java.io.Serializable;
 import java.util.Objects;
+
+import jakarta.persistence.Embeddable;
 import lombok.AllArgsConstructor;
 import lombok.NoArgsConstructor;
 
 @AllArgsConstructor
 @NoArgsConstructor
+@Embeddable
 public class MeetingQuestionId implements Serializable {
     private Long questionId;
     private Long meetingId;

@@ -2,8 +2,8 @@ package com.internship.jobportal.service.impl;
 
 import static java.util.Arrays.stream;
 
-import com.internship.jobportal.dto.PaginatedResponseTemplate;
-import com.internship.jobportal.dto.ResponseTemplate;
+import com.internship.jobportal.dto.template.PaginatedResponseTemplate;
+import com.internship.jobportal.dto.template.ResponseTemplate;
 import com.internship.jobportal.dto.TagDto;
 import com.internship.jobportal.exception.DuplicateResourceException;
 import com.internship.jobportal.exception.ResourceNotFoundException;

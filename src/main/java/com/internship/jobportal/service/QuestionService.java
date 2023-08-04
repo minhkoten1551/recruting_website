@@ -1,29 +1,25 @@
 package com.internship.jobportal.service;
 
 
-import com.internship.jobportal.dto.PaginatedResponseTemplate;
-import com.internship.jobportal.dto.ResponseTemplate;
-import com.internship.jobportal.dto.meeting.QuestionDto;
-import com.internship.jobportal.dto.meeting.QuestionMeetingResponse;
-import com.internship.jobportal.model.meeting.Question;
-import org.springframework.web.bind.annotation.PathVariable;
+import com.internship.jobportal.dto.template.PaginatedResponseTemplate;
+import com.internship.jobportal.dto.template.ResponseTemplate;
+import com.internship.jobportal.dto.question.QuestionDto;
+import com.internship.jobportal.dto.question.QuestionSheet;
+import org.springframework.data.domain.Pageable;
 
 import java.util.List;
 
 public interface QuestionService {
 
-    List<Question> getAllQuestions(int page);
-
-    PaginatedResponseTemplate<List<QuestionDto>> getAllQuestions(int page, int size);
+    PaginatedResponseTemplate<List<QuestionDto>> getAllQuestions(Pageable pageFormat);
 
     ResponseTemplate<QuestionDto> getQuestionById(Long id);
-
 
     ResponseTemplate<QuestionDto> createQuestion(QuestionDto questionRequest);
 
     ResponseTemplate<QuestionDto> updateQuestion(Long id, QuestionDto updatedQuestion);
 
-    boolean deleteQuestion(long id);
+    ResponseTemplate<String> deleteQuestion(long id);
 
-    public QuestionMeetingResponse getQuestionByMeetingId(@PathVariable Long meetingId);
+    ResponseTemplate<QuestionSheet> getQuestionSheetForMeeting(Long meetingId);
 }

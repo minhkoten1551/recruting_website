@@ -1,3 +1,8 @@
+-- populate permission
+INSERT INTO permission(id, resource, action) VALUES(nextval(permission_id_seq), 'question', 'write');
+INSERT INTO permission(id, resource, action) VALUES(nextval(permission_id_seq), 'question', 'read');
+INSERT INTO permission(id, resource, action) VALUES(nextval(permission_id_seq), 'question', 'update');
+INSERT INTO permission(id, resource, action) VALUES(nextval(permission_id_seq), 'question', 'delete');
 -- configure _roles table
 INSERT INTO _roles(id, name) VALUES(nextval('_roles_id_seq'), 'ADMIN');
 INSERT INTO _roles(id, name) VALUES(nextval('_roles_id_seq'), 'RECRUITER');

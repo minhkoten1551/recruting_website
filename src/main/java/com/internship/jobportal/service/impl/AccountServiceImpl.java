@@ -4,15 +4,12 @@ import static com.internship.jobportal.utils.FileFormatValidator.isSupportedImag
 import static com.internship.jobportal.utils.UniqueFileNameGenerator.getFileExtension;
 
 import com.internship.jobportal.dto.AccountDto;
-import com.internship.jobportal.dto.PaginatedResponseTemplate;
-import com.internship.jobportal.dto.ResponseTemplate;
 import com.internship.jobportal.dto.profile.ProfileDto;
 import com.internship.jobportal.exception.FileFormatException;
 import com.internship.jobportal.exception.ResourceNotFoundException;
 import com.internship.jobportal.mapper.UserMapper;
 import com.internship.jobportal.model.User;
 import com.internship.jobportal.model.contanst.Gender;
-import com.internship.jobportal.model.cv.Application;
 import com.internship.jobportal.repository.auth.UserRepository;
 import com.internship.jobportal.service.AccountService;
 import com.internship.jobportal.service.CloudinaryService;
@@ -25,8 +22,7 @@ import org.springframework.context.annotation.Profile;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Slice;
-import org.springframework.data.jpa.domain.Specification;
-import org.springframework.http.HttpStatus;
+import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.stereotype.Service;
 import org.springframework.util.ReflectionUtils;
 
@@ -49,56 +45,34 @@ public class AccountServiceImpl implements AccountService {
 
 	// TODO: add pagination and filter for this service
 	@Override
-	public PaginatedResponseTemplate<List<AccountDto>> getAccounts(String username, String role,
-		Pageable pageable) {
-		Specification<User> specification = Specification.where(null);
-		if (username != null && !username.isBlank()) {
-			specification = specification.and((root, query, criteriaBuilder) ->
-				criteriaBuilder.like(criteriaBuilder.lower(root.get("username")),
-					"%%%s%%".formatted(username)));
-		}
-		if (role != null && !role.isBlank()) {
-			specification = specification.and((root, query, criteriaBuilder) ->
-				criteriaBuilder.equal(root.join("roles").get("name"), role.toUpperCase()));
-		}
-
-		Page<User> userPage = userRepository.findAll(specification, pageable);
-
-		List<AccountDto> accountDtoList = userPage.stream()
-			.map(userMapper::toUserDto)
-			.collect(Collectors.toList());
-
-		return PaginatedResponseTemplate.<List<AccountDto>>builder()
-			.code(HttpStatus.OK.value())
-			.message("Get accounts successfully")
-			.pageNumber(pageable.getPageNumber() + 1)
-			.pageSize(pageable.getPageSize())
-			.totalPages(userPage.getTotalPages())
-			.totalElements(userPage.getTotalElements())
-			.data(accountDtoList)
-			.build();
+	public List<AccountDto> getAccounts(Pageable pageable) {
+		return userRepository.findAll(pageable)
+				.stream()
+				.map(userMapper::toUserDto)
+				.toList();
 	}
-
 	@Override
 	public List<ProfileDto> getAccountsByType(final String type, Pageable pageable) {
-		if (!roleService.roleExists(type)) {
-			throw new ResourceNotFoundException("Unknown " + type + " role name");
+		if(!roleService.roleExists(type)){
+			throw new ResourceNotFoundException("Unknown " + type  + " role name");
 		}
 		// Retrieve Interviewers
 		List<User> interviewers = userRepository.findByRolesName(type, pageable);
 		return interviewers.stream()
-			.map(userMapper::toProfileDto)
-			.collect(Collectors.toList());
+				.map(userMapper::toProfileDto)
+				.collect(Collectors.toList());
 	}
 
 	@Override
-	public ProfileDto editProfile(final String name, Map<String, Object> fields,
-		MultipartFile avatarImage) {
-		var savedProfile = userRepository.findByUsername(name)
-			.orElseThrow(() -> new ResourceNotFoundException("User not found with name: " + name));
+	public ProfileDto editProfile(
+			UserDetails userDetails,
+			Map<String, Object> fields,
+			MultipartFile avatarImage
+	) {
+		var savedProfile = (User) userDetails;
 		fields.forEach((key, value) -> {
 			Field field = ReflectionUtils.findField(User.class, key.toString());
-			field.setAccessible(true);
+            field.setAccessible(true);
 			Class<?> type = field.getType();
 			if (type.equals(LocalDate.class)) {
 				DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd-MM-yyyy");
@@ -107,8 +81,8 @@ public class AccountServiceImpl implements AccountService {
 				value = Gender.valueOf((String) value);
 			}
 			ReflectionUtils.setField(field, savedProfile, value);
+			field.setAccessible(false);
 		});
-
 		if (avatarImage != null) {
 			String fileFormat = getFileExtension(avatarImage.getOriginalFilename());
 			long maxSize = 5 * 1024 * 1024; // 5MB
@@ -143,14 +117,7 @@ public class AccountServiceImpl implements AccountService {
 		return userMapper.toUserDto(savedUser);
 	}
 
-	@Override
-	public ProfileDto getProfile(Long id) {
-		var savedUser = userRepository.findById(id)
-			.orElseThrow(() -> new ResourceNotFoundException("User cannot found with id=" + id));
-		return userMapper.toProfileDto(savedUser);
-	}
-
-	@Override
+    @Override
 	public void deleteAccount(Long id) {
 		User user = userRepository.findById(id).orElseThrow(
 			() -> new ResourceNotFoundException("User not found with id: " + id));

@@ -1,5 +1,6 @@
 package com.internship.jobportal.dto.post;
 
+import com.fasterxml.jackson.annotation.JsonFormat;
 import com.internship.jobportal.dto.AccountDto;
 import com.internship.jobportal.dto.TagDto;
 import java.io.Serializable;
@@ -27,7 +28,9 @@ public class JobPostResponse implements Serializable {
     private String employmentType;
     private String iconImageUrl;
     private AccountDto postedBy;
+    @JsonFormat(pattern = "dd-MM-yyyy HH:mm:ss")
     private LocalDateTime createdDate;
+    @JsonFormat(pattern = "dd-MM-yyyy HH:mm:ss")
     private LocalDateTime updatedDate;
     private List<TagDto> tags;
 }

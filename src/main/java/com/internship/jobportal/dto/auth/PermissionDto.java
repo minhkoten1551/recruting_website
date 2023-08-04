@@ -1,4 +1,4 @@
-package com.internship.jobportal.dto;
+package com.internship.jobportal.dto.auth;
 
 import com.internship.jobportal.model.contanst.Action;
 import lombok.Getter;
