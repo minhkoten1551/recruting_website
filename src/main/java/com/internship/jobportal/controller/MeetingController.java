@@ -7,25 +7,23 @@ import com.internship.jobportal.dto.question.MeetingQuestionDto;
 import com.internship.jobportal.dto.question.QuestionSheet;
 import com.internship.jobportal.service.MeetingService;
 import com.internship.jobportal.service.QuestionService;
+import com.internship.jobportal.utils.DtoUtil;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
-import lombok.Builder;
 import lombok.RequiredArgsConstructor;
 import org.hibernate.validator.constraints.Range;
-import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
-import org.springframework.security.core.Authentication;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
-import java.awt.print.PageFormat;
 import java.time.LocalDate;
 import java.util.List;
 
@@ -39,6 +37,7 @@ import java.util.List;
 @Validated
 public class MeetingController {
     private final QuestionService questionService;
+    private final DtoUtil dtoUtil;
     private final MeetingService meetingService;
 
     @Operation(
@@ -52,15 +51,12 @@ public class MeetingController {
     @ApiResponse(
             responseCode = "400",
             description = """
-                    - Date must not be null
-                    - Date must be a future date
-                    - StartHour must not be null
-                    - EndHour must not be null
-                    - CandidateName must not be blank
-                    - Position must not be blank
-                    - InterviewerName must not be blank
-                    - Status is not either "Scheduled", "Completed" or "Canceled"
-                    """
+            - Date must be a future date
+            - User with id is not a candidate
+            - User with id is not an interviewer
+            - Type is not either "OFFLINE", "ONLINE"
+            - Status is not either "SCHEDULED", "ON_MEETING", "COMPLETED" or "CANCELED"
+            """
     )
     @PostMapping
     public ResponseEntity<ResponseTemplate<MeetingResponse>> createMeeting(
@@ -84,7 +80,7 @@ public class MeetingController {
             description = "Unknown id"
     )
     @GetMapping("/{id}")
-    public ResponseEntity<ResponseTemplate<MeetingResponse>> getMeetings(@PathVariable long id) {
+    public ResponseEntity<ResponseTemplate<MeetingResponse>> getMeetings(@PathVariable long id){
         return ResponseEntity.ok(meetingService.find(id));
     }
 
@@ -100,12 +96,13 @@ public class MeetingController {
             responseCode = "404",
             description = "Unknown id"
     )
-    @PutMapping("/{id}")
+    @RequestMapping(value = "/update/{id}", method = RequestMethod.PATCH,
+            consumes = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<ResponseTemplate<MeetingResponse>> updateMeeting(
             @PathVariable Long id,
             @RequestBody MeetingRequest request
     ) {
-        var meeting = meetingService.update(id, request);
+        var meeting = meetingService.update(id, dtoUtil.filterNullValue(request));
         return ResponseEntity.status(HttpStatus.CREATED)
                 .body(meeting);
     }

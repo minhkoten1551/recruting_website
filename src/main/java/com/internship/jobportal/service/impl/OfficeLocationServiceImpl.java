@@ -42,6 +42,7 @@ public class OfficeLocationServiceImpl implements OfficeLocationService {
 						criteriaBuilder.like(root.get("city"), "%" + keyword + "%"),
 						criteriaBuilder.like(root.get("country"), "%" + keyword + "%")));
 		}
+
 		Pageable pageable = PageRequest.of(page - 1, size);
 		Page<OfficeLocation> officeLocationPage = officeLocationRepository
 			.findAll(specification, pageable);

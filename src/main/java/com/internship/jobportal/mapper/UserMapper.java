@@ -26,6 +26,7 @@ public abstract class UserMapper {
     public abstract ProfileDto toProfileDto(User savedUser);
 
     @Named("toProfileEmail")
+    @Mapping(source="avatarImagePath", target="avatarImageUrl", qualifiedByName = "mapToImgUrl")
     public abstract ProfileEmail toProfileEmail(User savedUser);
 
     @Named("mapToImgUrl")

@@ -11,6 +11,7 @@ import org.springframework.stereotype.Service;
 
 import java.time.LocalDate;
 import java.util.List;
+import java.util.Map;
 
 @Service
 public interface MeetingService {
@@ -27,7 +28,7 @@ public interface MeetingService {
 
     ResponseTemplate<MeetingResponse> find(long id);
 
-    ResponseTemplate<MeetingResponse> update(Long id, MeetingRequest request);
+    ResponseTemplate<MeetingResponse> update(Long id, Map<String, Object> fields);
 
     boolean delete(final Long id);
 

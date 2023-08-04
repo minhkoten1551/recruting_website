@@ -73,6 +73,10 @@ public class JobPostServiceImpl implements JobPostService {
 	 */
 	public PaginatedResponseTemplate<List<JobPostResponse>> getJobPosts(int page, int size) {
 		Sort sortByCreatedDate = Sort.by(Sort.Direction.DESC, "createdDate");
+		if (page < 1) {
+			page = 1;
+		}
+
 		Pageable pageable = PageRequest.of(page - 1, size, sortByCreatedDate);
 		Page<JobPost> jobPostPage = jobPostRepository.findAll(pageable);
 
@@ -354,7 +358,7 @@ public class JobPostServiceImpl implements JobPostService {
 			String keyword, String location, String employmentType, Integer salary,
 			String sortBy, String sortDirection, List<String> tags, int page, int size) {
 
-		// Create a specification
+		// Request a specification
 		Specification<JobPost> specification = Specification.where(null);
 
 		// filters if given

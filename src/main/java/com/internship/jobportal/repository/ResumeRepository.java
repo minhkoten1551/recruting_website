@@ -18,6 +18,9 @@ public interface ResumeRepository extends JpaRepository<Resume, Long> {
 		""", nativeQuery = true)
 	Page<Resume> findLatestResumesByCandidateId(Long candidateId, Pageable pageable);
 
-	Page<Resume> findAllByCandidateProfileIdAndDeletedFalseOrderByUpdatedDateDesc(Long candidateId,
+	Page<Resume> findAllByCandidateProfileIdAndDeletedFalse(Long candidateId,
 		Pageable pageable);
+
+	Page<Resume> findAllByCandidateProfileIdAndDeletedFalseAndResumeNameContainingIgnoreCase(
+		Long candidateId, String resumeName, Pageable pageable);
 }

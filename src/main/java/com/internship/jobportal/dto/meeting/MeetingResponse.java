@@ -6,6 +6,7 @@ import com.internship.jobportal.dto.post.OfficeLocationDto;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.Setter;
+import org.elasticsearch.search.profile.aggregation.ProfilingLeafBucketCollector;
 
 @Getter
 @Setter
@@ -13,6 +14,7 @@ import lombok.Setter;
 public class MeetingResponse extends MeetingBase{
     private Long id;
     private OfficeLocationDto officeLocation;
+    private ProfileEmail recruiter;
     private ProfileEmail interviewer;
     private ProfileEmail candidate;
     private ApplicationDto application;

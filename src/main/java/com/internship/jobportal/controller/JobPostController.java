@@ -140,7 +140,7 @@ public class JobPostController {
 			@Parameter(name = "location", description = "Location (City Name) to search for"),
 			@Parameter(name = "employmentType", description = "Employment type to search for"),
 			@Parameter(name = "salary", description = "Salary to search for"),
-			@Parameter(name = "sortBy", description = "Field to sort by (createdDate, expectedSalary)"),
+			@Parameter(name = "sortBy", description = "Field to sort by (createdDate, expectedSalary, startDate, endDate)"),
 			@Parameter(name = "sortOrder", description = "Sort order (ASC or DESC), default is DESC"),
 			@Parameter(name = "tags", description = "List of tags to search for"),
 		},
@@ -166,8 +166,8 @@ public class JobPostController {
 		@RequestParam(required = false) @Positive @Max(1000000) Integer salary,
 		@RequestParam(value = "sortBy", required = false)
 		@Pattern(
-			regexp = "createdDate|expectedSalary",
-			message = "Sort by must be either createdDate or expectedSalary"
+			regexp = "createdDate|expectedSalary|startDate|endDate",
+			message = "Sort by must be either createdDate, expectedSalary, startDate, or endDate"
 		)
 		String sortBy,
 		@RequestParam(value = "sortOrder", required = false)
@@ -184,7 +184,7 @@ public class JobPostController {
 		return ResponseEntity.ok(response);
 	}
 
-	@Operation(summary = "Create a job post", description = "Create a new job post",
+	@Operation(summary = "Request a job post", description = "Request a new job post",
 		responses = {
 			@ApiResponse(responseCode = "201", description = "Successfully created a job post, the data field of the response contains JobPostResponse object",
 				content = @Content(mediaType = "application/json", schema = @Schema(implementation = ResponseTemplate.class))),
