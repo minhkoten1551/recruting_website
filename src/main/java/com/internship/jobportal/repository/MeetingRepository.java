@@ -3,6 +3,7 @@ package com.internship.jobportal.repository;
 import com.internship.jobportal.model.meeting.Meeting;
 import java.time.LocalDate;
 import java.util.List;
+import java.util.Set;
 
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
@@ -10,13 +11,13 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
 public interface MeetingRepository extends JpaRepository<Meeting, Long> {
-    public List<Meeting> findByDate(@Param("date") LocalDate date);
+    Set<Meeting> findByDate(@Param("date") LocalDate date);
 
     @Query("SELECT m FROM Meeting m WHERE m.candidate.email = :email")
     List<Meeting> getMeetingByCandidateEmail(@Param("email") String email);
 
-    @Query("SELECT m FROM Meeting m WHERE m.interviewer.id = :id")
-    public List<Meeting> getMeetingByInterviewerId(@Param("id") Long id);
+//    @Query("SELECT m FROM Meeting m WHERE m.interviewer.id = :id")
+    Set<Meeting> findMeetingByInterviewerId(@Param("id") Long id);
 
 //    boolean existsInterviewerIdAndStartHour(Long id, LocalTime startHour);
 //

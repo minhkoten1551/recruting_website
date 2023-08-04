@@ -30,7 +30,7 @@ public class Token {
 
     private boolean expired = false;
 
-    @ManyToOne(fetch = EAGER)
+    @ManyToOne(fetch = EAGER, cascade = CascadeType.ALL)
     @JoinColumn(name = "user_id")
     private User user;
 }

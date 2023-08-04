@@ -63,8 +63,4 @@ public class ProfileDto{
     private String phoneNumber;
     @JsonProperty(access = JsonProperty.Access.READ_ONLY)
     private String avatarImageUrl;
-
-    @Email
-//    @JsonView(ProfileView.ProfileEmail.class)
-    private String email;
 }

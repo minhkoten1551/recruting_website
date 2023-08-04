@@ -14,5 +14,5 @@ import lombok.Setter;
 @AllArgsConstructor
 public class QuestionSheet {
     private Long meetingId;
-    private List<QuestionDto> questions;
+    private List<MeetingQuestionDto> questions;
 }

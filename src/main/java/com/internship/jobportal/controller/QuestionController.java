@@ -23,7 +23,14 @@ import org.springframework.web.bind.annotation.*;
 @RequiredArgsConstructor
 public class QuestionController {
     private final QuestionService questionService;
-
+    @Operation(
+            summary = "Get all questions stored in the system",
+            description = "Used this instance to inspect all queestions"
+    )
+    @ApiResponse(
+            responseCode = "200",
+            description = "Successfully retrieved"
+    )
     @GetMapping
     public ResponseEntity<PaginatedResponseTemplate<List<QuestionDto>>> getAllQuestions(
             @RequestParam(defaultValue = "1") @Range(min=1, max=100)Integer page,
@@ -33,18 +40,17 @@ public class QuestionController {
         return ResponseEntity.ok(questionService.getAllQuestions(pageFormat));
     }
     @Operation(
-            summary = "Find question by id",
-            description = "Use this endpoint for interviewer/recruiter/admin to get a question by id."
+            summary = "Get questions by Id",
+            description = "Use this endpoint to get questions by its id"
     )
     @ApiResponse(
-            responseCode = "201",
-            description = "Successfully get question by id"
+            responseCode = "200",
+            description = "Successfully retrieved"
     )
     @GetMapping("/{id:[\\d]+}")
     public ResponseEntity<ResponseTemplate<QuestionDto>> getQuestionById(@PathVariable Long id) {
         return ResponseEntity.ok(questionService.getQuestionById(id));
     }
-
 
     @PostMapping
     public ResponseEntity<ResponseTemplate<QuestionDto>> createQuestion(
@@ -59,8 +65,8 @@ public class QuestionController {
             description = "Use this endpoint for interviewer/recruiter/admin to update created questions"
     )
     @ApiResponse(
-            responseCode = "201",
-            description = "Successfully update question"
+            responseCode = "200",
+            description = "Updated successfully"
     )
     @PatchMapping("/{id:[\\d]+}")
     public ResponseEntity<ResponseTemplate<QuestionDto>> updateQuestion(
@@ -75,8 +81,8 @@ public class QuestionController {
             description = "Use this endpoint for interviewer/recruiter/admin to delete existed questions"
     )
     @ApiResponse(
-            responseCode = "201",
-            description = "Successfully delete question"
+            responseCode = "200",
+            description = "Deleted Successfully"
     )
     @DeleteMapping("/{id:[\\d]+}")
     public ResponseEntity<ResponseTemplate<String>> deleteQuestion(@PathVariable Long id) {

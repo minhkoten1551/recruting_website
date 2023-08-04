@@ -44,7 +44,6 @@ public class AccountController {
 	private final AuthenticationService authService;
 	private final AccountService accountService;
 	private final ApplicationService applicationService;
-	private final UserService userService;
 
 	@PostMapping
 	public ResponseEntity<ResponseTemplate<AuthenticationResponse>> createInternalAcc(
@@ -85,7 +84,7 @@ public class AccountController {
 		return ResponseEntity.ok(result);
 	}
 
-	@DeleteMapping("/{id}")
+	@DeleteMapping("/{id:[\\d]+}")
 	public ResponseEntity<ResponseTemplate<String>> deleteAccount(@PathVariable("id") Long id) {
 		accountService.deleteAccount(id);
 		return ResponseEntity.ok(ResponseTemplate.<String>builder()
@@ -96,7 +95,10 @@ public class AccountController {
 
     @Operation(
         summary = "Retrieve account list by role",
-        description = "Use this endpoint for admin to find account information by role"
+        description = """
+						- Use this endpoint for admin to find account information by role
+						- AccountType is one of the following values [interviewers, admins, candidates, recruiters]
+						"""
     )
     @ApiResponse(
         responseCode = "201",
@@ -113,9 +115,18 @@ public class AccountController {
         List<ProfileDto> interviewers = accountService.getAccountsByType(accountType.toUpperCase(), pageFormat);
         return ResponseEntity.ok(interviewers);
     }
-
-	//    accounts/1/applications
-	@GetMapping("/{candidateId}/applications")
+	@Operation(
+			summary = "Retrieve applications of a candidate by explicitly specifying the his/her account id",
+			description = """
+						- Use this endpoint for admin to find account information by role
+						- AccountType is one of the following values [interviewers, admins, candidates, recruiters]
+						"""
+	)
+	@ApiResponse(
+			responseCode = "201",
+			description = "Retrieved Successfully"
+	)
+	@GetMapping("/{candidateId:[\\d]+}/applications")
 	public ResponseEntity<PaginatedResponseTemplate<List<ApplicationResponse>>> getApplications(
 		@PathVariable(name = "candidateId") Long candidateId,
         // Resume title

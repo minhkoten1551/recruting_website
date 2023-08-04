@@ -80,7 +80,6 @@ public class Meeting implements Serializable {
     @Column(nullable = false)
     private MeetingStatus status;
 
-
     @Override
     public int hashCode() {
         return Objects.hash(id, officeLocation, title, date, position,
