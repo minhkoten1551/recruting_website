@@ -17,6 +17,7 @@ import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMock
 import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.context.SpringBootTest.WebEnvironment;
+import org.springframework.http.MediaType;
 import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.context.junit.jupiter.SpringExtension;
 import org.springframework.test.web.servlet.MockMvc;
@@ -25,7 +26,6 @@ import org.springframework.web.context.WebApplicationContext;
 
 @SpringBootTest(webEnvironment = WebEnvironment.RANDOM_PORT)
 @AutoConfigureMockMvc
-@WithMockUser(username = "fonku02", password = "Fonku2410", roles = "ADMIN")
 class JobPostControllerTest {
 
     @Autowired
@@ -55,9 +55,9 @@ class JobPostControllerTest {
         }
     )
     @Test
-    @WithMockUser
+    @WithMockUser(roles = {"ADMIN"})
     void testGetJobPostById() throws Exception {
-        mvc.perform(get("/api/v1/job-posts/{id}", new Object[] {5L}))
+        mvc.perform(get("/api/v1/job-posts/{id}", 5L))
             .andExpect(status().isOk())
             .andExpect(jsonPath("$.data.id").value(5L))
             .andExpect(jsonPath("$.data.employmentType").value("Part-time"))
@@ -67,8 +67,58 @@ class JobPostControllerTest {
     }
 
     @Test
+    @WithMockUser(roles = {"CANDIDATE"})
+    void testGetJobPost() throws Exception {
+        mvc.perform(get("/api/v1/job-posts").contentType(MediaType.APPLICATION_JSON))
+            .andExpect(status().isOk());
+    }
+
+    @Test
+    @WithMockUser(roles = {"CANDIDATE"})
     void testFilterPost() throws Exception {
-        mvc.perform(get("/api/v1/filter"))
+        mvc.perform(get("/api/v1/job-posts/filter?minSalary=10&?maxsalary=1000")
+                .contentType(MediaType.APPLICATION_JSON))
+            .andExpect(status().isOk());
+    }
+
+    /*---- Search Job Posts tests ----*/
+
+    @Test
+    @WithMockUser(roles = {"CANDIDATE"})
+    void testSearchJobPostsWithoutCriteria() throws Exception {
+        mvc.perform(get("/api/v1/job-posts/search").contentType(MediaType.APPLICATION_JSON))
+            .andExpect(status().isOk());
+    }
+
+    @Test
+    @WithMockUser(roles = {"CANDIDATE"})
+    void testSearchJobPostsByKeyword() throws Exception {
+        mvc.perform(get("/api/v1/job-posts/search?keyword=developer")
+                .contentType(MediaType.APPLICATION_JSON))
+            .andExpect(status().isOk());
+    }
+
+    @Test
+    @WithMockUser(roles = {"CANDIDATE"})
+    void testSearchJobPostsByLocation() throws Exception {
+        mvc.perform(get("/api/v1/job-posts/search?location=city 1")
+                .contentType(MediaType.APPLICATION_JSON))
+            .andExpect(status().isOk());
+    }
+
+    @Test
+    @WithMockUser(roles = {"CANDIDATE"})
+    void testSearchJobPostsByEmploymentType() throws Exception {
+        mvc.perform(get("/api/v1/job-posts/search?employmentType=full-time")
+                .contentType(MediaType.APPLICATION_JSON))
+            .andExpect(status().isOk());
+    }
+
+    @Test
+    @WithMockUser(roles = {"CANDIDATE"})
+    void testSearchJobPostsBySalary() throws Exception {
+        mvc.perform(get("/api/v1/job-posts/search?salary=10000")
+                .contentType(MediaType.APPLICATION_JSON))
             .andExpect(status().isOk());
     }
 }

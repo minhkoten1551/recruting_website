@@ -30,13 +30,7 @@ import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.context.SpringBootTest.WebEnvironment;
 import org.springframework.boot.test.web.client.TestRestTemplate;
-import org.springframework.http.HttpEntity;
-import org.springframework.http.HttpHeaders;
-import org.springframework.http.HttpStatus;
-import org.springframework.http.ResponseEntity;
-import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
-import org.springframework.security.core.Authentication;
-import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.http.MediaType;
 import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.context.junit.jupiter.SpringExtension;
 import org.springframework.test.web.servlet.MockMvc;
@@ -46,20 +40,19 @@ import org.springframework.web.context.WebApplicationContext;
 
 @SpringBootTest(webEnvironment = WebEnvironment.RANDOM_PORT)
 @AutoConfigureMockMvc
-@WithMockUser(username = "fonku02", password = "Fonku2410", roles = "ADMIN")
 class TagControllerTest {
 
     @Autowired
     private MockMvc mockMvc;
 
     @Autowired
+    private WebApplicationContext webApplicationContext;
+
+    @Autowired
     private TagService tagService;
 
     @Autowired
     private TestRestTemplate template;
-
-    @Autowired
-    private WebApplicationContext webApplicationContext;
 
 //    @BeforeEach
 //    private void setup() {
@@ -82,7 +75,7 @@ class TagControllerTest {
         }
     )
     @Test
-    @WithMockUser
+    @WithMockUser(roles = {"RECRUITER"})
     void testGetTagById() throws Exception {
 //        ResponseEntity<TagDto> response = template.getForEntity("/api/v1/tags/3", TagDto.class);
 //        assertEquals(HttpStatus.OK, response.getStatusCode());
@@ -94,5 +87,21 @@ class TagControllerTest {
             .andExpect(status().isOk())
             .andExpect(jsonPath("$.data.id").value(3L))
             .andExpect(jsonPath("$.data.name").value("JavaScript"));
+    }
+
+    @Test
+    @WithMockUser(roles = {"RECRUITER"})
+    void testGetTags() throws Exception {
+        mockMvc.perform(get("/api/v1/tags")
+                .contentType(MediaType.APPLICATION_JSON))
+            .andExpect(status().isOk());
+    }
+
+    @Test
+    @WithMockUser(roles = {"RECRUITER"})
+    void testGetTagsByKeyword() throws Exception {
+        mockMvc.perform(get("/api/v1/tags?keyword=Python")
+                .contentType(MediaType.APPLICATION_JSON))
+            .andExpect(status().isOk());
     }
 }
