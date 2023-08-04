@@ -2,6 +2,7 @@ package com.internship.jobportal.repository;
 
 import com.internship.jobportal.model.meeting.Meeting;
 import java.time.LocalDate;
+import java.time.LocalTime;
 import java.util.List;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
@@ -23,4 +24,8 @@ public interface MeetingRepository extends JpaRepository<Meeting, Long> {
 
     @Query("SELECT m FROM Meeting m WHERE m.interviewer.id = :id")
     public List<Meeting> getMeetingByInterviewerId(@Param("id") Long id);
+
+    boolean existsInterviewerIdAndStartHour(Long id, LocalTime startHour);
+
+    boolean existsCandidateIdAndStartHour(Long id, LocalTime startHour);
 }

@@ -51,14 +51,11 @@ public class MeetingController {
     @ApiResponse(
             responseCode = "400",
             description = """
-            - Date must not be null
             - Date must be a future date
-            - StartHour must not be null
-            - EndHour must not be null
-            - CandidateName must not be blank
-            - Position must not be blank
-            - InterviewerName must not be blank
-            - Status is not either "Scheduled", "Completed" or "Canceled"
+            - User with id is not a candidate
+            - User with id is not an interviewer
+            - Type is not either "OFFLINE", "ONLINE"
+            - Status is not either "SCHEDULED", "ON_MEETING", "COMPLETED" or "CANCELED"
             """
     )
     @PostMapping

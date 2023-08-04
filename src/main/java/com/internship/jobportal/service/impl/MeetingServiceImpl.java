@@ -4,10 +4,12 @@ import com.internship.jobportal.dto.ResponseTemplate;
 import com.internship.jobportal.dto.meeting.MeetingQuestionDTO;
 import com.internship.jobportal.dto.meeting.MeetingRequest;
 import com.internship.jobportal.dto.meeting.MeetingResponse;
+import com.internship.jobportal.exception.DuplicateResourceException;
 import com.internship.jobportal.exception.ExistingException;
 import com.internship.jobportal.exception.ResourceNotFoundException;
 import com.internship.jobportal.mapper.MeetingMapper;
 import com.internship.jobportal.model.User;
+import com.internship.jobportal.model.auth.Role;
 import com.internship.jobportal.model.contanst.ApplicationStatus;
 import com.internship.jobportal.model.contanst.InterviewType;
 import com.internship.jobportal.model.contanst.MeetingStatus;
@@ -18,6 +20,7 @@ import com.internship.jobportal.model.meeting.Question;
 import com.internship.jobportal.model.post.OfficeLocation;
 import com.internship.jobportal.repository.*;
 import com.internship.jobportal.repository.OfficeLocationRepository;
+import com.internship.jobportal.repository.auth.RoleRepository;
 import com.internship.jobportal.repository.auth.UserRepository;
 import com.internship.jobportal.service.MeetingService;
 import jakarta.mail.internet.MimeMessage;
@@ -92,6 +95,22 @@ public class MeetingServiceImpl implements MeetingService {
                 .orElseThrow(() -> new ResourceNotFoundException("User with id=" + request.getInterviewerId() + " not found"));
 //        Map<String, Optional<User>> participants = new HashMap<>();
 //        participants.put("RECRUITER", userRepository.findUserByIdAndRolesContaining(request.getAssignedById(), Set< Role >("RECRUITER")))
+
+        // Check for user's role
+        if(!candidate.getRoles().toString().equals("CANDIDATE")){
+            throw new ResourceNotFoundException("User with id=" + request.getCandidateId() + " is not a candidate");
+        } else if(!interviewer.getRoles().toString().equals("INTERVIEWER")){
+            throw new ResourceNotFoundException("User with id=" + request.getInterviewerId() + " is not an interviewer");
+        }
+
+        // Check for existing meeting
+        if(meetingRepository.existsInterviewerIdAndStartHour(interviewer.getId(), request.getStartHour())){
+            throw new DuplicateResourceException("This interviewer already have meeting in this hour");
+        }
+        if(meetingRepository.existsCandidateIdAndStartHour(candidate.getId(), request.getStartHour())){
+            throw new DuplicateResourceException("This candidate already have meeting in this hour");
+        }
+
         Meeting meeting = meetingMapper.toMeetingEntity(request);
 
         Authentication auth = SecurityContextHolder.getContext().getAuthentication();
