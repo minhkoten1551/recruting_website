@@ -51,7 +51,11 @@ public class ResumeController {
 	}
 
 	@Operation(summary = "Get resume by ID", description = "Retrieve a resume by its ID, the data field of the response contains ResumeDto object",
-		parameters = @Parameter(name = "id", description = "ID of the resume to be retrieved", required = true),
+
+		parameters = {
+			@Parameter(name = "id", description = "ID of the resume to be retrieved", required = true),
+
+		},
 		responses = {
 			@ApiResponse(responseCode = "200", description = "Resume retrieved",
 				content = @Content(mediaType = "application/json", schema = @Schema(implementation = ResumeDto.class))),
@@ -85,7 +89,11 @@ public class ResumeController {
 //	}
 
 	@Operation(summary = "Get all resumes of a candidate", description = "Retrieve a list of resumes of a candidate",
-		parameters = @Parameter(name = "candidateId", description = "ID of the candidate whose resumes are to be retrieved", required = true),
+		parameters = {
+			@Parameter(name = "name", description = "Name of the resume to be retrieved"),
+			@Parameter(name = "page", description = "Page number of the resumes to be retrieved"),
+			@Parameter(name = "size", description = "Number of resumes to be retrieved in a page")
+		},
 		responses = {
 			@ApiResponse(responseCode = "200", description = "Successfully retrieved resumes of a candidate, the data field of the response contains a list ResumeDto object", content = {
 				@Content(mediaType = "application/json", schema = @Schema(implementation = PaginatedResponseTemplate.class)),
@@ -95,7 +103,7 @@ public class ResumeController {
 	@PreAuthorize("hasRole('CANDIDATE')")
 	@GetMapping
 	public ResponseEntity<PaginatedResponseTemplate<List<ResumeDto>>> getAllResumesOfUser(
-		@RequestParam(name = "name") String resumeName,
+		@RequestParam(name = "name", required = false) String resumeName,
 		@RequestParam(defaultValue = "1") @Range(min = 1, max = 10) int page,
 		@RequestParam(defaultValue = "10") @Range(min = 1, max = 50) int size,
 		@AuthenticationPrincipal UserDetails userDetails
@@ -135,8 +143,9 @@ public class ResumeController {
 		if (file.isEmpty() || resumeName.isEmpty()) {
 			throw new IllegalArgumentException("File and resume name cannot be empty");
 		}
-		ResponseTemplate<ResumeDto> savedResume = resumeService.saveResume(file, resumeName,
-			(User) userDetails);
+		ResponseTemplate<ResumeDto> savedResume = resumeService.saveResume(
+			file, resumeName,(User) userDetails
+		);
 		return ResponseEntity.status(HttpStatus.CREATED).body(savedResume);
 	}
 
