@@ -1,8 +1,7 @@
 package com.internship.jobportal.config;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.google.api.Http;
-import com.internship.jobportal.dto.ResponseTemplate;
+import com.internship.jobportal.dto.template.ResponseTemplate;
 import com.internship.jobportal.exception.ErrorDetail;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
@@ -22,7 +21,6 @@ import org.springframework.security.config.annotation.web.configuration.EnableWe
 import org.springframework.security.config.annotation.web.configurers.AbstractHttpConfigurer;
 import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.core.context.SecurityContextHolder;
-import org.springframework.security.web.AuthenticationEntryPoint;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.access.AccessDeniedHandler;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;

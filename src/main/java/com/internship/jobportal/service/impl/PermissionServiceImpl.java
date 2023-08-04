@@ -1,6 +1,6 @@
 package com.internship.jobportal.service.impl;
 
-import com.internship.jobportal.dto.PermissionDto;
+import com.internship.jobportal.dto.auth.PermissionDto;
 import com.internship.jobportal.mapper.PermissionMapper;
 import com.internship.jobportal.model.auth.Permission;
 import com.internship.jobportal.repository.auth.PermissionRepository;

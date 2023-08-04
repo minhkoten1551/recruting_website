@@ -36,45 +36,31 @@ public class JwtServiceImpl implements JwtService {
     private final UserRepository userRepository;
     private final TokenRepository tokenRepository;
 
-    // Retrieve username from token
+    @Override
     public String extractUsername(String token) {
         return extractClaim(token, Claims::getSubject);
     }
-
-    // Extract a certain claim --- Generic function
+    @Override
     public <T> T extractClaim(String token, Function<Claims, T> claimResolver){
         final Claims claims = extractAllClaims(token);
         return claimResolver.apply(claims);
     }
 
-    private Claims extractAllClaims(String token) {
-        return Jwts
-                .parserBuilder()
-                .setSigningKey(getSignInKey()) // Sign in key is the private key used to sign the token
-                .build()
-                .parseClaimsJws(token)
-                .getBody();
-    }
-
-    private Key getSignInKey() {
-        byte[] keyBytes = Decoders.BASE64.decode(SECRET_KEY);
-        return Keys.hmacShaKeyFor(keyBytes);
-    }
-
-    // Generate new token without extraClaims
-    public String generateToken(UserDetails userDetails) {
+    @Override
+    public String generateAccessToken(UserDetails userDetails) {
         return generateToken(userDetails, jwtExpiration);
     }
 
+    @Override
     public String generateRefreshToken(UserDetails userDetails) {
         return generateToken(userDetails, refreshExpiration);
     }
-
+    @Override
     public String generateToken(UserDetails userDetails, Long expiration) {
         return generateToken(new HashMap<String, Object>(), userDetails, expiration);
     }
 
-    // Generate new token with extraClaims
+    @Override
     public String generateToken(
             Map<String, Object> extraClaims,
             UserDetails userDetails,
@@ -89,14 +75,7 @@ public class JwtServiceImpl implements JwtService {
                 .signWith(getSignInKey(), SignatureAlgorithm.HS256)
                 .compact();
     }
-
-    /**
-     * Validity check for a token
-     *
-     * @param userDetails user to be authenticated
-     * @param token JWT to prove the user
-     * @return if the user credentials are valid (email matched), the token has not expired, and the token also is not
-     */
+    @Override
     public boolean isTokenValid(UserDetails userDetails, String token) {
         final String username = extractUsername(token);
         User user = userRepository.findByEmailOrUsername(username, username)
@@ -104,7 +83,19 @@ public class JwtServiceImpl implements JwtService {
         return (user.getUsername().equals(userDetails.getUsername()))
                 && !isExpiredToken(token);
     }
-
+//******************* Utility methods ********************
+    private Key getSignInKey() {
+        byte[] keyBytes = Decoders.BASE64.decode(SECRET_KEY);
+        return Keys.hmacShaKeyFor(keyBytes);
+    }
+    private Claims extractAllClaims(String token) {
+        return Jwts
+                .parserBuilder()
+                .setSigningKey(getSignInKey()) // Sign in key is the private key used to sign the token
+                .build()
+                .parseClaimsJws(token)
+                .getBody();
+    }
     private boolean isExpiredToken(String token) {
         if(extractExpiration(token).before(new Date())){
             Token savedToken = tokenRepository.findByToken(token)

@@ -1,7 +1,7 @@
 package com.internship.jobportal.controller;
 
-import com.internship.jobportal.dto.PaginatedResponseTemplate;
-import com.internship.jobportal.dto.ResponseTemplate;
+import com.internship.jobportal.dto.template.PaginatedResponseTemplate;
+import com.internship.jobportal.dto.template.ResponseTemplate;
 import com.internship.jobportal.dto.post.ApplicationRequest;
 import com.internship.jobportal.dto.post.ApplicationResponse;
 import com.internship.jobportal.dto.post.ApplicationStatusRequest;
@@ -25,6 +25,8 @@ import java.util.List;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
@@ -60,7 +62,7 @@ public class ApplicationController {
 					@Content(mediaType = "application/json", schema = @Schema(implementation = PaginatedResponseTemplate.class)),
 				})
 		})
-	@GetMapping()
+	@GetMapping
 	public ResponseEntity<PaginatedResponseTemplate<List<ApplicationResponse>>> getApplications(
 		// application status
 		@RequestParam(required = false)
@@ -68,12 +70,15 @@ public class ApplicationController {
 		String status,
 		// pagination
 		@RequestParam(defaultValue = "1") @Min(1) @Max(1000) int page,
-		@RequestParam(defaultValue = "10") @Min(1) @Max(100) int size
+		@RequestParam(defaultValue = "10") @Min(1) @Max(100) int size,
+		@AuthenticationPrincipal UserDetails userDetails
 	) {
+		if (userDetails.getAuthorities().contains("ADMIN")) {
+
+		}
 		return ResponseEntity.ok(applicationService.getApplications(status, page, size));
 	}
 
-	@GetMapping("/{id}")
 	@Operation(summary = "Get application by id", description = "Get application by id",
 		responses = {
 			@ApiResponse(responseCode = "200", description = "Successfully retrieved application by id, the data field of the response contains a ApplicationResponse object",
@@ -83,6 +88,7 @@ public class ApplicationController {
 			@ApiResponse(responseCode = "404", description = "Application not found",
 				content = @Content(mediaType = "application/json", schema = @Schema(implementation = ErrorDetail.class)))
 		})
+	@GetMapping("/{id}")
 	public ResponseEntity<ResponseTemplate<ApplicationResponse>> getApplicationById(
 		@Parameter(description = "Id of the application to be obtained.", required = true)
 		@PathVariable("id") Long id

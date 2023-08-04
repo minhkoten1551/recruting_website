@@ -4,6 +4,7 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 import com.internship.jobportal.model.auth.Role;
 import com.internship.jobportal.model.auth.Token;
 import com.internship.jobportal.model.contanst.Gender;
+import com.internship.jobportal.model.meeting.Meeting;
 import com.internship.jobportal.model.post.JobPost;
 import jakarta.persistence.*;
 import lombok.*;
@@ -94,6 +95,15 @@ public class  User implements UserDetails {
     )
     private Set<Role> roles;
 
+    // Involved meetings
+    @OneToMany(mappedBy = "candidate")
+    private Set<Meeting> meetingAsCandidate = new HashSet<>();
+
+    @OneToMany(mappedBy = "interviewer")
+    private Set<Meeting> meetingAsInterviewer = new HashSet<>();
+
+    @OneToMany(mappedBy = "recruiter")
+    private Set<Meeting> meetingsAsRecruiter = new HashSet<>();
     // UserDetails implementations--------------------------------------------------------------
     @Override
     public Collection<? extends GrantedAuthority> getAuthorities() {
@@ -138,4 +148,9 @@ public class  User implements UserDetails {
         return String.format("User [id = %s, username = %s]", id, username);
     }
 
+//    @PreRemove
+//    public void clearDependencies(){
+//        // clear tokens and roles of the account
+//
+//    }
 }

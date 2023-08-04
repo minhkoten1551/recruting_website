@@ -4,9 +4,9 @@ import static com.internship.jobportal.utils.FileFormatValidator.isSupportedResu
 import static com.internship.jobportal.utils.UniqueFileNameGenerator.generateUniqueFileName;
 import static com.internship.jobportal.utils.UniqueFileNameGenerator.getFileExtension;
 
-import com.internship.jobportal.dto.ResponseTemplate;
-import com.internship.jobportal.dto.candidate.ResumeDto;
-import com.internship.jobportal.dto.PaginatedResponseTemplate;
+import com.internship.jobportal.dto.template.ResponseTemplate;
+import com.internship.jobportal.dto.resume.ResumeDto;
+import com.internship.jobportal.dto.template.PaginatedResponseTemplate;
 import com.internship.jobportal.exception.FileFormatException;
 import com.internship.jobportal.exception.FileSizeLimitExceededException;
 import com.internship.jobportal.exception.ResourceNotFoundException;
@@ -18,9 +18,7 @@ import com.internship.jobportal.repository.ResumeRepository;
 import com.internship.jobportal.service.FirebaseService;
 import com.internship.jobportal.service.ResumeService;
 import java.time.LocalDateTime;
-import java.util.HashMap;
 import java.util.List;
-import java.util.Map;
 import java.util.Optional;
 import java.util.stream.Collectors;
 
@@ -32,8 +30,6 @@ import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.http.HttpStatus;
-import org.springframework.security.core.Authentication;
-import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 

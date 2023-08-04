@@ -1,9 +1,9 @@
 package com.internship.jobportal.service.impl;
 
-import com.internship.jobportal.dto.PaginatedResponseTemplate;
+import com.internship.jobportal.dto.template.PaginatedResponseTemplate;
 import com.internship.jobportal.dto.profile.ProfileDto;
-import com.internship.jobportal.dto.ResponseTemplate;
-import com.internship.jobportal.dto.candidate.ResumeDto;
+import com.internship.jobportal.dto.template.ResponseTemplate;
+import com.internship.jobportal.dto.resume.ResumeDto;
 import com.internship.jobportal.dto.post.ApplicationRequest;
 import com.internship.jobportal.dto.post.ApplicationResponse;
 import com.internship.jobportal.dto.post.ApplicationStatusRequest;

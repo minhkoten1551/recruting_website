@@ -1,7 +1,7 @@
 package com.internship.jobportal.service;
 
-import com.internship.jobportal.dto.PaginatedResponseTemplate;
-import com.internship.jobportal.dto.ResponseTemplate;
+import com.internship.jobportal.dto.template.PaginatedResponseTemplate;
+import com.internship.jobportal.dto.template.ResponseTemplate;
 import com.internship.jobportal.dto.TagDto;
 
 import java.util.List;

@@ -1,31 +1,25 @@
 package com.internship.jobportal.controller;
 
 import com.internship.jobportal.dto.AccountDto;
-import com.internship.jobportal.dto.PaginatedResponseTemplate;
 import com.internship.jobportal.dto.profile.ProfileDto;
-import com.internship.jobportal.dto.ResponseTemplate;
+import com.internship.jobportal.dto.template.ResponseTemplate;
 import com.internship.jobportal.dto.auth.AuthenticationResponse;
 import com.internship.jobportal.dto.auth.RegisterRequest;
-import com.internship.jobportal.model.User;
 import com.internship.jobportal.service.AccountService;
 import com.internship.jobportal.service.AuthenticationService;
-import com.internship.jobportal.service.UserService;
 import io.swagger.v3.oas.annotations.Operation;
-import io.swagger.v3.oas.annotations.Parameter;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
-import jakarta.websocket.server.PathParam;
 import lombok.RequiredArgsConstructor;
 import org.hibernate.validator.constraints.Range;
 import org.springframework.data.domain.PageRequest;
-import org.springframework.data.domain.Slice;
 import org.springframework.data.domain.Sort;
-import org.springframework.data.repository.query.Param;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
-import javax.naming.Name;
 import java.util.List;
 
 @RestController
@@ -35,10 +29,10 @@ import java.util.List;
         description = "Admin can use this endpoints to carry out any CRUD operations involving accounts in the system."
 )
 @RequiredArgsConstructor
+@Validated
 public class AccountController {
     private final AuthenticationService authService;
     private final AccountService accountService;
-    private final UserService userService;
 
     @PostMapping
     public ResponseEntity<ResponseTemplate<AuthenticationResponse>> createInternalAcc(
@@ -48,23 +42,14 @@ public class AccountController {
                 .body(authService.register(request, true));
     }
 
-    @Operation(summary = "Get all accounts",
-    parameters = {
-        @Parameter(name = "username", description = "Username of the account"),
-        @Parameter(name = "role", description = "Role of the account (ADMIN, RECRUITER, INTERVIEWER, CANDIDATE)"),
-        @Parameter(name = "page", description = "Page number"),
-        @Parameter(name = "size", description = "Number of items per page")
-    })
     @GetMapping
-    public ResponseEntity<PaginatedResponseTemplate<List<AccountDto>>> getAccounts(
-            @RequestParam(name = "username", required = false) String username,
-            @RequestParam(name = "role", required = false) String role,
-            @RequestParam(defaultValue = "1") @Range(min=1, max=1000) int page,
+    public ResponseEntity<List<AccountDto>> getAccounts(
+            @RequestParam(defaultValue = "1") @Range(min=1, max=10) int page,
             @RequestParam(defaultValue = "10")@Range(min=1, max=50) int size
     ) {
         var pageFormat = PageRequest.of(page - 1, size);
-        PaginatedResponseTemplate<List<AccountDto>> response = accountService.getAccounts(username, role, pageFormat);
-        return ResponseEntity.ok(response);
+        List<AccountDto> accounts = accountService.getAccounts(pageFormat);
+        return ResponseEntity.ok(accounts);
     }
 
     @GetMapping("/{id:[\\d]+}")
@@ -87,6 +72,14 @@ public class AccountController {
                 .build());
     }
 
+    @Operation(
+        summary = "Retrieve account list by role",
+        description = "Use this endpoint for admin to find account information by role"
+    )
+    @ApiResponse(
+        responseCode = "201",
+        description = "Retrieved Successfully"
+    )
     @GetMapping("/{accountType:interviewers|admins|candidates|recruiters}")
     public ResponseEntity<List<ProfileDto>> getAccountsByType(
             @PathVariable String accountType,

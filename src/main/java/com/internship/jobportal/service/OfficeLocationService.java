@@ -1,11 +1,10 @@
 package com.internship.jobportal.service;
 
-import com.internship.jobportal.dto.PaginatedResponseTemplate;
-import com.internship.jobportal.dto.ResponseTemplate;
+import com.internship.jobportal.dto.template.PaginatedResponseTemplate;
+import com.internship.jobportal.dto.template.ResponseTemplate;
 import com.internship.jobportal.dto.post.OfficeLocationDto;
-import com.internship.jobportal.model.post.OfficeLocation;
+
 import java.util.List;
-import org.springframework.stereotype.Service;
 
 public interface OfficeLocationService {
 

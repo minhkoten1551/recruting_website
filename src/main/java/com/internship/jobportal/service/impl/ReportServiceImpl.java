@@ -1,6 +1,6 @@
 package com.internship.jobportal.service.impl;
 
-import com.internship.jobportal.dto.ResponseTemplate;
+import com.internship.jobportal.dto.template.ResponseTemplate;
 import com.internship.jobportal.dto.report.ReportDto;
 import com.internship.jobportal.model.contanst.ApplicationStatus;
 import com.internship.jobportal.model.cv.Application;
@@ -172,7 +172,8 @@ public class ReportServiceImpl implements ReportService {
 	 */
 	private Map<ApplicationStatus, Integer> calculateApplicationStatusForMonth(
 		LocalDate monthDate) {
-		LocalDateTime startOfMonth = monthDate.atStartOfDay();
+		LocalDateTime startOfMonth = monthDate.with(TemporalAdjusters.firstDayOfMonth())
+			.atTime(0, 0, 0);
 		LocalDateTime endOfMonth = monthDate.with(TemporalAdjusters.lastDayOfMonth())
 			.atTime(23, 59, 59);
 

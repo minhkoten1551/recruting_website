@@ -1,14 +1,13 @@
 package com.internship.jobportal.service;
 
 
-import com.internship.jobportal.dto.PaginatedResponseTemplate;
-import com.internship.jobportal.dto.ResponseTemplate;
+import com.internship.jobportal.dto.template.PaginatedResponseTemplate;
+import com.internship.jobportal.dto.template.ResponseTemplate;
 import com.internship.jobportal.dto.post.ApplicationRequest;
 import com.internship.jobportal.dto.post.ApplicationResponse;
-import com.internship.jobportal.dto.post.ApplicationDto;
 import com.internship.jobportal.dto.post.ApplicationStatusRequest;
 import com.internship.jobportal.dto.post.ApplicationStatusResponse;
-import com.internship.jobportal.model.contanst.ApplicationStatus;
+
 import java.util.List;
 import org.springframework.stereotype.Service;
 

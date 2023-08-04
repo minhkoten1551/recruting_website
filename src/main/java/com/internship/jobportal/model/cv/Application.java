@@ -4,8 +4,6 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 import com.internship.jobportal.model.User;
 import com.internship.jobportal.model.candidate.Resume;
 
-import com.internship.jobportal.dto.candidate.ResumeDto;
-import com.internship.jobportal.dto.post.JobPostResponse;
 import com.internship.jobportal.model.contanst.ApplicationStatus;
 import jakarta.persistence.*;
 import com.internship.jobportal.model.post.JobPost;

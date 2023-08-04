@@ -1,14 +1,11 @@
 package com.internship.jobportal.controller;
 
-import com.fasterxml.jackson.annotation.JsonFormat;
-import com.internship.jobportal.dto.ParamDto;
-import com.internship.jobportal.dto.ResponseTemplate;
+import com.internship.jobportal.dto.template.ResponseTemplate;
 import com.internship.jobportal.dto.post.JobPostRequest;
 import com.internship.jobportal.dto.post.JobPostResponse;
-import com.internship.jobportal.dto.PaginatedResponseTemplate;
+import com.internship.jobportal.dto.template.PaginatedResponseTemplate;
 import com.internship.jobportal.exception.ErrorDetail;
 import com.internship.jobportal.exception.IllegalArgumentException;
-import com.internship.jobportal.model.post.JobPost;
 import com.internship.jobportal.service.JobPostService;
 
 import io.swagger.v3.oas.annotations.Operation;
@@ -20,9 +17,6 @@ import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import io.swagger.v3.oas.annotations.tags.Tags;
 
-import java.time.LocalDate;
-import java.time.LocalDateTime;
-import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 
 import jakarta.validation.Valid;

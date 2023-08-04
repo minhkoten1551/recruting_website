@@ -1,6 +1,6 @@
 package com.internship.jobportal.mapper;
 
-import com.internship.jobportal.dto.PermissionDto;
+import com.internship.jobportal.dto.auth.PermissionDto;
 import com.internship.jobportal.model.auth.Permission;
 import com.internship.jobportal.model.contanst.Action;
 import org.mapstruct.Mapper;

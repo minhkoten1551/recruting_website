@@ -1,19 +1,18 @@
-package com.internship.jobportal.dto.meeting;
+package com.internship.jobportal.dto.question;
 
 import java.util.List;
+
+import com.internship.jobportal.dto.question.QuestionDto;
 import lombok.AllArgsConstructor;
-import lombok.Builder;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
 @Getter
 @Setter
-//@Data
 @NoArgsConstructor
 @AllArgsConstructor
-@Builder
-public class QuestionMeetingResponse {
+public class QuestionSheet {
     private Long meetingId;
-    private List<ShortQuestionResponse> listquestion;
+    private List<QuestionDto> questions;
 }

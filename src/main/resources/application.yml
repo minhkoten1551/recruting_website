@@ -35,12 +35,10 @@ spring:
     database: postgresql
     database-platform: org.hibernate.dialect.PostgreSQLDialect
   jackson:
-    date-format: dd-MM-yyyy HH:mm:ss
     mapper:
       ACCEPT_CASE_INSENSITIVE_PROPERTIES: true
       ACCEPT_CASE_INSENSITIVE_ENUMS: true
-      DEFAULT_VIEW_INCLUSION: true
-
+    default-property-inclusion: non_null
 
 log4j:
   rootLogger: DEBUG, console

@@ -1,7 +1,7 @@
-package com.internship.jobportal.dto.candidate;
+package com.internship.jobportal.dto.resume;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
-import java.time.LocalDate;
+
 import java.time.LocalDateTime;
 import lombok.AllArgsConstructor;
 import lombok.Builder;

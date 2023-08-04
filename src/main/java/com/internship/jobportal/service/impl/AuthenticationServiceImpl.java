@@ -1,7 +1,7 @@
 package com.internship.jobportal.service.impl;
 
 import com.internship.jobportal.dto.profile.ProfileDto;
-import com.internship.jobportal.dto.ResponseTemplate;
+import com.internship.jobportal.dto.template.ResponseTemplate;
 import com.internship.jobportal.dto.auth.AuthenticationRequest;
 import com.internship.jobportal.dto.auth.AuthenticationResponse;
 import com.internship.jobportal.dto.auth.RegisterRequest;
@@ -28,6 +28,7 @@ import org.springframework.security.authentication.UsernamePasswordAuthenticatio
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.web.context.request.WebRequest;
+import com.internship.jobportal.model.auth.Role;
 
 import java.util.List;
 import java.util.Optional;
@@ -51,7 +52,7 @@ public class AuthenticationServiceImpl implements AuthenticationService {
 	public ResponseTemplate<AuthenticationResponse> register(RegisterRequest request,
 		boolean isInternal) {
 		User user = userMapper.toUser(request, roleRepository);
-		if (isInternal && user.getRoles().contains("Candidate")) {
+		if (isInternal && user.getRoles().contains(Role.of("CANDIDATE"))) {
 			throw new InvalidRoleException("Candidate is not an internal account");
 		}
 		user.setPassword(passwordEncoder.encode(user.getPassword()));
@@ -63,7 +64,7 @@ public class AuthenticationServiceImpl implements AuthenticationService {
 		if (userRepository.findByUsername(request.getUsername()).isPresent()) {
 			throw new ExistingException("username", request.getUsername());
 		}
-		var jwtToken = jwtService.generateToken(user);
+		var jwtToken = jwtService.generateAccessToken(user);
 
 		User savedUser = userRepository.save(user);
 		var refreshToken = jwtService.generateRefreshToken(user);
@@ -100,7 +101,7 @@ public class AuthenticationServiceImpl implements AuthenticationService {
 		String usernameOrEmail = request.getEmailOrUsername();
 		var user = userRepository.findByEmailOrUsername(usernameOrEmail, usernameOrEmail)
 			.orElseThrow(() -> new BadCredentialsException("Cannot found the user account"));
-		var jwtToken = jwtService.generateToken(user);
+		var jwtToken = jwtService.generateAccessToken(user);
 		var refreshToken = jwtService.generateRefreshToken(user);
 
 		revokeAllUserTokens(user);
@@ -137,7 +138,7 @@ public class AuthenticationServiceImpl implements AuthenticationService {
 						emailOrUsername)
 					.orElseThrow(() -> new BadCredentialsException("Invalid refresh token"));
 				if (jwtService.isTokenValid(userDetails, refreshToken)) {
-					var accessToken = jwtService.generateToken(userDetails);
+					var accessToken = jwtService.generateAccessToken(userDetails);
 					revokeAllUserTokens(userDetails);
 					saveTokenAndUser(accessToken, userDetails);
 					var authResponse = AuthenticationResponse.builder()

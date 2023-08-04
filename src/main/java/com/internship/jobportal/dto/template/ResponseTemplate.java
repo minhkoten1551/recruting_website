@@ -1,4 +1,4 @@
-package com.internship.jobportal.dto;
+package com.internship.jobportal.dto.template;
 
 import com.fasterxml.jackson.annotation.JsonInclude;
 import lombok.AllArgsConstructor;
