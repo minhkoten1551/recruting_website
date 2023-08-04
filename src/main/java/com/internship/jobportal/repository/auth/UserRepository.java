@@ -1,7 +1,9 @@
 package com.internship.jobportal.repository.auth;
 
 import com.internship.jobportal.model.User;
+import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.jpa.domain.Specification;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
@@ -13,4 +15,5 @@ public interface UserRepository extends JpaRepository<User, Long> {
     Optional<User> findByEmailOrUsername(@Param("email") String email, @Param("username") String username);
     Optional<User> findByUsername(@Param("username") String username);
     List<User> findByRolesName(String roleName, Pageable pageable);
+    Page<User> findAll(Specification<User> specification, Pageable pageable);
 }

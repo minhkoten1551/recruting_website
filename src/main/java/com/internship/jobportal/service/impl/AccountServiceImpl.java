@@ -5,6 +5,7 @@ import static com.internship.jobportal.utils.UniqueFileNameGenerator.getFileExte
 
 import com.internship.jobportal.dto.AccountDto;
 import com.internship.jobportal.dto.profile.ProfileDto;
+import com.internship.jobportal.dto.template.PaginatedResponseTemplate;
 import com.internship.jobportal.exception.FileFormatException;
 import com.internship.jobportal.exception.ResourceNotFoundException;
 import com.internship.jobportal.mapper.UserMapper;
@@ -22,6 +23,8 @@ import org.springframework.context.annotation.Profile;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Slice;
+import org.springframework.data.jpa.domain.Specification;
+import org.springframework.http.HttpStatus;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.stereotype.Service;
 import org.springframework.util.ReflectionUtils;
@@ -43,13 +46,35 @@ public class AccountServiceImpl implements AccountService {
 	private final UserMapper userMapper;
 	private final RoleService roleService;
 
-	// TODO: add pagination and filter for this service
 	@Override
-	public List<AccountDto> getAccounts(Pageable pageable) {
-		return userRepository.findAll(pageable)
-				.stream()
-				.map(userMapper::toUserDto)
-				.toList();
+	public PaginatedResponseTemplate<List<AccountDto>> getAccounts(String username, String role,
+		Pageable pageable) {
+		Specification<User> specification = Specification.where(null);
+		if (username != null && !username.isBlank()) {
+			specification = specification.and((root, query, criteriaBuilder) ->
+				criteriaBuilder.like(criteriaBuilder.lower(root.get("username")),
+					"%%%s%%".formatted(username)));
+		}
+		if (role != null && !role.isBlank()) {
+			specification = specification.and((root, query, criteriaBuilder) ->
+				criteriaBuilder.equal(root.join("roles").get("name"), role.toUpperCase()));
+		}
+
+		Page<User> userPage = userRepository.findAll(specification, pageable);
+
+		List<AccountDto> accountDtoList = userPage.stream()
+			.map(userMapper::toUserDto)
+			.collect(Collectors.toList());
+
+		return PaginatedResponseTemplate.<List<AccountDto>>builder()
+			.code(HttpStatus.OK.value())
+			.message("Get accounts successfully")
+			.pageNumber(pageable.getPageNumber() + 1)
+			.pageSize(pageable.getPageSize())
+			.totalPages(userPage.getTotalPages())
+			.totalElements(userPage.getTotalElements())
+			.data(accountDtoList)
+			.build();
 	}
 	@Override
 	public List<ProfileDto> getAccountsByType(final String type, Pageable pageable) {
