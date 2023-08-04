@@ -8,7 +8,7 @@ import java.time.LocalDateTime;
 @Getter
 @Setter
 @Entity
-@Table(name = "locations")
+@Table(name = "location")
 @NoArgsConstructor
 @AllArgsConstructor
 public class Location {

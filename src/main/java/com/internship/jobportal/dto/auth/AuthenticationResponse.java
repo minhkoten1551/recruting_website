@@ -5,6 +5,7 @@ import com.fasterxml.jackson.annotation.JsonInclude.Include;
 import com.fasterxml.jackson.annotation.JsonUnwrapped;
 import com.internship.jobportal.dto.AccountDto;
 import com.internship.jobportal.dto.profile.ProfileDto;
+import com.internship.jobportal.dto.profile.ProfileEmail;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.*;
 

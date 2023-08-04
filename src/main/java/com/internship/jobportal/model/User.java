@@ -7,9 +7,10 @@ import com.internship.jobportal.model.contanst.Gender;
 import com.internship.jobportal.model.meeting.Meeting;
 import com.internship.jobportal.model.post.JobPost;
 import jakarta.persistence.*;
+import jakarta.persistence.CascadeType;
+import jakarta.persistence.Table;
 import lombok.*;
-import org.hibernate.annotations.CreationTimestamp;
-import org.hibernate.annotations.UpdateTimestamp;
+import org.hibernate.annotations.*;
 import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
@@ -57,7 +58,7 @@ public class  User implements UserDetails {
 
     // Optional fields----------------------------------------------------------------
     @Column(name = "email_notfi_enabled")
-    private boolean emailNotiEnabled = false;
+    private boolean emailNotiEnabled = true;
 
     private String street;
 
@@ -80,7 +81,7 @@ public class  User implements UserDetails {
     private List<JobPost> jobPosts;
 
     // Authentication of the account---------------------------------------------------------
-    @OneToMany(mappedBy = "user")
+    @OneToMany(mappedBy = "user", cascade = CascadeType.ALL)
     private List<Token> tokens = new ArrayList<>();
 
 
@@ -96,13 +97,13 @@ public class  User implements UserDetails {
     private Set<Role> roles;
 
     // Involved meetings
-    @OneToMany(mappedBy = "candidate")
+    @OneToMany(mappedBy = "candidate", fetch = FetchType.EAGER)
     private Set<Meeting> meetingAsCandidate = new HashSet<>();
 
-    @OneToMany(mappedBy = "interviewer")
+    @OneToMany(mappedBy = "interviewer", fetch = FetchType.EAGER)
     private Set<Meeting> meetingAsInterviewer = new HashSet<>();
 
-    @OneToMany(mappedBy = "recruiter")
+    @OneToMany(mappedBy = "recruiter", fetch = FetchType.EAGER)
     private Set<Meeting> meetingsAsRecruiter = new HashSet<>();
     // UserDetails implementations--------------------------------------------------------------
     @Override
@@ -148,9 +149,19 @@ public class  User implements UserDetails {
         return String.format("User [id = %s, username = %s]", id, username);
     }
 
-//    @PreRemove
-//    public void clearDependencies(){
-//        // clear tokens and roles of the account
-//
-//    }
+    /**
+     * On cascade set null for all meeting the user attends
+     */
+    @PreRemove
+    public void clearDependencies(){
+        for (Meeting meeting : meetingsAsRecruiter) {
+            meeting.setRecruiter(null);
+        }
+        for (Meeting meeting : meetingAsCandidate) {
+            meeting.setCandidate(null);
+        }
+        for (Meeting meeting : meetingAsInterviewer) {
+            meeting.setInterviewer(null);
+        }
+    }
 }

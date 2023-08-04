@@ -2,10 +2,9 @@ package com.internship.jobportal.mapper;
 
 import com.internship.jobportal.dto.meeting.MeetingRequest;
 import com.internship.jobportal.dto.meeting.MeetingResponse;
-import com.internship.jobportal.model.auth.Role;
 import com.internship.jobportal.model.meeting.Meeting;
 
-import java.util.List;
+import java.util.Set;
 
 import org.mapstruct.*;
 import org.mapstruct.factory.Mappers;
@@ -31,5 +30,5 @@ public interface MeetingMapper {
     MeetingResponse meetingToResponse(Meeting meeting);
 
     @IterableMapping(elementTargetType = MeetingResponse.class, qualifiedByName = "toMeetingResponse")
-    List<MeetingResponse> meetingToResponseList(List<Meeting> meetingList);
+    Set<MeetingResponse> meetingToResponses(Set<Meeting> meetingList);
 }
