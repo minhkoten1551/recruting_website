@@ -14,6 +14,8 @@ import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
+import org.hibernate.annotations.CreationTimestamp;
+import org.hibernate.annotations.UpdateTimestamp;
 
 @Entity
 @Table(name = "resume")
@@ -52,9 +54,11 @@ public class Resume {
 	private String fileFormat;
 
 	@Column(name = "created_date", nullable = false)
+	@CreationTimestamp
 	private LocalDateTime createdDate;
 
 	@Column(name = "updated_date", nullable = false)
+	@UpdateTimestamp
 	private LocalDateTime updatedDate;
 
 	@Column(name = "is_deleted")
