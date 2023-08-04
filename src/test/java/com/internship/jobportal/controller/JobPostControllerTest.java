@@ -9,15 +9,23 @@ import com.internship.jobportal.dto.post.JobPostResponse;
 import com.internship.jobportal.service.JobPostService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.test.context.SpringBootTest.WebEnvironment;
+import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.context.junit.jupiter.SpringExtension;
 import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.setup.MockMvcBuilders;
+import org.springframework.web.context.WebApplicationContext;
 
-@ExtendWith(SpringExtension.class)
-@WebMvcTest(JobPostController.class)
+@SpringBootTest(webEnvironment = WebEnvironment.RANDOM_PORT)
+@AutoConfigureMockMvc
+@WithMockUser(username = "fonku02", password = "Fonku2410", roles = "ADMIN")
 class JobPostControllerTest {
 
     @Autowired
@@ -25,6 +33,14 @@ class JobPostControllerTest {
 
     @Autowired
     private JobPostService jobPostService;
+
+    @Autowired
+    private WebApplicationContext webApplicationContext;
+
+    @BeforeEach
+    private void setup() {
+        mvc = MockMvcBuilders.webAppContextSetup(webApplicationContext).build();
+    }
 
     @Operation(summary = "Get Job Post by ID Test", description = "Integration test to get job posts by ID.",
         responses = {
@@ -39,10 +55,10 @@ class JobPostControllerTest {
         }
     )
     @Test
+    @WithMockUser
     void testGetJobPostById() throws Exception {
-        mvc.perform(get("api/v1/job-posts/1"))
+        mvc.perform(get("api/v1/job-posts/{id}", new Object[] {1L}))
             .andExpect(status().isOk())
-            .andExpect(jsonPath("$.data").exists())
             .andExpect(jsonPath("$.data.id").value(1L))
             .andExpect(jsonPath("$.data.employmentType").value("Full-time"))
             .andExpect(jsonPath("$.data.applicationLimit").value(25))
