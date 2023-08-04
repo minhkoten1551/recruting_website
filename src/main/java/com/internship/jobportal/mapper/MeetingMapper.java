@@ -30,9 +30,9 @@ public interface MeetingMapper {
     @Mapping(target = "assignedBy", ignore = true)
     Meeting toMeetingEntity(MeetingRequest requestDto);
 
-    @Mapping(target = "candidate", qualifiedByName = "toProfileDto")
-    @Mapping(target = "assignedBy", qualifiedByName = "toProfileDto")
-    @Mapping(target = "interviewer", qualifiedByName = "toProfileDto")
+    @Mapping(target = "candidate", qualifiedByName = "toProfileEmail")
+    @Mapping(target = "assignedBy", qualifiedByName = "toProfileEmail")
+    @Mapping(target = "interviewer", qualifiedByName = "toProfileEmail")
     @Named("toMeetingResponse")
     MeetingResponse meetingToResponse(Meeting meeting);
 
