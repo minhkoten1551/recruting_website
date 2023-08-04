@@ -57,18 +57,18 @@ class JobPostControllerTest {
     @Test
     @WithMockUser
     void testGetJobPostById() throws Exception {
-        mvc.perform(get("api/v1/job-posts/{id}", new Object[] {1L}))
+        mvc.perform(get("/api/v1/job-posts/{id}", new Object[] {5L}))
             .andExpect(status().isOk())
-            .andExpect(jsonPath("$.data.id").value(1L))
-            .andExpect(jsonPath("$.data.employmentType").value("Full-time"))
-            .andExpect(jsonPath("$.data.applicationLimit").value(25))
+            .andExpect(jsonPath("$.data.id").value(5L))
+            .andExpect(jsonPath("$.data.employmentType").value("Part-time"))
+            .andExpect(jsonPath("$.data.applicationLimit").value(50))
             .andExpect(jsonPath("$.data.jobDescription").value("No"))
             .andExpect(jsonPath("$.data.expectedSalary").value(10000));
     }
 
     @Test
     void testFilterPost() throws Exception {
-        mvc.perform(get("api/v1/filter"))
+        mvc.perform(get("/api/v1/filter"))
             .andExpect(status().isOk());
     }
 }
