@@ -172,7 +172,8 @@ public class ReportServiceImpl implements ReportService {
 	 */
 	private Map<ApplicationStatus, Integer> calculateApplicationStatusForMonth(
 		LocalDate monthDate) {
-		LocalDateTime startOfMonth = monthDate.atStartOfDay();
+		LocalDateTime startOfMonth = monthDate.with(TemporalAdjusters.firstDayOfMonth())
+			.atTime(0, 0, 0);
 		LocalDateTime endOfMonth = monthDate.with(TemporalAdjusters.lastDayOfMonth())
 			.atTime(23, 59, 59);
 
