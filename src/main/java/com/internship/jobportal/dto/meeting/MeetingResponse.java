@@ -1,9 +1,9 @@
 package com.internship.jobportal.dto.meeting;
 
 import com.fasterxml.jackson.annotation.JsonFormat;
+import com.fasterxml.jackson.annotation.JsonProperty;
 import com.internship.jobportal.dto.ProfileEmail;
 import com.internship.jobportal.dto.post.ApplicationDto;
-import com.internship.jobportal.dto.post.ApplicationResponse;
 import com.internship.jobportal.dto.post.OfficeLocationDto;
 import java.io.Serializable;
 import java.time.LocalDate;
@@ -11,7 +11,6 @@ import java.time.LocalTime;
 
 import com.internship.jobportal.model.contanst.InterviewType;
 import com.internship.jobportal.model.contanst.MeetingStatus;
-import com.internship.jobportal.model.cv.Application;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
@@ -24,6 +23,7 @@ import lombok.Setter;
 @AllArgsConstructor
 public class MeetingResponse implements Serializable {
 
+    @JsonProperty(access =  JsonProperty.Access.READ_ONLY)
     private Long id;
     private OfficeLocationDto officeLocation;
     private String title;
@@ -44,6 +44,7 @@ public class MeetingResponse implements Serializable {
     @JsonFormat(pattern = "hh:mm")
     private LocalTime endHour;
     private ProfileEmail interviewer;
+    @JsonProperty(access =  JsonProperty.Access.READ_ONLY)
     private ProfileEmail assignedBy;
     private ProfileEmail candidate;
     private ApplicationDto application;
