@@ -1,0 +1,37 @@
+package com.internship.jobportal.model.meeting;
+
+import jakarta.persistence.*;
+import lombok.AllArgsConstructor;
+import lombok.Data;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
+import org.hibernate.validator.constraints.Range;
+
+@Entity
+@Getter
+@Setter
+@NoArgsConstructor
+@AllArgsConstructor
+@Table(name = "meeting_question")
+public class MeetingQuestion {
+    @EmbeddedId
+    private MeetingQuestionId id;
+
+    @ManyToOne
+    @MapsId("questionId") // in embeddable id
+    @JoinColumn(name = "question_id")
+    private Question question;
+
+    @ManyToOne
+    @MapsId("meetingId") // in embeddable id
+    @JoinColumn(name = "meeting_id")
+    private Meeting meeting;
+
+    @Column(name = "note", columnDefinition = "TEXT")
+    private String note;
+
+    @Column(name = "mark")
+    @Range(min = 0, max=100)
+    private Integer mark;
+}

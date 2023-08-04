@@ -1,0 +1,17 @@
+spring:
+  datasource:
+    url: ${application.prod-database.url}
+    username: ${application.prod-database.username}
+    password: ${application.prod-database.password}
+    pool-size: 20
+  jpa:
+    hibernate:
+      ddl-auto: update
+#    properties:
+#      hibernate:
+#        format_sql: true
+#    show-sql: true
+
+server:
+  port: 5000
+

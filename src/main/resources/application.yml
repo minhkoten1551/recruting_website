@@ -1,26 +1,74 @@
-server:
-  port: 3000
-
 spring:
+  servlet:
+    multipart:
+      enabled: true
+      max-file-size: 128MB
+      max-request-size: 128MB
+  data:
+    elasticsearch:
+      rest:
+        host-and-port: localhost:9200
+        username: elastic
+        password: nghtaiminh2000
+      repositories:
+        enabled: true
+  mail:
+    host: smtp.gmail.com
+    port: 587
+    username: phongvugia17@gmail.com
+    password: pxgyslgcazphqopv
+    properties:
+      mail:
+        smtp:
+          auth: true
+          starttls.enable: true
+  config:
+    import: application-credentials.yml
+  profiles:
+    active: '@spring.profiles.activate@'
+  application:
+    name: Online Job Portal
+    version: 0.0.1
   datasource:
-    url:
-    username:
-    password:
     driver-class-name: org.postgresql.Driver
   jpa:
-    hibernate:
-      ddl-auto: create-drop
-    show-sql: true
-    properties:
-      hibernate:
-        format_sql: true
     database: postgresql
     database-platform: org.hibernate.dialect.PostgreSQLDialect
+  jackson:
+    mapper:
+      ACCEPT_CASE_INSENSITIVE_PROPERTIES: true
+      ACCEPT_CASE_INSENSITIVE_ENUMS: true
+    default-property-inclusion: non_null
 
-application:
-  security:
-    jwt:
+log4j:
+  rootLogger: DEBUG, console
 
-      # one day
-      refresh-token:
-        # one week
+firebase:
+  bucket-name: recruitmentmanagement-218f3.appspot.com
+  private-key-path: firebase-private-key.json
+
+cloudinary:
+  cloud-name: duvtxt4er
+  api-key: 417292468218635
+  api-secret: nF3w-T3t2S3caaJhpcAPhVxIsdc
+
+springdoc:
+  default-consumes-media-type: application/json
+  default-produces-media-type: application/json
+  cache:
+    disabled: false
+  swagger-ui:
+    use-root-path: true
+
+# Logging incoming request
+logging:
+  level:
+    org:
+      springframework:
+        web:
+          filter:
+            CommonsRequestLoggingFilter: DEBUG
+server:
+  jetty:
+    threads:
+      max-queue-capacity:

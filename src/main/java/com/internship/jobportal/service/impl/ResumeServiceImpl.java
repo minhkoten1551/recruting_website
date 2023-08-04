@@ -1,0 +1,274 @@
+package com.internship.jobportal.service.impl;
+
+import static com.internship.jobportal.utils.FileFormatValidator.isSupportedResumeFormat;
+import static com.internship.jobportal.utils.UniqueFileNameGenerator.generateUniqueFileName;
+import static com.internship.jobportal.utils.UniqueFileNameGenerator.getFileExtension;
+
+import com.internship.jobportal.dto.template.ResponseTemplate;
+import com.internship.jobportal.dto.resume.ResumeDto;
+import com.internship.jobportal.dto.template.PaginatedResponseTemplate;
+import com.internship.jobportal.exception.FileFormatException;
+import com.internship.jobportal.exception.FileSizeLimitExceededException;
+import com.internship.jobportal.exception.ResourceNotFoundException;
+import com.internship.jobportal.mapper.ResumeMapper;
+import com.internship.jobportal.model.User;
+import com.internship.jobportal.model.candidate.Resume;
+import com.internship.jobportal.repository.ResumeRepository;
+import com.internship.jobportal.service.FirebaseService;
+import com.internship.jobportal.service.ResumeService;
+import java.time.LocalDateTime;
+import java.util.List;
+import java.util.Optional;
+import java.util.stream.Collectors;
+
+import lombok.RequiredArgsConstructor;
+import org.springframework.context.annotation.Primary;
+import org.springframework.core.io.Resource;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
+import org.springframework.http.HttpStatus;
+import org.springframework.stereotype.Service;
+import org.springframework.web.multipart.MultipartFile;
+
+@Service
+@Primary
+@RequiredArgsConstructor
+public class ResumeServiceImpl implements ResumeService {
+
+	public static final long FILE_SIZE_LIMIT = 10 * 1024 * 1024; // 10MB
+	private static final String FIREBASE_FOLDER = "documents/resumes/";
+	private final ResumeRepository resumeRepository;
+	private final ResumeMapper resumeMapper = ResumeMapper.INSTANCE;
+	private final FirebaseService firebaseService;
+
+	@Override
+	public ResponseTemplate<ResumeDto> saveResume(MultipartFile file, String resumeName,
+		User candidate) {
+
+		if (file.getSize() > FILE_SIZE_LIMIT) {
+			throw new FileSizeLimitExceededException(
+				"File size limit exceeded. File size must be less than 10MB.");
+		}
+
+		String originalFilename = file.getOriginalFilename();
+		String uniqueFilename = generateUniqueFileName(originalFilename);
+		String fileFormat = getFileExtension(uniqueFilename);
+
+		if (!isSupportedResumeFormat(fileFormat)) {
+			throw new FileFormatException("Unsupported file format: " + fileFormat);
+		}
+
+		// Upload the file to Firebase Cloud Storage
+		String firebasePath = FIREBASE_FOLDER + uniqueFilename;
+		firebaseService.uploadFile(file, firebasePath);
+
+		// Save resume details in the database
+		Resume resume = new Resume();
+		resume.setResumeName(resumeName.trim());
+		resume.setFileName(originalFilename);
+		resume.setFilePath(firebasePath);
+		resume.setFileFormat(fileFormat);
+		resume.setCreatedDate(LocalDateTime.now());
+		resume.setUpdatedDate(LocalDateTime.now());
+		resume.setCandidateProfileId(candidate.getId());
+		Resume savedResume = resumeRepository.save(resume);
+
+		ResumeDto resumeDto = resumeMapper.toResumeDto(savedResume);
+		resumeDto.setViewUrl(firebaseService.generateDownloadUrl(savedResume.getFilePath()));
+
+		return ResponseTemplate.<ResumeDto>builder()
+			.code(HttpStatus.CREATED.value())
+			.messages("Resume uploaded successfully")
+			.data(resumeDto)
+			.build();
+	}
+
+
+	@Override
+	public ResponseTemplate<ResumeDto> updateResume(Long id, MultipartFile file,
+		String resumeName) {
+		Resume resume = resumeRepository.findById(id)
+			.orElseThrow(
+				() -> new ResourceNotFoundException("Resume not found with id: %s".formatted(id))
+			);
+
+		if (resumeName != null && !resumeName.isEmpty()) {
+			resume.setResumeName(resumeName.trim());
+		}
+
+		if (file != null && !file.isEmpty()) {
+			if (file.getSize() > FILE_SIZE_LIMIT) {
+				throw new FileSizeLimitExceededException(
+					"File size limit exceeded. File size must be less than 10MB.");
+			}
+
+			String originalFilename = file.getOriginalFilename();
+			String uniqueFilename = generateUniqueFileName(originalFilename);
+			String fileFormat = getFileExtension(uniqueFilename);
+
+			if (!isSupportedResumeFormat(fileFormat)) {
+				throw new FileFormatException("Unsupported file format: " + fileFormat);
+			}
+
+			// Upload the file to Firebase Cloud Storage
+			String firebasePath = FIREBASE_FOLDER + uniqueFilename;
+			firebaseService.uploadFile(file, firebasePath);
+
+			resume.setFileName(originalFilename);
+			resume.setFilePath(firebasePath);
+			resume.setFileFormat(fileFormat);
+		}
+
+		resume.setUpdatedDate(LocalDateTime.now());
+		Resume updatedResume = resumeRepository.save(resume);
+
+		ResumeDto resumeDto = resumeMapper.toResumeDto(updatedResume);
+		resumeDto.setViewUrl(firebaseService.generateDownloadUrl(updatedResume.getFilePath()));
+
+		return ResponseTemplate.<ResumeDto>builder()
+			.code(HttpStatus.OK.value())
+			.messages("Resume updated successfully")
+			.data(resumeDto)
+			.build();
+	}
+
+
+	@Override
+	public ResponseTemplate<ResumeDto> getResumeById(Long id) {
+		Resume resume = resumeRepository.findById(id)
+			.orElseThrow(
+				() -> new ResourceNotFoundException("Resume not found with id: %s".formatted(id))
+			);
+
+		ResumeDto resumeDto = resumeMapper.toResumeDto(resume);
+//		String viewUrl = "/resumes/" + id + "/view";
+		resumeDto.setViewUrl(firebaseService.generateDownloadUrl(resume.getFilePath()));
+
+		return ResponseTemplate.<ResumeDto>builder()
+			.code(HttpStatus.OK.value())
+			.messages("Resume retrieved successfully")
+			.data(resumeDto)
+			.build();
+	}
+
+
+	@Override
+	public PaginatedResponseTemplate<List<ResumeDto>> getResumesByCandidateId(Long id,
+		String resumeName, int page, int size
+	) {
+		Pageable pageable = PageRequest.of(page - 1, size, Sort.by("updatedDate").descending());
+		Page<Resume> resumePage;
+		if (resumeName != null && !resumeName.isBlank()) {
+			resumePage = resumeRepository.findAllByCandidateProfileIdAndDeletedFalseAndResumeNameContainingIgnoreCase(
+				id, resumeName.trim(), pageable);
+		} else {
+			resumePage = resumeRepository.findAllByCandidateProfileIdAndDeletedFalse(
+				id, pageable);
+		}
+
+		List<ResumeDto> resumeDtoList = resumePage
+			.stream()
+			.map(resume -> {
+				ResumeDto resumeDto = resumeMapper.toResumeDto(resume);
+				resumeDto.setViewUrl(firebaseService.generateDownloadUrl(resume.getFilePath()));
+				return resumeDto;
+			})
+			.collect(Collectors.toList());
+
+		return PaginatedResponseTemplate.<List<ResumeDto>>builder()
+			.code(HttpStatus.OK.value())
+			.message("Resumes retrieved successfully")
+			.totalElements(resumePage.getTotalElements())
+			.pageNumber(page)
+			.pageSize(size)
+			.totalPages(resumePage.getTotalPages())
+			.data(resumeDtoList)
+			.build();
+	}
+
+
+//	@Override
+//	public PaginatedResponseTemplate<List<ResumeDto>> getResumes(int page, int size) {
+//		Pageable pageable = PageRequest.of(page - 1, size);
+//		Page<Resume> resumePage = resumeRepository.findAll(pageable);
+//
+//		List<ResumeDto> resumeDtoList = resumePage.getContent()
+//			.stream()
+//			.map(resume -> {
+//				String viewUrl = "/resumes/" + resume.getId() + "/view";
+//				ResumeDto resumeDto = resumeMapper.toResumeDto(resume);
+//				resumeDto.setViewUrl(viewUrl);
+//				return resumeDto;
+//			})
+//			.collect(Collectors.toList());
+//
+//		return PaginatedResponseTemplate.<List<ResumeDto>>builder()
+//			.code(200)
+//			.message("Resumes retrieved successfully")
+//			.totalElements(resumePage.getTotalElements())
+//			.pageNumber(page)
+//			.pageSize(size)
+//			.totalPages(resumePage.getTotalPages())
+//			.data(resumeDtoList)
+//			.build();
+//	}
+
+
+	@Override
+	public Resource getResumeAsResource(Long id) {
+		Resume resume = resumeRepository.findById(id)
+			.orElseThrow(
+				() -> new ResourceNotFoundException("Resume not found with id: %s".formatted(id)));
+
+		return firebaseService.getFileAsResource(resume.getFilePath(), resume.getFileName());
+	}
+
+
+	@Override
+	public boolean deleteResumeById(Long id) {
+		Optional<Resume> optionalResume = resumeRepository.findById(id);
+		if (optionalResume.isEmpty()) {
+			throw new ResourceNotFoundException("Resume not found with id: %s".formatted(id));
+		}
+
+		Resume resume = optionalResume.get();
+		String firebasePath = resume.getFilePath();
+
+		firebaseService.deleteFile(firebasePath);
+		resumeRepository.delete(resume);
+
+		return true;
+	}
+
+	@Override
+	public ResumeDto getId(Long resumeId) {
+		Resume resume = resumeRepository.findById(resumeId)
+			.orElseThrow(
+				() -> new ResourceNotFoundException("Resume not found with id: " + resumeId));
+
+		ResumeDto resumeDto = resumeMapper.toResumeDto(resume);
+
+		String viewUrl = "/resumes/" + resume.getId() + "/view";
+		resumeDto.setViewUrl(viewUrl);
+
+		return resumeDto;
+	}
+
+	public ResponseTemplate<ResumeDto> softDeleteResumeById(Long id) {
+		Optional<Resume> optionalResume = resumeRepository.findById(id);
+		if (optionalResume.isEmpty()) {
+			throw new ResourceNotFoundException("Resume not found with id: %s".formatted(id));
+		}
+
+		Resume resume = optionalResume.get();
+		resume.setDeleted(true);
+		resumeRepository.save(resume);
+
+		return ResponseTemplate.<ResumeDto>builder()
+			.code(HttpStatus.OK.value())
+			.messages("Resume deleted successfully")
+			.build();
+	}
+}
