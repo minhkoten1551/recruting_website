@@ -1,10 +1,13 @@
 package com.internship.jobportal.service;
 
-import com.internship.jobportal.dto.meeting.MeetingQuestionDto;
+import com.internship.jobportal.dto.template.ResponseTemplate;
+import com.internship.jobportal.dto.question.MeetingQuestionDto;
 import com.internship.jobportal.dto.meeting.MeetingRequest;
 import com.internship.jobportal.dto.meeting.MeetingResponse;
-import com.internship.jobportal.dto.ResponseTemplate;
+import org.springframework.data.domain.Pageable;
+import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.stereotype.Service;
+
 
 import java.time.LocalDate;
 import java.util.List;
@@ -15,12 +18,12 @@ public interface MeetingService {
     /**
      * Create new meeting
      *
-     * @param request           information of meeting to be created
+     * @param request information of meeting to be created
      * @return MeetingResponse  access MeetingResponse for new meeting
      * @throws IllegalArgumentException the status is an external status
      * @author Tuan Nghiep
      */
-    ResponseTemplate<MeetingResponse> create(MeetingRequest request);
+    ResponseTemplate<MeetingResponse> create(MeetingRequest request, UserDetails userDetails);
 
     ResponseTemplate<MeetingResponse> find(long id);
 
@@ -32,9 +35,9 @@ public interface MeetingService {
 
     ResponseTemplate<List<MeetingResponse>> getMeetingByInterviewerId(Long id);
 
-    List<MeetingResponse> getAllMeetings();
+    List<MeetingResponse> getAllMeetings(UserDetails userDetails, Pageable pageable);
 
-    ResponseTemplate<MeetingQuestionDto> addMeetingQuestion(Long meetingid ,
+    ResponseTemplate<MeetingQuestionDto> addMeetingQuestion(Long meetingid,
                                                             Long questionId, String note, Integer mark);
 
 }

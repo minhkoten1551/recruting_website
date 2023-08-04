@@ -1,16 +1,14 @@
 package com.internship.jobportal.service.impl;
 
-import com.internship.jobportal.dto.PaginatedResponseTemplate;
-import com.internship.jobportal.dto.ResponseTemplate;
+import com.internship.jobportal.dto.template.PaginatedResponseTemplate;
+import com.internship.jobportal.dto.template.ResponseTemplate;
 import com.internship.jobportal.dto.post.OfficeLocationDto;
-import com.internship.jobportal.exception.DuplicateResourceException;
 import com.internship.jobportal.exception.ResourceNotFoundException;
 import com.internship.jobportal.mapper.OfficeLocationMapper;
-import com.internship.jobportal.model.cv.Application;
 import com.internship.jobportal.model.post.OfficeLocation;
 import com.internship.jobportal.repository.OfficeLocationRepository;
 import com.internship.jobportal.service.OfficeLocationService;
-import com.internship.jobportal.utils.DtoUtil;
+
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;

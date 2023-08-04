@@ -1,4 +1,4 @@
-package com.internship.jobportal.dto;
+package com.internship.jobportal.dto.template;
 
 import lombok.AllArgsConstructor;
 import lombok.Builder;

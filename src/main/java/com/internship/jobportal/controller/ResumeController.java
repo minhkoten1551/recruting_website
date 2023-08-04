@@ -1,8 +1,8 @@
 package com.internship.jobportal.controller;
 
-import com.internship.jobportal.dto.PaginatedResponseTemplate;
-import com.internship.jobportal.dto.ResponseTemplate;
-import com.internship.jobportal.dto.candidate.ResumeDto;
+import com.internship.jobportal.dto.template.PaginatedResponseTemplate;
+import com.internship.jobportal.dto.template.ResponseTemplate;
+import com.internship.jobportal.dto.resume.ResumeDto;
 import com.internship.jobportal.exception.ErrorDetail;
 import com.internship.jobportal.model.User;
 import com.internship.jobportal.service.ResumeService;

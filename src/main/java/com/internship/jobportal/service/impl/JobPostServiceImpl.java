@@ -3,10 +3,10 @@ package com.internship.jobportal.service.impl;
 import static com.internship.jobportal.utils.FileFormatValidator.isSupportedImageFormat;
 import static com.internship.jobportal.utils.UniqueFileNameGenerator.getFileExtension;
 
-import com.internship.jobportal.dto.ResponseTemplate;
+import com.internship.jobportal.dto.template.ResponseTemplate;
 import com.internship.jobportal.dto.post.JobPostRequest;
 import com.internship.jobportal.dto.post.JobPostResponse;
-import com.internship.jobportal.dto.PaginatedResponseTemplate;
+import com.internship.jobportal.dto.template.PaginatedResponseTemplate;
 import com.internship.jobportal.exception.FileFormatException;
 import com.internship.jobportal.exception.ResourceNotFoundException;
 import com.internship.jobportal.mapper.JobPostMapper;

@@ -28,7 +28,7 @@ import org.hibernate.annotations.UpdateTimestamp;
 public class Question {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    @Column(name = "question_id")
+    @Column(name = "id")
     private Long id;
     @Column(name = "question", nullable = false, columnDefinition = "TEXT", unique = true)
     private String question;
@@ -49,6 +49,6 @@ public class Question {
     @UpdateTimestamp
     private LocalDate updateDate;
 
-    @OneToMany(cascade = CascadeType.ALL, mappedBy = "question")
+    @OneToMany(cascade = CascadeType.ALL, mappedBy = "question", fetch = FetchType.EAGER)
     private Set<MeetingQuestion> meetings;
 }

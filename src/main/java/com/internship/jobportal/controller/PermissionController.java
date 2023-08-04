@@ -1,14 +1,10 @@
 package com.internship.jobportal.controller;
 
-import com.internship.jobportal.dto.PaginatedResponseTemplate;
-import com.internship.jobportal.dto.PermissionDto;
+import com.internship.jobportal.dto.auth.PermissionDto;
 
-import com.internship.jobportal.dto.post.JobPostResponse;
 import com.internship.jobportal.service.PermissionService;
 import lombok.RequiredArgsConstructor;
 
-import org.hibernate.validator.constraints.Range;
-import org.springframework.data.domain.PageRequest;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 

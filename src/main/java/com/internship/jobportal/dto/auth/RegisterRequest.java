@@ -20,7 +20,7 @@ public class RegisterRequest {
             description = "username must be alphanumeric and at least 2 characters long, and exclude whitespace",
             example = "Depressed_Developer"
     )
-    @Pattern(regexp = "\\w{2,15}", message = "The username '${validatedValue}' must be alphanumeric and at least 2 characters long")
+    @Pattern(regexp = "\\w{2,}", message = "The username '${validatedValue}' must be alphanumeric and at least 2 characters long")
     private String username;
 
     @Schema(

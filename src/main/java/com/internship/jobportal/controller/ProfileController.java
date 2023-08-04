@@ -1,7 +1,7 @@
 package com.internship.jobportal.controller;
 
 import com.internship.jobportal.dto.profile.ProfileDto;
-import com.internship.jobportal.dto.ResponseTemplate;
+import com.internship.jobportal.dto.template.ResponseTemplate;
 import com.internship.jobportal.exception.ErrorDetail;
 import com.internship.jobportal.service.AccountService;
 import com.internship.jobportal.utils.DtoUtil;
@@ -21,7 +21,6 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestPart;
 import org.springframework.web.bind.annotation.RestController;
 
-import java.security.Principal;
 import org.springframework.web.multipart.MultipartFile;
 
 @RestController

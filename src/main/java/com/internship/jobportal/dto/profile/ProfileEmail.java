@@ -1,4 +1,4 @@
-package com.internship.jobportal.dto;
+package com.internship.jobportal.dto.profile;
 
 import com.internship.jobportal.dto.profile.ProfileDto;
 import jakarta.validation.constraints.Email;

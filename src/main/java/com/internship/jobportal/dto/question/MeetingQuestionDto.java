@@ -1,8 +1,8 @@
-package com.internship.jobportal.dto.meeting;
+package com.internship.jobportal.dto.question;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fasterxml.jackson.annotation.JsonUnwrapped;
-import com.internship.jobportal.model.meeting.Question;
+import com.internship.jobportal.dto.question.QuestionDto;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Getter;

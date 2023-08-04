@@ -2,7 +2,7 @@ package com.internship.jobportal.mapper;
 
 import com.internship.jobportal.dto.profile.ProfileDto;
 import com.internship.jobportal.dto.AccountDto;
-import com.internship.jobportal.dto.ProfileEmail;
+import com.internship.jobportal.dto.profile.ProfileEmail;
 import com.internship.jobportal.dto.auth.RegisterRequest;
 import com.internship.jobportal.model.User;
 import com.internship.jobportal.repository.auth.RoleRepository;

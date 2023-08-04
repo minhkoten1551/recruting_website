@@ -14,7 +14,6 @@ import java.util.Objects;
 @AllArgsConstructor
 public class OfficeLocationDto implements Serializable {
     @JsonProperty(access = JsonProperty.Access.READ_ONLY)
-
     private Long id;
 
     @Size(max = 50, message = "Office name cannot exceed 50 characters")
