@@ -1,5 +1,6 @@
 package com.internship.jobportal.service.impl;
 
+import com.internship.jobportal.dto.profile.ProfileEmail;
 import com.internship.jobportal.dto.template.PaginatedResponseTemplate;
 import com.internship.jobportal.dto.profile.ProfileDto;
 import com.internship.jobportal.dto.template.ResponseTemplate;
@@ -93,7 +94,7 @@ public class ApplicationServiceImpl implements ApplicationService {
 			.applicationToResponse(savedApplication);
 		applicationResponse.setJobPostId(savedApplication.getJobPost().getId());
 		// set candidate
-		ProfileDto profileDto = userMapper.toProfileDto(user);
+		ProfileEmail profileDto = userMapper.toProfileEmail(user);
 		profileDto.setAvatarImageUrl(cloudinaryService
 			.getTransformedImageUrl(user.getAvatarImagePath(), 200, 200));
 		applicationResponse.setCandidate(profileDto);
@@ -121,7 +122,7 @@ public class ApplicationServiceImpl implements ApplicationService {
 			.applicationToResponse(application);
 		applicationResponse.setJobPostId(application.getJobPost().getId());
 		// set candidate
-		ProfileDto profileDto = userMapper.toProfileDto(application.getCandidate());
+		ProfileEmail profileDto = userMapper.toProfileEmail(application.getCandidate());
 //		profileDto.setAvatarImageUrl(cloudinaryService
 //			.getTransformedImageUrl(application.getCandidate().getAvatarImagePath(), 200, 200));
 		applicationResponse.setCandidate(profileDto);
@@ -171,8 +172,8 @@ public class ApplicationServiceImpl implements ApplicationService {
 				application -> {
 					ApplicationResponse applicationResponse = applicationMapper
 						.applicationToResponse(application);
-					ProfileDto profileDto = userMapper
-						.toProfileDto(application.getCandidate());
+					ProfileEmail profileDto = userMapper
+						.toProfileEmail(application.getCandidate());
 //					profileDto.setAvatarImageUrl(
 //						cloudinaryService.getTransformedImageUrl(
 //							application.getCandidate().getAvatarImagePath(), 200, 200));
@@ -220,8 +221,8 @@ public class ApplicationServiceImpl implements ApplicationService {
 				application -> {
 					ApplicationResponse applicationResponse = applicationMapper
 						.applicationToResponse(application);
-					ProfileDto profileDto = userMapper
-						.toProfileDto(application.getCandidate());
+					ProfileEmail profileDto = userMapper
+						.toProfileEmail(application.getCandidate());
 //					profileDto.setAvatarImageUrl(
 //						cloudinaryService.getTransformedImageUrl(
 //							application.getCandidate().getAvatarImagePath(), 200, 200));
@@ -283,8 +284,8 @@ public class ApplicationServiceImpl implements ApplicationService {
 				application -> {
 					ApplicationResponse applicationResponse = applicationMapper
 						.applicationToResponse(application);
-					ProfileDto profileDto = userMapper
-						.toProfileDto(application.getCandidate());
+					ProfileEmail profileDto = userMapper
+						.toProfileEmail(application.getCandidate());
 					profileDto.setAvatarImageUrl(
 						cloudinaryService.getTransformedImageUrl(
 							application.getCandidate().getAvatarImagePath(), 200, 200));
