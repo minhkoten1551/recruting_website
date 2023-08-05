@@ -20,7 +20,6 @@ public abstract class MeetingBase {
     @Schema(
             example = "12-03-2023"
     )
-    @JsonFormat(pattern = "dd-MM-yyyy")
     @JsonUnwrapped
     private MeetingTime meetingTime;
     private String position;

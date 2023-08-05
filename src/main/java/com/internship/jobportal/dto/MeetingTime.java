@@ -2,6 +2,7 @@ package com.internship.jobportal.dto;
 
 import com.fasterxml.jackson.annotation.JsonFormat;
 import io.swagger.v3.oas.annotations.media.Schema;
+import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
@@ -11,6 +12,7 @@ import java.time.LocalTime;
 
 @Getter
 @Setter
+@AllArgsConstructor
 @NoArgsConstructor
 public class MeetingTime {
     @JsonFormat(pattern = "dd-MM-yyyy")
@@ -26,12 +28,4 @@ public class MeetingTime {
             example = "13:00"
     )
     private LocalTime endHour;
-
-    public static boolean isCollapsed(MeetingTime src, MeetingTime dest) {
-        if (src.meetingDate != dest.meetingDate) {
-            return false;
-        }
-        return (src.startHour.isBefore(dest.startHour) && src.endHour.isBefore(dest.startHour))
-                || (src.startHour.isAfter(dest.endHour) && src.endHour.isAfter(dest.endHour));
-    }
 }

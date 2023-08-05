@@ -12,6 +12,7 @@ import java.util.List;
 import java.util.Map;
 
 import com.internship.jobportal.exception.ResourceNotFoundException;
+import com.internship.jobportal.model.User;
 import org.springframework.data.domain.Pageable;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.web.multipart.MultipartFile;
@@ -67,4 +68,6 @@ public interface AccountService {
 	void deleteAccount(Long id);
 
     List<AccountDto> getAvailableInterviewer(MeetingTime meetingTime);
+
+	boolean isInterviewerAvailable(Long interviewerId, MeetingTime meetingTime);
 }

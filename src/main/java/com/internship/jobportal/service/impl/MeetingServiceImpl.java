@@ -1,10 +1,13 @@
 package com.internship.jobportal.service.impl;
 
+import com.internship.jobportal.dto.AccountDto;
+import com.internship.jobportal.dto.MeetingTime;
 import com.internship.jobportal.dto.question.MeetingQuestionDto;
 import com.internship.jobportal.dto.question.QuestionSheet;
 import com.internship.jobportal.dto.template.ResponseTemplate;
 import com.internship.jobportal.dto.meeting.MeetingRequest;
 import com.internship.jobportal.dto.meeting.MeetingResponse;
+import com.internship.jobportal.exception.DuplicateResourceException;
 import com.internship.jobportal.exception.ExistingException;
 import com.internship.jobportal.exception.ResourceNotFoundException;
 import com.internship.jobportal.mapper.MeetingMapper;
@@ -14,6 +17,7 @@ import com.internship.jobportal.model.contanst.ApplicationStatus;
 import com.internship.jobportal.model.contanst.InterviewType;
 import com.internship.jobportal.model.contanst.MeetingStatus;
 import com.internship.jobportal.model.cv.Application;
+import com.internship.jobportal.model.cv.view.ApplicationView;
 import com.internship.jobportal.model.meeting.Meeting;
 import com.internship.jobportal.model.meeting.MeetingQuestion;
 import com.internship.jobportal.model.meeting.MeetingQuestionId;
@@ -22,6 +26,7 @@ import com.internship.jobportal.model.post.OfficeLocation;
 import com.internship.jobportal.repository.*;
 import com.internship.jobportal.repository.OfficeLocationRepository;
 import com.internship.jobportal.repository.auth.UserRepository;
+import com.internship.jobportal.service.AccountService;
 import com.internship.jobportal.service.MeetingService;
 import jakarta.mail.internet.MimeMessage;
 import lombok.RequiredArgsConstructor;
@@ -56,6 +61,7 @@ public class MeetingServiceImpl implements MeetingService {
     private String fromEmail;
     private final QuestionMapper questionMapper;
     private final QuestionRepository questionRepository;
+    private final AccountService accountService;
 
     public ResponseTemplate<Set<MeetingResponse>> getRelatedMeetings(UserDetails userDetails, Pageable pageable){
         User user = (User) userDetails;
@@ -101,14 +107,23 @@ public class MeetingServiceImpl implements MeetingService {
                 .orElseThrow(() -> new ResourceNotFoundException("User with id=" + request.getInterviewerId() + " not found"));
         OfficeLocation officeLocation = officeLocationRepo.findById(request.getOfficeLocationId())
                 .orElseThrow(() -> new ResourceNotFoundException("Office location not found with id=" + request.getOfficeLocationId()));
-        Meeting meeting = meetingMapper.toMeetingEntity(request);
 
-        meeting.setOfficeLocation(officeLocation);
-        meeting.setCandidate(candidate);
-        meeting.setInterviewer(interviewer);
-        meeting.setRecruiter(recruiter);
-
-        // Resolve for application
+        // Check for user's role
+        if(!candidate.getRoles().toString().equals("CANDIDATE")){
+            throw new ResourceNotFoundException("Candidate id=" + request.getCandidateId() + " is incorrect");
+        } else if(!interviewer.getRoles().toString().equals("INTERVIEWER")){
+            throw new ResourceNotFoundException("Interviewer id=" + request.getInterviewerId() + " is incorrect");
+        }
+        // whether interviewer is available
+        if(!accountService.isInterviewerAvailable(interviewer.getId(), request.getMeetingTime())){
+            throw new DuplicateResourceException("This Interviewer attends another meeting in the assigned time interval");
+        }
+        // whether the application made by the given candidate
+        ApplicationView appView = applicationRepository.findOwnerById(request.getApplicationId());
+        if (! appView.getOwnerId().equals(candidate.getId())) {
+            throw new ResourceNotFoundException("Candidate id and Application owner id does not match");
+        }
+        // whether the application is already in progress or already resolved
         Application application = applicationRepository.findById(request.getApplicationId())
                 .orElseThrow(() -> new ResourceNotFoundException("Application with id=" + request.getApplicationId() + "cannot found"));
         if(application.getStatus() == ApplicationStatus.NEW || application.getStatus() == ApplicationStatus.REVIEWED){
@@ -117,6 +132,12 @@ public class MeetingServiceImpl implements MeetingService {
         else{
             throw new ExistingException("Resolved Application");
         }
+
+        Meeting meeting = meetingMapper.toMeetingEntity(request);
+        meeting.setOfficeLocation(officeLocation);
+        meeting.setCandidate(candidate);
+        meeting.setInterviewer(interviewer);
+        meeting.setRecruiter(recruiter);
         meeting.setApplication(applicationRepository.save(application));
         var response = meetingMapper.meetingToResponse(meetingRepository.save(meeting));
 
@@ -131,6 +152,9 @@ public class MeetingServiceImpl implements MeetingService {
     }
 
     private void mailMeetingInfo(User candidate, User interviewer, Meeting meeting) {
+        if(! candidate.isEmailNotiEnabled()){
+            return;
+        }
         try {
             MimeMessage mimeMessage = mailSender.createMimeMessage();
 

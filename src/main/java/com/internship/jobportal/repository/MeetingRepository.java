@@ -4,7 +4,6 @@ import com.internship.jobportal.model.User;
 import com.internship.jobportal.model.meeting.Meeting;
 import java.time.LocalDate;
 import java.time.LocalTime;
-import java.util.Collection;
 import java.util.List;
 import java.util.Set;
 
@@ -20,12 +19,10 @@ public interface MeetingRepository extends JpaRepository<Meeting, Long> {
     @Query("SELECT m FROM Meeting m WHERE m.candidate.email = :email")
     List<Meeting> getMeetingByCandidateEmail(@Param("email") String email);
 
-//    @Query("SELECT m FROM Meeting m WHERE m.interviewer.id = :id")
     Set<Meeting> findMeetingByInterviewerId(@Param("id") Long id);
     Set<Meeting> findMeetingByCandidate(User candidate);
     Set<Meeting> findMeetingByInterviewer(User interviewer);
     Set<Meeting> findMeetingByRecruiter(User recruiter);
-
     List<Meeting> findByInterviewerId(Long id, Pageable pageable);
     Set<MeetingView> findDistinctByDateAndStartHourGreaterThanEqualAndEndHourLessThanEqual(LocalDate date, LocalTime startHour, LocalTime endHour);
 }

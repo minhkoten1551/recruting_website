@@ -26,6 +26,7 @@ import java.time.format.DateTimeFormatter;
 
 import com.internship.jobportal.service.RoleService;
 import lombok.RequiredArgsConstructor;
+import org.elasticsearch.index.engine.Engine;
 import org.springframework.context.annotation.Profile;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -167,14 +168,7 @@ public class AccountServiceImpl implements AccountService {
 
     @Override
     public List<AccountDto> getAvailableInterviewer(MeetingTime meetingTime) {
-		Set<MeetingView> meetings = meetingRepository.findDistinctByDateAndStartHourGreaterThanEqualAndEndHourLessThanEqual(
-				meetingTime.getMeetingDate(),
-				meetingTime.getStartHour(),
-				meetingTime.getEndHour()
-		);
-		Set<Long> exclusionSet = meetings.stream()
-				.map(MeetingView::getInterviwerId)
-				.collect(Collectors.toSet());
+		Set<Long> exclusionSet = getBusyInterviewerIn(meetingTime);
 		Set<User> availableInterviewers;
 		if (exclusionSet.isEmpty()) {
 			availableInterviewers = userRepository.findByRolesName("INTERVIEWER");
@@ -187,4 +181,20 @@ public class AccountServiceImpl implements AccountService {
 				.map(userMapper::toUserDto)
 				.toList();
     }
+
+	@Override
+	public boolean isInterviewerAvailable(Long interviewerId, MeetingTime meetingTime) {
+		return getBusyInterviewerIn(meetingTime).contains(interviewerId);
+	}
+
+	private Set<Long> getBusyInterviewerIn(MeetingTime meetingTime) {
+		Set<MeetingView> meetings = meetingRepository.findDistinctByDateAndStartHourGreaterThanEqualAndEndHourLessThanEqual(
+				meetingTime.getMeetingDate(),
+				meetingTime.getStartHour(),
+				meetingTime.getEndHour()
+		);
+		return meetings.stream()
+				.map(MeetingView::getInterviwerId)
+				.collect(Collectors.toSet());
+	}
 }
