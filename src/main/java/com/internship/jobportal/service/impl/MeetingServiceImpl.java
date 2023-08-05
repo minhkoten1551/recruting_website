@@ -5,6 +5,7 @@ import com.internship.jobportal.dto.question.QuestionSheet;
 import com.internship.jobportal.dto.template.ResponseTemplate;
 import com.internship.jobportal.dto.meeting.MeetingRequest;
 import com.internship.jobportal.dto.meeting.MeetingResponse;
+import com.internship.jobportal.exception.DuplicateResourceException;
 import com.internship.jobportal.exception.ExistingException;
 import com.internship.jobportal.exception.ResourceNotFoundException;
 import com.internship.jobportal.mapper.MeetingMapper;
@@ -101,6 +102,22 @@ public class MeetingServiceImpl implements MeetingService {
                 .orElseThrow(() -> new ResourceNotFoundException("User with id=" + request.getInterviewerId() + " not found"));
         OfficeLocation officeLocation = officeLocationRepo.findById(request.getOfficeLocationId())
                 .orElseThrow(() -> new ResourceNotFoundException("Office location not found with id=" + request.getOfficeLocationId()));
+
+        // Check for user's role
+        if(!candidate.getRoles().toString().equals("CANDIDATE")){
+            throw new ResourceNotFoundException("Candidate id=" + request.getCandidateId() + " is incorrect");
+        } else if(!interviewer.getRoles().toString().equals("INTERVIEWER")){
+            throw new ResourceNotFoundException("Interviewer id=" + request.getInterviewerId() + " is incorrect");
+        }
+
+        // Check for existing meeting
+        if(meetingRepository.existsInterviewerIdAndStartHour(interviewer.getId(), request.getStartHour())){
+            throw new DuplicateResourceException("This Interviewer attends another meeting in the assigned time interval");
+        }
+        else if(meetingRepository.existsCandidateIdAndStartHour(candidate.getId(), request.getStartHour())){
+            throw new DuplicateResourceException("This Candidate attends another meeting in the assigned time interval");
+        }
+
         Meeting meeting = meetingMapper.toMeetingEntity(request);
 
         meeting.setOfficeLocation(officeLocation);
