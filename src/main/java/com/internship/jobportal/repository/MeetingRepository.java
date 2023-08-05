@@ -10,10 +10,11 @@ import java.util.Set;
 import com.internship.jobportal.model.meeting.view.MeetingView;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
-public interface MeetingRepository extends JpaRepository<Meeting, Long>, JpaSpecificationExecutor<Meeting>  {
+public interface MeetingRepository extends JpaRepository<Meeting, Long>{
     Set<Meeting> findByDate(@Param("date") LocalDate date);
 
     @Query("SELECT m FROM Meeting m WHERE m.candidate.email = :email")
