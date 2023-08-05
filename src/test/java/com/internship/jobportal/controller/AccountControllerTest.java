@@ -20,7 +20,6 @@ import org.springframework.web.context.WebApplicationContext;
 
 @SpringBootTest(webEnvironment = WebEnvironment.RANDOM_PORT)
 @AutoConfigureMockMvc
-@WithMockUser(username = "fonku02", password = "Fonku2410", roles = "ADMIN")
 class AccountControllerTest {
 
     @Autowired
@@ -39,7 +38,7 @@ class AccountControllerTest {
     }
 
     @Test
-    @WithMockUser
+    @WithMockUser(roles = "ADMIN")
     void testGetAccounts() throws Exception {
         mockMvc.perform(get("/api/v1/accounts")
                 .contentType(MediaType.APPLICATION_JSON))
@@ -47,7 +46,7 @@ class AccountControllerTest {
     }
 
     @Test
-    @WithMockUser
+    @WithMockUser(roles = "ADMIN")
     void testFindAccount() throws Exception {
         mockMvc.perform(get("/api/v1/accounts/{id}", new Object[] {14L})
                 .contentType(MediaType.APPLICATION_JSON))
@@ -61,7 +60,7 @@ class AccountControllerTest {
     }
 
     @Test
-    @WithMockUser
+    @WithMockUser(roles = "ADMIN")
     void testGetAccountsByType() throws Exception {
         mockMvc.perform(get("/api/v1/accounts/{accountType:interviewers|admins|candidates|recruiters}",
                 "admins")
