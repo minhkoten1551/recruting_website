@@ -40,7 +40,7 @@ class PermissionControllerTest {
     @WithMockUser(roles = {"ADMIN"})
     void testGetSystemPermissions() throws Exception {
         mvc.perform(get("/api/v1/permissions")
-            .contentType(MediaType.APPLICATION_JSON))
+                .contentType(MediaType.APPLICATION_JSON))
             .andExpect(status().isOk());
     }
 }

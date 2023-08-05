@@ -42,7 +42,7 @@ class AccountControllerTest {
     @WithMockUser
     void testGetAccounts() throws Exception {
         mockMvc.perform(get("/api/v1/accounts")
-            .contentType(MediaType.APPLICATION_JSON))
+                .contentType(MediaType.APPLICATION_JSON))
             .andExpect(status().isOk());
     }
 
@@ -50,7 +50,7 @@ class AccountControllerTest {
     @WithMockUser
     void testFindAccount() throws Exception {
         mockMvc.perform(get("/api/v1/accounts/{id}", new Object[] {14L})
-            .contentType(MediaType.APPLICATION_JSON))
+                .contentType(MediaType.APPLICATION_JSON))
             .andExpect(status().isOk())
             .andExpect(jsonPath("$.data.id").value(14L))
             .andExpect(jsonPath("$.data.email").value("phongvugia17@gmail.com"));
@@ -65,7 +65,7 @@ class AccountControllerTest {
     void testGetAccountsByType() throws Exception {
         mockMvc.perform(get("/api/v1/accounts/{accountType:interviewers|admins|candidates|recruiters}",
                 "admins")
-            .contentType(MediaType.APPLICATION_JSON))
+                .contentType(MediaType.APPLICATION_JSON))
             .andExpect(status().isOk());
     }
 
@@ -73,7 +73,7 @@ class AccountControllerTest {
     @WithMockUser(roles = {"RECRUITER"})
     void testGetApplications() throws Exception {
         mockMvc.perform(get("/api/v1/accounts/{candidateId}/applications", new Object[] {31L})
-            .contentType(MediaType.APPLICATION_JSON))
+                .contentType(MediaType.APPLICATION_JSON))
             .andExpect(status().isOk());
     }
 }
