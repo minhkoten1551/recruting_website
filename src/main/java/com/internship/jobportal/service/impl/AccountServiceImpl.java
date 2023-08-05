@@ -4,17 +4,24 @@ import static com.internship.jobportal.utils.FileFormatValidator.isSupportedImag
 import static com.internship.jobportal.utils.UniqueFileNameGenerator.getFileExtension;
 
 import com.internship.jobportal.dto.AccountDto;
+import com.internship.jobportal.dto.MeetingTime;
 import com.internship.jobportal.dto.profile.ProfileDto;
+import com.internship.jobportal.dto.profile.ProfileEmail;
 import com.internship.jobportal.dto.template.PaginatedResponseTemplate;
 import com.internship.jobportal.exception.FileFormatException;
 import com.internship.jobportal.exception.ResourceNotFoundException;
 import com.internship.jobportal.mapper.UserMapper;
 import com.internship.jobportal.model.User;
 import com.internship.jobportal.model.contanst.Gender;
+import com.internship.jobportal.model.meeting.Meeting;
+import com.internship.jobportal.model.meeting.view.MeetingView;
+import com.internship.jobportal.repository.MeetingRepository;
 import com.internship.jobportal.repository.auth.UserRepository;
 import com.internship.jobportal.service.AccountService;
 import com.internship.jobportal.service.CloudinaryService;
 
+import java.time.LocalDateTime;
+import java.time.LocalTime;
 import java.time.format.DateTimeFormatter;
 
 import com.internship.jobportal.service.RoleService;
@@ -33,6 +40,7 @@ import java.lang.reflect.Field;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.stream.Collectors;
 import org.springframework.web.multipart.MultipartFile;
 
@@ -45,6 +53,7 @@ public class AccountServiceImpl implements AccountService {
 	private final CloudinaryService cloudinaryService;
 	private final UserMapper userMapper;
 	private final RoleService roleService;
+	private final MeetingRepository meetingRepository;
 
 	@Override
 	public PaginatedResponseTemplate<List<AccountDto>> getAccounts(String username, String role,
@@ -96,7 +105,7 @@ public class AccountServiceImpl implements AccountService {
 	) {
 		var savedProfile = (User) userDetails;
 		fields.forEach((key, value) -> {
-			Field field = ReflectionUtils.findField(User.class, key.toString());
+			Field field = ReflectionUtils.findField(User.class, key);
             field.setAccessible(true);
 			Class<?> type = field.getType();
 			if (type.equals(LocalDate.class)) {
@@ -155,4 +164,27 @@ public class AccountServiceImpl implements AccountService {
 		// delete the user from the database
 		userRepository.deleteById(id);
 	}
+
+    @Override
+    public List<AccountDto> getAvailableInterviewer(MeetingTime meetingTime) {
+		Set<MeetingView> meetings = meetingRepository.findDistinctByDateAndStartHourGreaterThanEqualAndEndHourLessThanEqual(
+				meetingTime.getMeetingDate(),
+				meetingTime.getStartHour(),
+				meetingTime.getEndHour()
+		);
+		Set<Long> exclusionSet = meetings.stream()
+				.map(MeetingView::getInterviwerId)
+				.collect(Collectors.toSet());
+		Set<User> availableInterviewers;
+		if (exclusionSet.isEmpty()) {
+			availableInterviewers = userRepository.findByRolesName("INTERVIEWER");
+		}
+		else{
+			availableInterviewers = userRepository.findByRolesNameAndIdNotIn("INTERVIEWER", exclusionSet);
+		}
+		return availableInterviewers
+				.stream()
+				.map(userMapper::toUserDto)
+				.toList();
+    }
 }

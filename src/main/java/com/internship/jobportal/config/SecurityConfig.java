@@ -57,6 +57,7 @@ public class SecurityConfig {
                         .requestMatchers("/api/v1/auth/refresh").permitAll()
                             .requestMatchers("/api/v1/auth/**").permitAll()
                         // User account and Profile
+                        .requestMatchers("/api/v1/accounts/recruiters/**","/api/v1/accounts/admins/**" ).hasAnyRole("ADMIN")
                         .requestMatchers("/api/v1/accounts/**").hasAnyRole("ADMIN", "RECRUITER")
                         // profiles
                         .requestMatchers("/api/v1/profile/**").authenticated()

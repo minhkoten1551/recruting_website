@@ -3,9 +3,12 @@ package com.internship.jobportal.repository;
 import com.internship.jobportal.model.User;
 import com.internship.jobportal.model.meeting.Meeting;
 import java.time.LocalDate;
+import java.time.LocalTime;
+import java.util.Collection;
 import java.util.List;
 import java.util.Set;
 
+import com.internship.jobportal.model.meeting.view.MeetingView;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
@@ -23,9 +26,8 @@ public interface MeetingRepository extends JpaRepository<Meeting, Long> {
     Set<Meeting> findMeetingByInterviewer(User interviewer);
     Set<Meeting> findMeetingByRecruiter(User recruiter);
 
-//    boolean existsInterviewerIdAndStartHour(Long id, LocalTime startHour);
-//
-//    boolean existsCandidateIdAndStartHour(Long id, LocalTime startHour);
-
     List<Meeting> findByInterviewerId(Long id, Pageable pageable);
+    Set<MeetingView> findDistinctByDateAndStartHourGreaterThanEqualAndEndHourLessThanEqual(LocalDate date, LocalTime startHour, LocalTime endHour);
 }
+
+

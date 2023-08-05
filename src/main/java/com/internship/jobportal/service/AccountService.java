@@ -1,9 +1,13 @@
 package com.internship.jobportal.service;
 
+import com.internship.jobportal.dto.MeetingTime;
 import com.internship.jobportal.dto.profile.ProfileDto;
 import com.internship.jobportal.dto.AccountDto;
 
+import com.internship.jobportal.dto.profile.ProfileEmail;
 import com.internship.jobportal.dto.template.PaginatedResponseTemplate;
+
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Map;
 
@@ -61,4 +65,6 @@ public interface AccountService {
 	 * @throws ResourceNotFoundException
 	 */
 	void deleteAccount(Long id);
+
+    List<AccountDto> getAvailableInterviewer(MeetingTime meetingTime);
 }

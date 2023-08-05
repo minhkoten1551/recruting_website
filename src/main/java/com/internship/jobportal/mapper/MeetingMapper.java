@@ -15,7 +15,6 @@ import org.mapstruct.factory.Mappers;
     uses = {OfficeLocationMapper.class, UserMapper.class, RoleMapper.class, ApplicationMapper.class}
 )
 public interface MeetingMapper {
-    MeetingMapper INSTANCE = Mappers.getMapper(MeetingMapper.class);
 
     @Mapping(target = "officeLocation", ignore = true)
     @Mapping(target = "interviewer", ignore = true)

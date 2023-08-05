@@ -96,14 +96,13 @@ public class MeetingController {
             responseCode = "404",
             description = "Unknown meeting id"
     )
-    @RequestMapping(value = "/{id:[\\d]+}", method = RequestMethod.PATCH,
-            consumes = MediaType.APPLICATION_JSON_VALUE)
+    @PatchMapping("/{id:[\\d]+}")
     public ResponseEntity<ResponseTemplate<MeetingResponse>> updateMeeting(
             @PathVariable Long id,
             @RequestBody MeetingRequest request
     ) {
         var meeting = meetingService.update(id, dtoUtil.filterNullValue(request));
-        return ResponseEntity.status(HttpStatus.CREATED)
+            return ResponseEntity.status(HttpStatus.CREATED)
                 .body(meeting);
     }
 

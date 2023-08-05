@@ -115,7 +115,7 @@ public class MeetingServiceImpl implements MeetingService {
             application.setStatus(ApplicationStatus.IN_PROGRESS);
         }
         else{
-            throw new ExistingException("Application Resolved");
+            throw new ExistingException("Resolved Application");
         }
         meeting.setApplication(applicationRepository.save(application));
         var response = meetingMapper.meetingToResponse(meetingRepository.save(meeting));
@@ -173,14 +173,14 @@ public class MeetingServiceImpl implements MeetingService {
                 .findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException(String.format("Unknown ID %s", id)));
         fields.forEach((key, value) ->{
-            Field field = ReflectionUtils.findField(Meeting.class, key.toString());
+            Field field = ReflectionUtils.findField(Meeting.class, key);
             field.setAccessible(true);
             Class<?> type = field.getType();
             if (type.equals(LocalDate.class)) {
                 DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd-MM-yyyy");
                 value = LocalDate.parse((String) value, formatter);
             } else if(type.equals(LocalTime.class)){
-                DateTimeFormatter formatter = DateTimeFormatter.ofPattern("hh:mm");
+                DateTimeFormatter formatter = DateTimeFormatter.ofPattern("HH:mm:ss");
                 value = LocalTime.parse((String) value, formatter);
             } else if (type.equals(MeetingStatus.class)){
                 value = MeetingStatus.valueOf((String) value);
@@ -197,7 +197,7 @@ public class MeetingServiceImpl implements MeetingService {
         User userCandidate = userRepository.getReferenceById(meeting.getCandidate().getId());
         User userInterviewer = userRepository.getReferenceById(meeting.getInterviewer().getId());
         mailMeetingInfo(userCandidate, userInterviewer, meeting);
-// TODO: fix this error
+
         return ResponseTemplate.<MeetingResponse>builder()
                 .code(HttpStatus.CREATED.value())
                 .messages("Created Successfully")

@@ -1,6 +1,8 @@
 package com.internship.jobportal.controller;
 
+import com.fasterxml.jackson.annotation.JsonView;
 import com.internship.jobportal.dto.AccountDto;
+import com.internship.jobportal.dto.MeetingTime;
 import com.internship.jobportal.dto.template.PaginatedResponseTemplate;
 import com.internship.jobportal.dto.post.ApplicationResponse;
 import com.internship.jobportal.dto.profile.ProfileDto;
@@ -11,6 +13,7 @@ import com.internship.jobportal.service.AccountService;
 import com.internship.jobportal.service.ApplicationService;
 import com.internship.jobportal.service.AuthenticationService;
 import com.internship.jobportal.service.UserService;
+import com.internship.jobportal.view.View;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
@@ -29,7 +32,9 @@ import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
 import javax.naming.Name;
+import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Objects;
 
 @RestController
 @RequestMapping("/api/v1/accounts")
@@ -104,14 +109,19 @@ public class AccountController {
         responseCode = "201",
         description = "Retrieved Successfully"
     )
+	@JsonView(View.Summary.class)
     @GetMapping("/{accountType:interviewers|admins|candidates|recruiters}")
-    public ResponseEntity<List<ProfileDto>> getAccountsByType(
-            @PathVariable String accountType,
-            @RequestParam(defaultValue = "1") @Range(min=1, max=10) int page,
-            @RequestParam(defaultValue = "10")@Range(min=1, max=50) int size
-    ){
+    public ResponseEntity<List<?>> getAccountsByType(
+			@PathVariable String accountType,
+			@RequestParam(defaultValue = "1") @Range(min=1, max=10) int page,
+			@RequestParam(defaultValue = "10")@Range(min=1, max=50) int size,
+			@RequestBody(required = false) MeetingTime meetingTime
+			){
         accountType = (String) accountType.subSequence(0, accountType.length()-1);
-        PageRequest pageFormat = PageRequest.of(page-1, size, Sort.by("username"));
+		PageRequest pageFormat = PageRequest.of(page - 1, size, Sort.by("username"));
+		if (accountType.equals("interviewer") && !Objects.isNull(meetingTime)) {
+			return ResponseEntity.ok(accountService.getAvailableInterviewer(meetingTime));
+		}
         List<ProfileDto> interviewers = accountService.getAccountsByType(accountType.toUpperCase(), pageFormat);
         return ResponseEntity.ok(interviewers);
     }
