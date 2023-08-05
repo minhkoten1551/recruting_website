@@ -1,9 +1,11 @@
 package com.internship.jobportal.service.impl;
 
+import com.internship.jobportal.dto.question.MeetingQuestionDto;
 import com.internship.jobportal.dto.question.QuestionSheet;
 import com.internship.jobportal.dto.template.ResponseTemplate;
 import com.internship.jobportal.dto.meeting.MeetingRequest;
 import com.internship.jobportal.dto.meeting.MeetingResponse;
+import com.internship.jobportal.exception.DuplicateResourceException;
 import com.internship.jobportal.exception.ExistingException;
 import com.internship.jobportal.exception.ResourceNotFoundException;
 import com.internship.jobportal.mapper.MeetingMapper;
@@ -31,6 +33,7 @@ import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.mail.javamail.MimeMessageHelper;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.ReflectionUtils;
 
 import java.lang.reflect.Field;
@@ -40,6 +43,7 @@ import java.util.*;
 
 @RequiredArgsConstructor
 @Service
+@Transactional
 public class MeetingServiceImpl implements MeetingService {
     private final MeetingQuestionRepository meetingQuestionRepository;
     private final MeetingRepository meetingRepository;
@@ -52,13 +56,20 @@ public class MeetingServiceImpl implements MeetingService {
     @Value("${spring.mail.username}")
     private String fromEmail;
     private final QuestionMapper questionMapper;
+    private final QuestionRepository questionRepository;
 
     public ResponseTemplate<Set<MeetingResponse>> getRelatedMeetings(UserDetails userDetails, Pageable pageable){
         User user = (User) userDetails;
         Set<Meeting> meetings = new HashSet<>();
-        meetings.addAll(user.getMeetingAsCandidate());
-        meetings.addAll(user.getMeetingsAsRecruiter());
-        meetings.addAll(user.getMeetingAsInterviewer());
+        if (User.hasRole(user, "CANDIDATE")) {
+            meetings.addAll(meetingRepository.findMeetingByCandidate(user));
+        }
+        else if(User.hasRole(user, "RECRUITER")){
+            meetings.addAll(meetingRepository.findMeetingByRecruiter(user));
+        }
+        else if(User.hasRole(user, "INTERVIEWER")){
+            meetings.addAll(meetingRepository.findMeetingByInterviewer(user));
+        }
         return ResponseTemplate.<Set<MeetingResponse>>builder()
                         .code(HttpStatus.OK.value())
                         .data(meetingMapper.meetingToResponses(meetings))
@@ -91,6 +102,22 @@ public class MeetingServiceImpl implements MeetingService {
                 .orElseThrow(() -> new ResourceNotFoundException("User with id=" + request.getInterviewerId() + " not found"));
         OfficeLocation officeLocation = officeLocationRepo.findById(request.getOfficeLocationId())
                 .orElseThrow(() -> new ResourceNotFoundException("Office location not found with id=" + request.getOfficeLocationId()));
+
+        // Check for user's role
+        if(!candidate.getRoles().toString().equals("CANDIDATE")){
+            throw new ResourceNotFoundException("Candidate id=" + request.getCandidateId() + " is incorrect");
+        } else if(!interviewer.getRoles().toString().equals("INTERVIEWER")){
+            throw new ResourceNotFoundException("Interviewer id=" + request.getInterviewerId() + " is incorrect");
+        }
+
+        // Check for existing meeting
+        if(meetingRepository.existsInterviewerIdAndStartHour(interviewer.getId(), request.getStartHour())){
+            throw new DuplicateResourceException("This Interviewer attends another meeting in the assigned time interval");
+        }
+        else if(meetingRepository.existsCandidateIdAndStartHour(candidate.getId(), request.getStartHour())){
+            throw new DuplicateResourceException("This Candidate attends another meeting in the assigned time interval");
+        }
+
         Meeting meeting = meetingMapper.toMeetingEntity(request);
 
         meeting.setOfficeLocation(officeLocation);
@@ -219,6 +246,8 @@ public class MeetingServiceImpl implements MeetingService {
     public ResponseTemplate<String> addQuestionSheetToMeeting(
             QuestionSheet questionSheet
     ) {
+        Meeting meeting = meetingRepository.findById(questionSheet.getMeetingId())
+                .orElseThrow(() -> new ResourceNotFoundException("Meeting not found with id=" + questionSheet.getMeetingId()));
         List<MeetingQuestion> questions = questionSheet.getQuestions()
                 .stream()
                 .map(questionMapper::toMeetingQuestion)
@@ -230,6 +259,28 @@ public class MeetingServiceImpl implements MeetingService {
             .data("Question-sheet Added Successfully")
             .build();
     }
+    @Override
+    public ResponseTemplate<MeetingQuestionDto> addMeetingQuestion(Long meetingId, Long questionId,
+                                                                   String note, Integer mark) {
+
+        Meeting meeting = meetingRepository.findById(meetingId)
+                .orElseThrow(() -> new ResourceNotFoundException(
+                        "Meeting cannot found with id=" + meetingId));
+
+        Question question = questionRepository.findById(questionId)
+                .orElseThrow(() -> new ResourceNotFoundException(
+                        "Question cannot found with id=" + questionId));
+        MeetingQuestionId id = new MeetingQuestionId(questionId, meetingId);
+        meetingQuestionRepository.save(new MeetingQuestion(id, question, meeting, note, mark));
+
+        var response = new MeetingQuestionDto(questionId, questionMapper.toQuestionDto(question), note, mark);
+        return ResponseTemplate.<MeetingQuestionDto>builder()
+                .code(HttpStatus.OK.value())
+                .messages("Successfully")
+                .data(response)
+                .build();
+    }
+
 }
 
 

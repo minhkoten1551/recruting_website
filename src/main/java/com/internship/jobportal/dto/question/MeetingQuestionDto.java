@@ -18,7 +18,6 @@ public class MeetingQuestionDto {
     @JsonProperty(access = JsonProperty.Access.WRITE_ONLY)
     private Long questionID;
     @JsonProperty(access = JsonProperty.Access.READ_ONLY)
-    @JsonUnwrapped
     private QuestionDto question;
     private String note;
     private Integer mark;

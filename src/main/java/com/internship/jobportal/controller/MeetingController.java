@@ -198,23 +198,40 @@ public class MeetingController {
         return ResponseEntity.ok(meetingService.getRelatedMeetings(userDetails, pageFormat));
     }
 
+//    @Operation(
+//            summary = "Add questions into a meeting",
+//            description = "Use this endpoint to add questions into their assigned meetings"
+//    )
+//    @ApiResponse(
+//            responseCode = "201",
+//            description = "Successfully add question"
+//    )
+//    @PostMapping("/{meetingId:[\\d]+}/questions")
+//    public ResponseEntity<ResponseTemplate<String>> addQuestionToMeeting(
+//            @RequestBody QuestionSheet questionSheet,
+//            @PathVariable("meetingId") Long meetingId
+//    ) {
+//        questionSheet.setMeetingId(meetingId);
+//        return ResponseEntity.status(HttpStatus.CREATED)
+//                .body(meetingService.addQuestionSheetToMeeting(questionSheet));
+//    }
     @Operation(
             summary = "Add questions into a meeting",
-            description = "Use this endpoint to add questions into their assigned meetings"
+            description = "Use this endpoint for interviewer to add questions into their assigned meetings"
     )
     @ApiResponse(
             responseCode = "201",
             description = "Successfully add question"
     )
-    @PostMapping("/{meetingId:[\\d]+}/questions")
-    public ResponseEntity<ResponseTemplate<String>> addQuestionToMeeting(
-            @RequestBody QuestionSheet questionSheet,
+    @PostMapping("/{meetingId}/questions")
+    public ResponseEntity<ResponseTemplate<MeetingQuestionDto>> addQuestionToMeeting(
+            @RequestBody MeetingQuestionDto req,
             @PathVariable("meetingId") Long meetingId
     ) {
-        questionSheet.setMeetingId(meetingId);
         return ResponseEntity.status(HttpStatus.CREATED)
-                .body(meetingService.addQuestionSheetToMeeting(questionSheet));
+                .body(meetingService.addMeetingQuestion(meetingId, req.getQuestionID(), req.getNote(), req.getMark()));
     }
+
 
     @Operation(
             summary = "Get questionsheet prepared for a meeting",

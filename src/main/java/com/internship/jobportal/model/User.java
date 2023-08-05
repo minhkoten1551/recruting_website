@@ -77,7 +77,7 @@ public class  User implements UserDetails {
     @Column(name = "avatar_image_path")
     private String avatarImagePath;
 
-    @OneToMany(mappedBy = "postedBy")
+    @OneToMany(mappedBy = "postedBy", fetch = FetchType.EAGER, cascade = CascadeType.ALL)
     private List<JobPost> jobPosts;
 
     // Authentication of the account---------------------------------------------------------
@@ -97,13 +97,13 @@ public class  User implements UserDetails {
     private Set<Role> roles;
 
     // Involved meetings
-    @OneToMany(mappedBy = "candidate", fetch = FetchType.EAGER)
+    @OneToMany(mappedBy = "candidate", fetch = FetchType.LAZY)
     private Set<Meeting> meetingAsCandidate = new HashSet<>();
 
-    @OneToMany(mappedBy = "interviewer", fetch = FetchType.EAGER)
+    @OneToMany(mappedBy = "interviewer", fetch = FetchType.LAZY)
     private Set<Meeting> meetingAsInterviewer = new HashSet<>();
 
-    @OneToMany(mappedBy = "recruiter", fetch = FetchType.EAGER)
+    @OneToMany(mappedBy = "recruiter", fetch = FetchType.LAZY)
     private Set<Meeting> meetingsAsRecruiter = new HashSet<>();
     // UserDetails implementations--------------------------------------------------------------
     @Override
@@ -163,5 +163,23 @@ public class  User implements UserDetails {
         for (Meeting meeting : meetingAsInterviewer) {
             meeting.setInterviewer(null);
         }
+    }
+    @Override
+    public boolean equals(Object target) {
+        if (!(target instanceof User)) {
+            return false;
+        }
+        return Objects.equals(this.id, ((User) target).getId());
+    }
+
+    public static boolean hasRole(User user, final String roleName) {
+
+        Role proxy = Role.of(roleName);
+        for (var role : user.getRoles()) {
+            if(role.equals(proxy)){
+                return true;
+            }
+        }
+        return false;
     }
 }

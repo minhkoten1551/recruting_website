@@ -1,5 +1,6 @@
 package com.internship.jobportal.service;
 
+import com.internship.jobportal.dto.question.MeetingQuestionDto;
 import com.internship.jobportal.dto.question.QuestionSheet;
 import com.internship.jobportal.dto.template.ResponseTemplate;
 import com.internship.jobportal.dto.meeting.MeetingRequest;
@@ -50,5 +51,7 @@ public interface MeetingService {
 
     ResponseTemplate<String> addQuestionSheetToMeeting(QuestionSheet questionSheet);
 
+    ResponseTemplate<MeetingQuestionDto> addMeetingQuestion(Long meetingId, Long questionId,
+                                                            String note, Integer mark);
 }
 

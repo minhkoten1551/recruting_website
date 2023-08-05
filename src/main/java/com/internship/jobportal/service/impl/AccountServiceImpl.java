@@ -103,7 +103,7 @@ public class AccountServiceImpl implements AccountService {
 				DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd-MM-yyyy");
 				value = LocalDate.parse((String) value, formatter);
 			} else if (type.equals(Gender.class)) {
-				value = Gender.valueOf((String) value);
+				value = Gender.valueOf(((String) value).toUpperCase());
 			}
 			ReflectionUtils.setField(field, savedProfile, value);
 			field.setAccessible(false);

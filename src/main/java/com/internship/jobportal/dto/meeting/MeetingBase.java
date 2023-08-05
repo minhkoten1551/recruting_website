@@ -23,12 +23,10 @@ public abstract class MeetingBase {
     @Schema(
             example = "11:00"
     )
-    @JsonFormat(pattern = "hh:mm")
     private LocalTime startHour;
     @Schema(
             example = "12:00"
     )
-    @JsonFormat(pattern = "hh:mm")
     private LocalTime endHour;
     private String position;
     @ValidEnum(

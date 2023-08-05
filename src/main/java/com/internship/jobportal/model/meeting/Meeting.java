@@ -31,7 +31,7 @@ public class Meeting implements Serializable {
     @JsonProperty(access = JsonProperty.Access.READ_ONLY)
     private Long id;
 
-    @ManyToOne(fetch = FetchType.LAZY, cascade = CascadeType.ALL)
+    @ManyToOne(fetch = FetchType.EAGER, cascade = CascadeType.ALL)
     @JoinColumn(name = "meeting_location_id", referencedColumnName = "id")
     private OfficeLocation officeLocation;
 
@@ -65,7 +65,7 @@ public class Meeting implements Serializable {
     @Column(name = "end_hour")
     private LocalTime endHour;
 
-    @ManyToOne(fetch = FetchType.LAZY)
+    @ManyToOne(fetch = FetchType.EAGER)
     @JoinColumn(name = "application_id", referencedColumnName = "id", unique = true, nullable = false)
     private Application application;
 
