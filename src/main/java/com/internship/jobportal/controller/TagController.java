@@ -100,7 +100,7 @@ public class TagController {
 		return ResponseEntity.ok(response);
 	}
 
-	@Operation(summary = "Create tag", description = "Create a tag, the data field of the response contains TagDto object",
+	@Operation(summary = "Request tag", description = "Request a tag, the data field of the response contains TagDto object",
 		responses = {
 			@ApiResponse(responseCode = "201", description = "Tag created",
 				content = @Content(mediaType = "application/json", schema = @Schema(implementation = TagDto.class))),
@@ -109,8 +109,10 @@ public class TagController {
 		}
 	)
 	@PostMapping
-	public ResponseEntity<TagDto> createTag(@RequestBody @Valid TagDto tag) {
-		TagDto createdTag = tagService.createTag(tag);
+	public ResponseEntity<ResponseTemplate<TagDto>> createTag(@RequestBody @Valid TagDto tag) {
+
+		ResponseTemplate<TagDto> createdTag = tagService.createTag(tag);
+
 		return ResponseEntity.status(HttpStatus.CREATED).body(createdTag);
 	}
 
@@ -124,8 +126,9 @@ public class TagController {
 		}
 	)
 	@PutMapping("/{id}")
-	public ResponseEntity<TagDto> updateTag(@PathVariable Long id, @RequestBody @Valid TagDto tag) {
-		TagDto updatedTag = tagService.updateTag(id, tag);
+	public ResponseEntity<ResponseTemplate<TagDto>> updateTag(@PathVariable Long id,
+		@RequestBody @Valid TagDto tag) {
+		ResponseTemplate<TagDto> updatedTag = tagService.updateTag(id, tag);
 		return ResponseEntity.ok(updatedTag);
 	}
 
@@ -139,7 +142,7 @@ public class TagController {
 		}
 	)
 	@DeleteMapping("/{id}")
-	public ResponseEntity<ResponseTemplate<TagDto> > deleteTag(@PathVariable Long id) {
+	public ResponseEntity<ResponseTemplate<TagDto>> deleteTag(@PathVariable Long id) {
 		ResponseTemplate<TagDto> response = tagService.deleteTag(id);
 		return ResponseEntity.ok(response);
 	}

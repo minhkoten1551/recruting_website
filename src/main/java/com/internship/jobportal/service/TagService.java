@@ -4,6 +4,7 @@ import com.internship.jobportal.dto.template.PaginatedResponseTemplate;
 import com.internship.jobportal.dto.template.ResponseTemplate;
 import com.internship.jobportal.dto.TagDto;
 
+import com.internship.jobportal.model.Tag;
 import java.util.List;
 
 public interface TagService {
@@ -25,8 +26,6 @@ public interface TagService {
 	 */
 	ResponseTemplate<TagDto> getTagById(Long id);
 
-	List<TagDto> getTagsByIds(List<Long> ids);
-
 	/**
 	 * This method is used to get all the tags
 	 *
@@ -43,7 +42,7 @@ public interface TagService {
 	 * @param tag The tag to be created
 	 * @return A ResponseTemplate containing the created tag
 	 */
-	TagDto createTag(TagDto tag);
+	ResponseTemplate<TagDto> createTag(TagDto tag);
 
 	/**
 	 * This method is used to update a tag
@@ -52,7 +51,7 @@ public interface TagService {
 	 * @param tag The tag to be updated
 	 * @return A ResponseTemplate containing the updated tag
 	 */
-	TagDto updateTag(Long id, TagDto tag);
+	ResponseTemplate<TagDto> updateTag(Long id, TagDto tag);
 
 	/**
 	 * This method is used to delete a tag

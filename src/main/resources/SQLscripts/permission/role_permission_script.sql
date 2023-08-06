@@ -1,3 +1,25 @@
+INSERT INTO permission (id, resource, action)
+VALUES (1, 'meeting', 'WRITE'),
+       (2, 'meeting', 'READ'),
+       (3, 'meeting', 'UPDATE'),
+       (4, 'meeting', 'DELETE'),
+       (5, 'jobPost', 'WRITE'),
+       (6, 'jobPost', 'READ'),
+       (7, 'jobPost', 'UPDATE'),
+       (8, 'jobPost', 'DELETE'),
+       (9, 'resume', 'WRITE'),
+       (10, 'resume', 'READ'),
+       (11, 'resume', 'UPDATE'),
+       (12, 'resume', 'DELETE'),
+       (13, 'application', 'WRITE'),
+       (14, 'application', 'READ'),
+       (15, 'application', 'UPDATE'),
+       (16, 'application', 'DELETE'),
+       (17, 'tag', 'WRITE'),
+       (18, 'tag', 'READ'),
+       (19, 'tag', 'UPDATE'),
+       (20, 'tag', 'DELETE');
+
 -- populate permission
 INSERT INTO permission(id, resource, action) VALUES(nextval(permission_id_seq), 'question', 'write');
 INSERT INTO permission(id, resource, action) VALUES(nextval(permission_id_seq), 'question', 'read');

@@ -23,20 +23,12 @@ import java.util.Optional;
 public interface ApplicationRepository extends JpaRepository<Application, Long>,
 	JpaSpecificationExecutor<Application> {
 
-	Page<Application> findAllByCandidateId(Long candidateId,
-		Pageable pageable);
-
-	List<Application> findAllByJobPostId(Long jobPostId);
-
 	boolean existsApplicationByCandidateIdAndJobPostId(Long candidateId, Long jobPostId);
-
-
-	List<Application> findAllByCreatedAtBetween(LocalDateTime startDate, LocalDateTime endDate);
 
 	List<Application> findAllByCreatedAtIsAfter(LocalDateTime date);
 
-
-	int countByCreatedAtBetweenAndStatus(LocalDateTime startDate, LocalDateTime endDate, ApplicationStatus status);
+	int countByCreatedAtBetweenAndStatus(LocalDateTime startDate, LocalDateTime endDate,
+		ApplicationStatus status);
 }
 
 

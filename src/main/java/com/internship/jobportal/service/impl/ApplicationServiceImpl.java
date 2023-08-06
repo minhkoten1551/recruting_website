@@ -94,8 +94,8 @@ public class ApplicationServiceImpl implements ApplicationService {
 		applicationResponse.setJobPostId(savedApplication.getJobPost().getId());
 		// set candidate
 		ProfileDto profileDto = userMapper.toProfileDto(user);
-		profileDto.setAvatarImageUrl(cloudinaryService
-			.getTransformedImageUrl(user.getAvatarImagePath(), 200, 200));
+//		profileDto.setAvatarImageUrl(cloudinaryService
+//			.getTransformedImageUrl(user.getAvatarImagePath(), 200, 200));
 		applicationResponse.setCandidate(profileDto);
 		// set resume
 		ResumeDto resumeDto = resumeMapper.toResumeDto(savedApplication.getResume());
@@ -122,8 +122,6 @@ public class ApplicationServiceImpl implements ApplicationService {
 		applicationResponse.setJobPostId(application.getJobPost().getId());
 		// set candidate
 		ProfileDto profileDto = userMapper.toProfileDto(application.getCandidate());
-//		profileDto.setAvatarImageUrl(cloudinaryService
-//			.getTransformedImageUrl(application.getCandidate().getAvatarImagePath(), 200, 200));
 		applicationResponse.setCandidate(profileDto);
 		// set resume
 		ResumeDto resumeDto = resumeMapper.toResumeDto(application.getResume());
@@ -173,9 +171,6 @@ public class ApplicationServiceImpl implements ApplicationService {
 						.applicationToResponse(application);
 					ProfileDto profileDto = userMapper
 						.toProfileDto(application.getCandidate());
-//					profileDto.setAvatarImageUrl(
-//						cloudinaryService.getTransformedImageUrl(
-//							application.getCandidate().getAvatarImagePath(), 200, 200));
 					applicationResponse.setCandidate(profileDto);
 					applicationResponse.setJobPostId(application.getJobPost().getId());
 					// set resume
@@ -222,9 +217,6 @@ public class ApplicationServiceImpl implements ApplicationService {
 						.applicationToResponse(application);
 					ProfileDto profileDto = userMapper
 						.toProfileDto(application.getCandidate());
-//					profileDto.setAvatarImageUrl(
-//						cloudinaryService.getTransformedImageUrl(
-//							application.getCandidate().getAvatarImagePath(), 200, 200));
 					applicationResponse.setCandidate(profileDto);
 					applicationResponse.setJobPostId(application.getJobPost().getId());
 					// set resume
@@ -285,9 +277,6 @@ public class ApplicationServiceImpl implements ApplicationService {
 						.applicationToResponse(application);
 					ProfileDto profileDto = userMapper
 						.toProfileDto(application.getCandidate());
-					profileDto.setAvatarImageUrl(
-						cloudinaryService.getTransformedImageUrl(
-							application.getCandidate().getAvatarImagePath(), 200, 200));
 					applicationResponse.setCandidate(profileDto);
 					applicationResponse.setJobPostId(application.getJobPost().getId());
 					ResumeDto resumeDto = resumeMapper

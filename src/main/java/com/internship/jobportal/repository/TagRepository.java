@@ -13,13 +13,9 @@ import java.util.List;
 
 public interface TagRepository extends JpaRepository<Tag, Long> {
 
-    List<Tag> findAllByNameContainingIgnoreCase(String name);
+	Page<Tag> findAllByNameContainingIgnoreCase(String name, Pageable pageable);
 
-    List<Tag> findAllByIdIn(List<Long> ids);
+	@NotNull Page<Tag> findAll(@NotNull Pageable pageable);
 
-    Page<Tag> findAllByNameContainingIgnoreCase(String name, Pageable pageable);
-
-    @NotNull Page<Tag> findAll(@NotNull Pageable pageable);
-
-    boolean existsTagByNameEqualsIgnoreCase(String name);
+	boolean existsTagByNameEqualsIgnoreCase(String name);
 }

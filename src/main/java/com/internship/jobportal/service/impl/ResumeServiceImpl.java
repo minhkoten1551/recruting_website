@@ -52,7 +52,7 @@ public class ResumeServiceImpl implements ResumeService {
 				"File size limit exceeded. File size must be less than 10MB.");
 		}
 
-		String originalFilename = file.getOriginalFilename();
+		String originalFilename = file.getName();
 		String uniqueFilename = generateUniqueFileName(originalFilename);
 		String fileFormat = getFileExtension(uniqueFilename);
 
@@ -104,7 +104,7 @@ public class ResumeServiceImpl implements ResumeService {
 					"File size limit exceeded. File size must be less than 10MB.");
 			}
 
-			String originalFilename = file.getOriginalFilename();
+			String originalFilename = file.getName();
 			String uniqueFilename = generateUniqueFileName(originalFilename);
 			String fileFormat = getFileExtension(uniqueFilename);
 
@@ -116,7 +116,7 @@ public class ResumeServiceImpl implements ResumeService {
 			String firebasePath = FIREBASE_FOLDER + uniqueFilename;
 			firebaseService.uploadFile(file, firebasePath);
 
-			resume.setFileName(originalFilename);
+			resume.setFileName(file.getName());
 			resume.setFilePath(firebasePath);
 			resume.setFileFormat(fileFormat);
 		}

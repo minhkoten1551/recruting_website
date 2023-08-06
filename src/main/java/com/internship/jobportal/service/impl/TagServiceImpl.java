@@ -64,14 +64,6 @@ public class TagServiceImpl implements TagService {
 	}
 
 	@Override
-	public List<TagDto> getTagsByIds(List<Long> ids) {
-		return tagRepository.findAllById(ids)
-			.stream()
-			.map(tagMapper::toTagDto)
-			.toList();
-	}
-
-	@Override
 	public PaginatedResponseTemplate<List<TagDto>> getTags(String name, int page, int size) {
 		Pageable pageable = PageRequest.of(page - 1, size);
 
@@ -97,7 +89,7 @@ public class TagServiceImpl implements TagService {
 	}
 
 	@Override
-	public TagDto createTag(TagDto tag) {
+	public ResponseTemplate<TagDto> createTag(TagDto tag) {
 		tag.setName(sanitizeTagName(tag.getName()));
 
 		if (tagRepository.existsTagByNameEqualsIgnoreCase(tag.getName())) {
@@ -107,23 +99,33 @@ public class TagServiceImpl implements TagService {
 		Tag newTag = new Tag();
 		newTag.setName(tag.getName());
 		Tag savedTag = tagRepository.save(newTag);
-		return tagMapper.toTagDto(savedTag);
+
+		return ResponseTemplate.<TagDto>builder()
+			.code(HttpStatus.CREATED.value())
+			.messages("Successfully created tag")
+			.data(tagMapper.toTagDto(savedTag))
+			.build();
 	}
 
 	@Override
-	public TagDto updateTag(Long id, TagDto tag) {
-		if (!tagRepository.existsById(id)) {
-			throw new ResourceNotFoundException("Tag not found with id: %s".formatted(id));
-		}
+	public ResponseTemplate<TagDto> updateTag(Long id, TagDto tag) {
+		Tag existingTag = tagRepository.findById(id).orElseThrow(
+			() -> new ResourceNotFoundException("Tag not found with id: %s".formatted(id))
+		);
 		if (tagRepository.existsTagByNameEqualsIgnoreCase(tag.getName())) {
 			throw new DuplicateResourceException(
 				"Tag with name %s already exists".formatted(tag.getName()));
 		}
-		Tag existingTag = tagRepository.findById(id).orElse(null);
+
 
 		existingTag.setName(sanitizeTagName(tag.getName()));
 		Tag updatedTag = tagRepository.save(existingTag);
-		return tagMapper.toTagDto(updatedTag);
+
+		return ResponseTemplate.<TagDto>builder()
+			.code(HttpStatus.OK.value())
+			.messages("Successfully updated tag")
+			.data(tagMapper.toTagDto(updatedTag))
+			.build();
 	}
 
 
@@ -133,6 +135,7 @@ public class TagServiceImpl implements TagService {
 			throw new ResourceNotFoundException("Tag not found with id: %s".formatted(id));
 		}
 		tagRepository.deleteById(id);
+
 		return ResponseTemplate.<TagDto>builder()
 			.code(HttpStatus.OK.value())
 			.messages("Successfully deleted tag: %s".formatted(id))
