@@ -1,5 +1,7 @@
 package com.internship.jobportal.service.impl;
 
+import com.internship.jobportal.dto.AccountDto;
+import com.internship.jobportal.dto.MeetingTime;
 import com.internship.jobportal.dto.question.MeetingQuestionDto;
 import com.internship.jobportal.dto.question.QuestionSheet;
 import com.internship.jobportal.dto.template.ResponseTemplate;
@@ -15,6 +17,7 @@ import com.internship.jobportal.model.contanst.ApplicationStatus;
 import com.internship.jobportal.model.contanst.InterviewType;
 import com.internship.jobportal.model.contanst.MeetingStatus;
 import com.internship.jobportal.model.cv.Application;
+import com.internship.jobportal.model.cv.view.ApplicationView;
 import com.internship.jobportal.model.meeting.Meeting;
 import com.internship.jobportal.model.meeting.MeetingQuestion;
 import com.internship.jobportal.model.meeting.MeetingQuestionId;
@@ -23,6 +26,7 @@ import com.internship.jobportal.model.post.OfficeLocation;
 import com.internship.jobportal.repository.*;
 import com.internship.jobportal.repository.OfficeLocationRepository;
 import com.internship.jobportal.repository.auth.UserRepository;
+import com.internship.jobportal.service.AccountService;
 import com.internship.jobportal.service.MeetingService;
 import jakarta.mail.internet.MimeMessage;
 import lombok.RequiredArgsConstructor;
@@ -57,6 +61,7 @@ public class MeetingServiceImpl implements MeetingService {
     private String fromEmail;
     private final QuestionMapper questionMapper;
     private final QuestionRepository questionRepository;
+    private final AccountService accountService;
 
     public ResponseTemplate<Set<MeetingResponse>> getRelatedMeetings(UserDetails userDetails, Pageable pageable){
         User user = (User) userDetails;
@@ -109,31 +114,30 @@ public class MeetingServiceImpl implements MeetingService {
         } else if(!interviewer.getRoles().toString().equals("INTERVIEWER")){
             throw new ResourceNotFoundException("Interviewer id=" + request.getInterviewerId() + " is incorrect");
         }
-
-        // Check for existing meeting
-        if(meetingRepository.existsInterviewerIdAndStartHour(interviewer.getId(), request.getStartHour())){
+        // whether interviewer is available
+        if(!accountService.isInterviewerAvailable(interviewer.getId(), request.getMeetingTime())){
             throw new DuplicateResourceException("This Interviewer attends another meeting in the assigned time interval");
         }
-        else if(meetingRepository.existsCandidateIdAndStartHour(candidate.getId(), request.getStartHour())){
-            throw new DuplicateResourceException("This Candidate attends another meeting in the assigned time interval");
+        // whether the application made by the given candidate
+        ApplicationView appView = applicationRepository.findOwnerById(request.getApplicationId());
+        if (! appView.getOwnerId().equals(candidate.getId())) {
+            throw new ResourceNotFoundException("Candidate id and Application owner id does not match");
         }
-
-        Meeting meeting = meetingMapper.toMeetingEntity(request);
-
-        meeting.setOfficeLocation(officeLocation);
-        meeting.setCandidate(candidate);
-        meeting.setInterviewer(interviewer);
-        meeting.setRecruiter(recruiter);
-
-        // Resolve for application
+        // whether the application is already in progress or already resolved
         Application application = applicationRepository.findById(request.getApplicationId())
                 .orElseThrow(() -> new ResourceNotFoundException("Application with id=" + request.getApplicationId() + "cannot found"));
         if(application.getStatus() == ApplicationStatus.NEW || application.getStatus() == ApplicationStatus.REVIEWED){
             application.setStatus(ApplicationStatus.IN_PROGRESS);
         }
         else{
-            throw new ExistingException("Application Resolved");
+            throw new ExistingException("Resolved Application");
         }
+
+        Meeting meeting = meetingMapper.toMeetingEntity(request);
+        meeting.setOfficeLocation(officeLocation);
+        meeting.setCandidate(candidate);
+        meeting.setInterviewer(interviewer);
+        meeting.setRecruiter(recruiter);
         meeting.setApplication(applicationRepository.save(application));
         var response = meetingMapper.meetingToResponse(meetingRepository.save(meeting));
 
@@ -148,11 +152,9 @@ public class MeetingServiceImpl implements MeetingService {
     }
 
     private void mailMeetingInfo(User candidate, User interviewer, Meeting meeting) {
-//        String officeName = meeting.getOfficeLocation().getOfficeName();
-//        String street = meeting.getOfficeLocation().getStreet();
-//        String district = meeting.getOfficeLocation().getDistrict();
-//        String city = meeting.getOfficeLocation().getCity();
-
+        if(! candidate.isEmailNotiEnabled()){
+            return;
+        }
         try {
             MimeMessage mimeMessage = mailSender.createMimeMessage();
 
@@ -195,22 +197,36 @@ public class MeetingServiceImpl implements MeetingService {
                 .findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException(String.format("Unknown ID %s", id)));
         fields.forEach((key, value) ->{
-            Field field = ReflectionUtils.findField(Meeting.class, key.toString());
-            field.setAccessible(true);
-            Class<?> type = field.getType();
-            if (type.equals(LocalDate.class)) {
-                DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd-MM-yyyy");
-                value = LocalDate.parse((String) value, formatter);
-            } else if(type.equals(LocalTime.class)){
-                DateTimeFormatter formatter = DateTimeFormatter.ofPattern("hh:mm");
-                value = LocalTime.parse((String) value, formatter);
-            } else if (type.equals(MeetingStatus.class)){
-                value = MeetingStatus.valueOf((String) value);
-            } else if (type.equals(InterviewType.class)){
-                value = InterviewType.valueOf((String) value);
+            Field field = ReflectionUtils.findField(Meeting.class, key);
+            if (!Objects.isNull(field)) {
+                field.setAccessible(true);
+                Class<?> type = field.getType();
+                if (type.equals(LocalDate.class)) {
+                    DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd-MM-yyyy");
+                    value = LocalDate.parse((String) value, formatter);
+                } else if(type.equals(LocalTime.class)){
+                    DateTimeFormatter formatter = DateTimeFormatter.ofPattern("HH:mm:ss");
+                    value = LocalTime.parse((String) value, formatter);
+                } else if (type.equals(MeetingStatus.class)){
+                    value = MeetingStatus.valueOf((String) value);
+                } else if (type.equals(InterviewType.class)){
+                    value = InterviewType.valueOf((String) value);
+                }
+                ReflectionUtils.setField(field, meeting, value);
             }
-            ReflectionUtils.setField(field, meeting, value);
         });
+        if (fields.containsKey("interviewerId")) {
+            Long interviewerId = (Long) fields.get("interviewerId");
+            var interviewer = userRepository.findById(interviewerId)
+                    .orElseThrow(() -> new ResourceNotFoundException("Interviewer not found with id=" + interviewerId));
+            meeting.setInterviewer(interviewer);
+        }
+        if (fields.containsKey("candidateId")) {
+            Long candidateId = (Long) fields.get("candidateId");
+            var candidate = userRepository.findById(candidateId)
+                    .orElseThrow(() -> new ResourceNotFoundException("Interviewer not found with id=" + candidateId));
+            meeting.setInterviewer(candidate);
+        }
 
         // Update to database
         Meeting updatedMeeting = meetingRepository.save(meeting);
@@ -219,7 +235,7 @@ public class MeetingServiceImpl implements MeetingService {
         User userCandidate = userRepository.getReferenceById(meeting.getCandidate().getId());
         User userInterviewer = userRepository.getReferenceById(meeting.getInterviewer().getId());
         mailMeetingInfo(userCandidate, userInterviewer, meeting);
-// TODO: fix this error
+
         return ResponseTemplate.<MeetingResponse>builder()
                 .code(HttpStatus.CREATED.value())
                 .messages("Created Successfully")

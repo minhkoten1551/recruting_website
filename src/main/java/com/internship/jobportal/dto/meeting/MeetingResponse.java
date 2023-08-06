@@ -5,11 +5,13 @@ import com.internship.jobportal.dto.post.ApplicationDto;
 import com.internship.jobportal.dto.post.OfficeLocationDto;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
+import lombok.NoArgsConstructor;
 import lombok.Setter;
 import org.elasticsearch.search.profile.aggregation.ProfilingLeafBucketCollector;
 
 @Getter
 @Setter
+@NoArgsConstructor
 @AllArgsConstructor
 public class MeetingResponse extends MeetingBase{
     private Long id;

@@ -20,12 +20,18 @@ public class MeetingQuestion {
 
     @ManyToOne
     @MapsId("questionId") // in embeddable id
-    @JoinColumn(name = "question_id")
+    @JoinColumn(
+            name = "question_id",
+            foreignKey = @ForeignKey(name = "question_fk")
+    )
     private Question question;
 
     @ManyToOne
     @MapsId("meetingId") // in embeddable id
-    @JoinColumn(name = "meeting_id")
+    @JoinColumn(
+            name = "meeting_id",
+            foreignKey = @ForeignKey(name = "meeting_fk")
+    )
     private Meeting meeting;
 
     @Column(name = "note", columnDefinition = "TEXT")
