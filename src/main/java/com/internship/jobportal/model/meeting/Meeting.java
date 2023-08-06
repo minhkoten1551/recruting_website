@@ -30,8 +30,12 @@ public class Meeting implements Serializable {
     @JsonProperty(access = JsonProperty.Access.READ_ONLY)
     private Long id;
 
-    @ManyToOne(fetch = FetchType.EAGER, cascade = CascadeType.ALL)
-    @JoinColumn(name = "meeting_location_id", referencedColumnName = "id")
+    @ManyToOne(fetch = FetchType.EAGER)
+    @JoinColumn(
+            name = "meeting_location_id",
+            referencedColumnName = "id",
+            foreignKey = @ForeignKey(name = "meeting_office_location_fk")
+    )
     private OfficeLocation officeLocation;
 
     @Column(name = "meeting_title")
@@ -44,15 +48,27 @@ public class Meeting implements Serializable {
     private String position;
 
     @ManyToOne
-    @JoinColumn(name = "interviewer_id", referencedColumnName = "id")
+    @JoinColumn(
+            name = "interviewer_id",
+            referencedColumnName = "id",
+            foreignKey = @ForeignKey(name = "meeting_interviewer_fk")
+    )
     private User interviewer;
 
     @ManyToOne
-    @JoinColumn(name = "assigned_by_recruiter_id", referencedColumnName = "id")
+    @JoinColumn(
+            name = "assigned_by_recruiter_id",
+            referencedColumnName = "id",
+            foreignKey = @ForeignKey(name = "meeting_recruiter_fk")
+    )
     private User recruiter;
 
     @ManyToOne
-    @JoinColumn(name = "candidate_id", referencedColumnName = "id")
+    @JoinColumn(
+            name = "candidate_id",
+            referencedColumnName = "id",
+            foreignKey = @ForeignKey(name = "meeting_candidate_fk")
+    )
     private User candidate;
 
     @OneToMany(cascade = CascadeType.ALL, mappedBy = "meeting")
@@ -65,7 +81,13 @@ public class Meeting implements Serializable {
     private LocalTime endHour;
 
     @ManyToOne(fetch = FetchType.EAGER)
-    @JoinColumn(name = "application_id", referencedColumnName = "id", unique = true, nullable = false)
+    @JoinColumn(
+            name = "application_id",
+            referencedColumnName = "id",
+            unique = true,
+            nullable = false,
+            foreignKey = @ForeignKey(name = "meeting_application_fk")
+    )
     private Application application;
 
     @Enumerated(EnumType.STRING)
@@ -82,25 +104,25 @@ public class Meeting implements Serializable {
     @Override
     public int hashCode() {
         return Objects.hash(id, officeLocation, title, date, position,
-            interviewer, recruiter, candidate, startHour, endHour, application, type, meetingLink,  status);
+                interviewer, recruiter, candidate, startHour, endHour, application, type, meetingLink, status);
     }
 
     @Override
     public String toString() {
         return "Meeting {" +
-            "id=" + id +
-            ", officeLocation=" + officeLocation +
-            ", title=" + title +
-            ", time=" + date +
-            ", position=" + position +
-            ", interviewer=" + interviewer +
-            ", assigned_by=" + recruiter +
-            ", candidate=" + candidate +
-            ", startHour=" + startHour +
-            ", endHour=" + endHour +
-            ", attachedCvId=" + application +
-            ", type=" + type +
-            ", meetingLink=" + meetingLink +
-            ", status=" + status + "}";
+                "id=" + id +
+                ", officeLocation=" + officeLocation +
+                ", title=" + title +
+                ", time=" + date +
+                ", position=" + position +
+                ", interviewer=" + interviewer +
+                ", assigned_by=" + recruiter +
+                ", candidate=" + candidate +
+                ", startHour=" + startHour +
+                ", endHour=" + endHour +
+                ", attachedCvId=" + application +
+                ", type=" + type +
+                ", meetingLink=" + meetingLink +
+                ", status=" + status + "}";
     }
 }

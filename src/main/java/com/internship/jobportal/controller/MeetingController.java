@@ -16,6 +16,7 @@ import lombok.RequiredArgsConstructor;
 import org.hibernate.validator.constraints.Range;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.HttpStatusCode;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
@@ -119,16 +120,18 @@ public class MeetingController {
             description = "Unknown meeting id"
     )
     @DeleteMapping(path = "/{id:[\\d]+}")
-    public ResponseEntity<String> cancelMeeting(@PathVariable long id) {
+    public ResponseEntity<ResponseTemplate<String>> cancelMeeting(@PathVariable long id) {
         boolean isDeleted = meetingService.delete(id);
-        if (isDeleted) {
-            String successMessage = "Meeting deleted successfully";
-            return ResponseEntity.ok(successMessage);
-        } else {
-            String errorMessage = "Meeting could not be deleted with id: %s".formatted(id);
-            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(errorMessage);
+        String message = "Meeting deleted successfully";
+        if (!isDeleted) {
+            message = String.format("Meeting with id= %d already deleted before or not exist", id);
         }
+        return ResponseEntity.ok(ResponseTemplate.<String>builder()
+                .code(HttpStatus.OK.value())
+                .messages(message)
+                .build());
     }
+
 
     @Operation(
             summary = "Find meeting by date",
@@ -196,24 +199,6 @@ public class MeetingController {
         PageRequest pageFormat = PageRequest.of(page, size);
         return ResponseEntity.ok(meetingService.getRelatedMeetings(userDetails, pageFormat));
     }
-
-//    @Operation(
-//            summary = "Add questions into a meeting",
-//            description = "Use this endpoint to add questions into their assigned meetings"
-//    )
-//    @ApiResponse(
-//            responseCode = "201",
-//            description = "Successfully add question"
-//    )
-//    @PostMapping("/{meetingId:[\\d]+}/questions")
-//    public ResponseEntity<ResponseTemplate<String>> addQuestionToMeeting(
-//            @RequestBody QuestionSheet questionSheet,
-//            @PathVariable("meetingId") Long meetingId
-//    ) {
-//        questionSheet.setMeetingId(meetingId);
-//        return ResponseEntity.status(HttpStatus.CREATED)
-//                .body(meetingService.addQuestionSheetToMeeting(questionSheet));
-//    }
     @Operation(
             summary = "Add questions into a meeting",
             description = "Use this endpoint for interviewer to add questions into their assigned meetings"

@@ -17,9 +17,9 @@ import java.time.LocalTime;
 public class MeetingTime {
     @JsonFormat(pattern = "dd-MM-yyyy")
     @Schema(
-            example = "03-12-2023"
+        example = "03-12-2023"
     )
-    private LocalDate meetingDate;
+    private LocalDate date;
     @Schema(
             example = "12:00"
     )

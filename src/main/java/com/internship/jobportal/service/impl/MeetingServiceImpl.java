@@ -198,21 +198,35 @@ public class MeetingServiceImpl implements MeetingService {
                 .orElseThrow(() -> new ResourceNotFoundException(String.format("Unknown ID %s", id)));
         fields.forEach((key, value) ->{
             Field field = ReflectionUtils.findField(Meeting.class, key);
-            field.setAccessible(true);
-            Class<?> type = field.getType();
-            if (type.equals(LocalDate.class)) {
-                DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd-MM-yyyy");
-                value = LocalDate.parse((String) value, formatter);
-            } else if(type.equals(LocalTime.class)){
-                DateTimeFormatter formatter = DateTimeFormatter.ofPattern("HH:mm:ss");
-                value = LocalTime.parse((String) value, formatter);
-            } else if (type.equals(MeetingStatus.class)){
-                value = MeetingStatus.valueOf((String) value);
-            } else if (type.equals(InterviewType.class)){
-                value = InterviewType.valueOf((String) value);
+            if (!Objects.isNull(field)) {
+                field.setAccessible(true);
+                Class<?> type = field.getType();
+                if (type.equals(LocalDate.class)) {
+                    DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd-MM-yyyy");
+                    value = LocalDate.parse((String) value, formatter);
+                } else if(type.equals(LocalTime.class)){
+                    DateTimeFormatter formatter = DateTimeFormatter.ofPattern("HH:mm:ss");
+                    value = LocalTime.parse((String) value, formatter);
+                } else if (type.equals(MeetingStatus.class)){
+                    value = MeetingStatus.valueOf((String) value);
+                } else if (type.equals(InterviewType.class)){
+                    value = InterviewType.valueOf((String) value);
+                }
+                ReflectionUtils.setField(field, meeting, value);
             }
-            ReflectionUtils.setField(field, meeting, value);
         });
+        if (fields.containsKey("interviewerId")) {
+            Long interviewerId = (Long) fields.get("interviewerId");
+            var interviewer = userRepository.findById(interviewerId)
+                    .orElseThrow(() -> new ResourceNotFoundException("Interviewer not found with id=" + interviewerId));
+            meeting.setInterviewer(interviewer);
+        }
+        if (fields.containsKey("candidateId")) {
+            Long candidateId = (Long) fields.get("candidateId");
+            var candidate = userRepository.findById(candidateId)
+                    .orElseThrow(() -> new ResourceNotFoundException("Interviewer not found with id=" + candidateId));
+            meeting.setInterviewer(candidate);
+        }
 
         // Update to database
         Meeting updatedMeeting = meetingRepository.save(meeting);

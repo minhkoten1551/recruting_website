@@ -189,7 +189,7 @@ public class AccountServiceImpl implements AccountService {
 
 	private Set<Long> getBusyInterviewerIn(MeetingTime meetingTime) {
 		Set<MeetingView> meetings = meetingRepository.findDistinctByDateAndStartHourGreaterThanEqualAndEndHourLessThanEqual(
-				meetingTime.getMeetingDate(),
+				meetingTime.getDate(),
 				meetingTime.getStartHour(),
 				meetingTime.getEndHour()
 		);
