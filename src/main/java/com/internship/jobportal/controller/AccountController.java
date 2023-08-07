@@ -3,6 +3,7 @@ package com.internship.jobportal.controller;
 import com.fasterxml.jackson.annotation.JsonView;
 import com.internship.jobportal.dto.AccountDto;
 import com.internship.jobportal.dto.MeetingTime;
+import com.internship.jobportal.dto.profile.ProfileEmail;
 import com.internship.jobportal.dto.template.PaginatedResponseTemplate;
 import com.internship.jobportal.dto.post.ApplicationResponse;
 import com.internship.jobportal.dto.profile.ProfileDto;
@@ -109,7 +110,6 @@ public class AccountController {
         responseCode = "201",
         description = "Retrieved Successfully"
     )
-	@JsonView(View.Summary.class)
     @GetMapping("/{accountType:interviewers|admins|candidates|recruiters}")
     public ResponseEntity<List<?>> getAccountsByType(
 			@PathVariable String accountType,
@@ -122,8 +122,8 @@ public class AccountController {
 		if (accountType.equals("interviewer") && !Objects.isNull(meetingTime)) {
 			return ResponseEntity.ok(accountService.getAvailableInterviewer(meetingTime));
 		}
-        List<ProfileDto> interviewers = accountService.getAccountsByType(accountType.toUpperCase(), pageFormat);
-        return ResponseEntity.ok(interviewers);
+        var users = accountService.getAccountsByType(accountType.toUpperCase(), pageFormat);
+        return ResponseEntity.ok(users);
     }
 	@Operation(
 			summary = "Retrieve applications of a candidate by explicitly specifying the his/her account id",

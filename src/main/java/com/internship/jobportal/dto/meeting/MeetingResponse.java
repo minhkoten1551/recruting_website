@@ -1,5 +1,7 @@
 package com.internship.jobportal.dto.meeting;
 
+import com.internship.jobportal.dto.post.ApplicationRequest;
+import com.internship.jobportal.dto.post.ApplicationResponse;
 import com.internship.jobportal.dto.profile.ProfileEmail;
 import com.internship.jobportal.dto.post.ApplicationDto;
 import com.internship.jobportal.dto.post.OfficeLocationDto;
@@ -18,6 +20,5 @@ public class MeetingResponse extends MeetingBase{
     private OfficeLocationDto officeLocation;
     private ProfileEmail recruiter;
     private ProfileEmail interviewer;
-    private ProfileEmail candidate;
-    private ApplicationDto application;
+    private ApplicationResponse application;
 }

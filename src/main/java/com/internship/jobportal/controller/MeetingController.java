@@ -1,6 +1,7 @@
 package com.internship.jobportal.controller;
 
 
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.internship.jobportal.dto.template.ResponseTemplate;
 import com.internship.jobportal.dto.meeting.*;
 import com.internship.jobportal.dto.question.MeetingQuestionDto;
@@ -81,6 +82,7 @@ public class MeetingController {
             description = "Unknown id"
     )
     @GetMapping("/{id:[\\d]+}")
+    @JsonIgnoreProperties("data.application.jobPost")
     public ResponseEntity<ResponseTemplate<MeetingResponse>> getMeetings(@PathVariable long id){
         return ResponseEntity.ok(meetingService.find(id));
     }

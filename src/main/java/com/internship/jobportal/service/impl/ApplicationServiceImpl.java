@@ -223,9 +223,6 @@ public class ApplicationServiceImpl implements ApplicationService {
 						.applicationToResponse(application);
 					ProfileEmail profileDto = userMapper
 						.toProfileEmail(application.getCandidate());
-//					profileDto.setAvatarImageUrl(
-//						cloudinaryService.getTransformedImageUrl(
-//							application.getCandidate().getAvatarImagePath(), 200, 200));
 					applicationResponse.setCandidate(profileDto);
 					applicationResponse.setJobPostId(application.getJobPost().getId());
 					// set resume

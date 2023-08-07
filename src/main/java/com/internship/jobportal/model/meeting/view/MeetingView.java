@@ -8,5 +8,5 @@ public interface MeetingView {
     String getInterviewerName();
 
     @Value("#{target.getInterviewer().getId()}")
-    Long getInterviwerId();
+    Long getInterviewerId();
 }

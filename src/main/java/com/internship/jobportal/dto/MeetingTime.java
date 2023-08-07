@@ -23,9 +23,11 @@ public class MeetingTime {
     @Schema(
             example = "12:00"
     )
+    @JsonFormat(pattern = "HH:mm")
     private LocalTime startHour;
     @Schema(
             example = "13:00"
     )
+    @JsonFormat(pattern = "HH:mm")
     private LocalTime endHour;
 }

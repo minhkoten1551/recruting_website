@@ -37,7 +37,7 @@ public interface AccountService {
 	 * @param pageable page format to follow in the response
 	 * @return a list of ProfileDto
 	 */
-	List<ProfileDto> getAccountsByType(final String type, Pageable pageable);
+	List<ProfileEmail> getAccountsByType(final String type, Pageable pageable);
 
 	/**
 	 * Update profile of an authenticated user
@@ -67,7 +67,7 @@ public interface AccountService {
 	 */
 	void deleteAccount(Long id);
 
-    List<AccountDto> getAvailableInterviewer(MeetingTime meetingTime);
+    List<ProfileEmail> getAvailableInterviewer(MeetingTime meetingTime);
 
 	boolean isInterviewerAvailable(Long interviewerId, MeetingTime meetingTime);
 }

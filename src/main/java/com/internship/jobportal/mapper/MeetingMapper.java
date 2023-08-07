@@ -21,9 +21,11 @@ public interface MeetingMapper {
     @Mapping(target = "interviewer", ignore = true)
     @Mapping(target = "candidate", ignore = true)
     @Mapping(target = "recruiter", ignore = true)
+    @Mapping(source = "meetingTime.date", target = "date")
+    @Mapping(source = "meetingTime.startHour", target = "startHour")
+    @Mapping(source = "meetingTime.endHour", target = "endHour")
     Meeting toMeetingEntity(MeetingRequest request);
 
-    @Mapping(target = "candidate", qualifiedByName = "toProfileEmail")
     @Mapping(target = "recruiter", qualifiedByName = "toProfileEmail")
     @Mapping(target = "interviewer", qualifiedByName = "toProfileEmail")
     @Mapping(target = "meetingTime", expression = "java(collectMeetingTime(meeting))")

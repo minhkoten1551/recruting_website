@@ -87,14 +87,14 @@ public class AccountServiceImpl implements AccountService {
 			.build();
 	}
 	@Override
-	public List<ProfileDto> getAccountsByType(final String type, Pageable pageable) {
+	public List<ProfileEmail> getAccountsByType(final String type, Pageable pageable) {
 		if(!roleService.roleExists(type)){
 			throw new ResourceNotFoundException("Unknown " + type  + " role name");
 		}
 		// Retrieve Interviewers
 		List<User> interviewers = userRepository.findByRolesName(type, pageable);
 		return interviewers.stream()
-				.map(userMapper::toProfileDto)
+				.map(userMapper::toProfileEmail)
 				.collect(Collectors.toList());
 	}
 
@@ -167,7 +167,7 @@ public class AccountServiceImpl implements AccountService {
 	}
 
     @Override
-    public List<AccountDto> getAvailableInterviewer(MeetingTime meetingTime) {
+    public List<ProfileEmail> getAvailableInterviewer(MeetingTime meetingTime) {
 		Set<Long> exclusionSet = getBusyInterviewerIn(meetingTime);
 		Set<User> availableInterviewers;
 		if (exclusionSet.isEmpty()) {
@@ -178,13 +178,13 @@ public class AccountServiceImpl implements AccountService {
 		}
 		return availableInterviewers
 				.stream()
-				.map(userMapper::toUserDto)
+				.map(userMapper::toProfileEmail)
 				.toList();
     }
 
 	@Override
 	public boolean isInterviewerAvailable(Long interviewerId, MeetingTime meetingTime) {
-		return getBusyInterviewerIn(meetingTime).contains(interviewerId);
+		return !(getBusyInterviewerIn(meetingTime).contains(interviewerId));
 	}
 
 	private Set<Long> getBusyInterviewerIn(MeetingTime meetingTime) {
@@ -194,7 +194,7 @@ public class AccountServiceImpl implements AccountService {
 				meetingTime.getEndHour()
 		);
 		return meetings.stream()
-				.map(MeetingView::getInterviwerId)
+				.map(MeetingView::getInterviewerId)
 				.collect(Collectors.toSet());
 	}
 }

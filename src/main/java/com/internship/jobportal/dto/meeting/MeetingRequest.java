@@ -13,6 +13,5 @@ import lombok.Setter;
 public class MeetingRequest extends MeetingBase{
     private Long officeLocationId;
     private Long interviewerId;
-    private Long candidateId;
     private Long applicationId;
 }

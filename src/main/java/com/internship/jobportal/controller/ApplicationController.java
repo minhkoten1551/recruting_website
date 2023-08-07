@@ -7,6 +7,7 @@ import com.internship.jobportal.dto.post.ApplicationResponse;
 import com.internship.jobportal.dto.post.ApplicationStatusRequest;
 import com.internship.jobportal.dto.post.ApplicationStatusResponse;
 import com.internship.jobportal.exception.ErrorDetail;
+import com.internship.jobportal.model.User;
 import com.internship.jobportal.service.ApplicationService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
@@ -23,6 +24,7 @@ import jakarta.validation.constraints.Pattern.Flag;
 import jakarta.validation.constraints.Size;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
+import org.hibernate.validator.constraints.Range;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
@@ -50,7 +52,7 @@ public class ApplicationController {
 		this.applicationService = applicationService;
 	}
 
-	@Operation(summary = "Get all applications", description = "Get all applications",
+	@Operation(summary = "Get all applications for a job-post", description = "Get all applications",
 		parameters = {
 			@Parameter(name = "status", description = "Application status (NEW, REVIEWED, IN_PROGRESS, REJECTED, HIRED)"),
 			@Parameter(name = "page", description = "Page number"),
@@ -63,7 +65,7 @@ public class ApplicationController {
 				})
 		})
 	@GetMapping
-	public ResponseEntity<PaginatedResponseTemplate<List<ApplicationResponse>>> getApplications(
+	public ResponseEntity<?> getApplications(
 		// application status
 		@RequestParam(required = false)
 		@Pattern(regexp = "NEW|REVIEWED|IN_PROGRESS|REJECTED|HIRED", flags = Flag.CASE_INSENSITIVE, message = "Invalid status value. Status must be one of 'NEW', 'REVIEWED', 'IN_PROGRESS', 'REJECTED', or 'HIRED'")
@@ -73,9 +75,6 @@ public class ApplicationController {
 		@RequestParam(defaultValue = "10") @Min(1) @Max(100) int size,
 		@AuthenticationPrincipal UserDetails userDetails
 	) {
-		if (userDetails.getAuthorities().contains("ADMIN")) {
-
-		}
 		return ResponseEntity.ok(applicationService.getApplications(status, page, size));
 	}
 
@@ -96,7 +95,7 @@ public class ApplicationController {
 		return ResponseEntity.ok(applicationService.getApplicationById(id));
 	}
 
-	@Operation(summary = "Create a new application", description = "Create a new application",
+	@Operation(summary = "Apply to a job-post", description = "Create a new application",
 		responses = {
 			@ApiResponse(responseCode = "400", description = "Invalid request body",
 				content = @Content(mediaType = "application/json", schema = @Schema(implementation = ErrorDetail.class))),
@@ -104,7 +103,6 @@ public class ApplicationController {
 				content = {
 					@Content(mediaType = "application/json", schema = @Schema(implementation = ResponseTemplate.class)),
 				})
-
 		})
 	@PostMapping("/apply")
 	public ResponseEntity<ResponseTemplate<ApplicationResponse>> createApplication(
@@ -122,7 +120,7 @@ public class ApplicationController {
 					@Content(mediaType = "application/json", schema = @Schema(implementation = ResponseTemplate.class)),
 				})
 		})
-	@PutMapping("/{id}")
+	@PutMapping("/{id:[\\d]+}")
 	public ResponseEntity<ResponseTemplate<ApplicationStatusResponse>> updateApplicationStatus(
 		@Parameter(description = "Application ID", required = true) @PathVariable Long id,
 		@RequestBody @Valid ApplicationStatusRequest status
@@ -162,7 +160,7 @@ public class ApplicationController {
 					@Content(mediaType = "application/json", schema = @Schema(implementation = PaginatedResponseTemplate.class)),
 				})
 		})
-	@GetMapping("/candidate/{candidateId}")
+	@GetMapping("/candidates/{candidateId}")
 	public ResponseEntity<PaginatedResponseTemplate<List<ApplicationResponse>>> getApplicationsByCandidateId(
 		@PathVariable Long candidateId,
 		// Job post title
@@ -194,7 +192,7 @@ public class ApplicationController {
 					@Content(mediaType = "application/json", schema = @Schema(implementation = PaginatedResponseTemplate.class)),
 				})
 		})
-	@GetMapping("/job-post/{jobPostId}")
+	@GetMapping("/job-posts/{jobPostId}")
 	public ResponseEntity<PaginatedResponseTemplate<List<ApplicationResponse>>> getApplicationsByJobPostId(
 		@PathVariable Long jobPostId,
 		// Job post title
@@ -206,8 +204,8 @@ public class ApplicationController {
 		@Pattern(regexp = "NEW|REVIEWED|IN_PROGRESS|REJECTED|HIRED", flags = Flag.CASE_INSENSITIVE, message = "Invalid status value. Status must be one of 'NEW', 'REVIEWED', 'IN_PROGRESS', 'REJECTED', or 'HIRED'")
 		String status,
 		// pagination
-		@RequestParam(defaultValue = "1") @Min(1) @Max(1000) int page,
-		@RequestParam(defaultValue = "10") @Min(1) @Max(100) int size
+		@RequestParam(defaultValue = "1") @Range(min=1, max = 10) int page,
+		@RequestParam(defaultValue = "10") @Range(min=1, max=100) int size
 	) {
 		return ResponseEntity.ok(applicationService.getApplicationsByJobPostId(jobPostId, title, status, page, size));
 	}

@@ -64,7 +64,7 @@ public class SecurityConfig {
                         // Security management
                         .requestMatchers("api/v1/permissions/**", "api/v1/roles/**").hasRole("ADMIN")
                         // Meetings
-                        .requestMatchers("/api/v1/meetings/*/questions/**").hasRole("INTERVIEWER")
+                        .requestMatchers("/api/v1/meetings/*/questions/**").hasAnyRole("INTERVIEWER", "RECRUITER")
                         .requestMatchers(GET,"/api/v1/meetings/**").hasAuthority("meeting::read")
                             .requestMatchers(PATCH,"/api/v1/meetings/**").hasAuthority("meeting::update")
                             .requestMatchers(PUT, "/api/v1/meetings/**").hasAuthority("meeting::update")
