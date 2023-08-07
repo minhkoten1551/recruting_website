@@ -1,7 +1,8 @@
 package com.internship.jobportal.service;
 
-import com.internship.jobportal.dto.template.ResponseTemplate;
 import com.internship.jobportal.dto.question.MeetingQuestionDto;
+import com.internship.jobportal.dto.question.QuestionSheet;
+import com.internship.jobportal.dto.template.ResponseTemplate;
 import com.internship.jobportal.dto.meeting.MeetingRequest;
 import com.internship.jobportal.dto.meeting.MeetingResponse;
 import org.springframework.data.domain.Pageable;
@@ -10,8 +11,8 @@ import org.springframework.stereotype.Service;
 
 
 import java.time.LocalDate;
-import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 @Service
 public interface MeetingService {
@@ -32,14 +33,25 @@ public interface MeetingService {
 
     boolean delete(final Long id);
 
-    List<MeetingResponse> getMeetingByDate(LocalDate date);
+    Set<MeetingResponse> getMeetingByDate(LocalDate date);
 
-    ResponseTemplate<List<MeetingResponse>> getMeetingByInterviewerId(Long id);
+    ResponseTemplate<Set<MeetingResponse>> getMeetingByInterviewerId(Long id);
 
-    List<MeetingResponse> getAllMeetings(UserDetails userDetails, Pageable pageable);
+    /**
+     * Get meetings that the user planned to attend
+     * <p>
+     * Meetings he/she involves as an interviewer (who exams), a candidate (who is examined), a recruiter (who plan the meeting)
+     *
+     * @param userDetails information of the user to what role he/she plays
+     * @param pageable    page format to return the result
+     * @return paginated list of meetings
+     */
+    ResponseTemplate<Set<MeetingResponse>> getRelatedMeetings(UserDetails userDetails, Pageable pageable);
 
-    ResponseTemplate<MeetingQuestionDto> addMeetingQuestion(Long meetingid,
-                                                            Long questionId, String note, Integer mark);
 
+    ResponseTemplate<String> addQuestionSheetToMeeting(QuestionSheet questionSheet);
+
+    ResponseTemplate<MeetingQuestionDto> addMeetingQuestion(Long meetingId, Long questionId,
+                                                            String note, Integer mark);
 }
 

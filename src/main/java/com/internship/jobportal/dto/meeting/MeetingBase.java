@@ -1,6 +1,8 @@
 package com.internship.jobportal.dto.meeting;
 
 import com.fasterxml.jackson.annotation.JsonFormat;
+import com.fasterxml.jackson.annotation.JsonUnwrapped;
+import com.internship.jobportal.dto.MeetingTime;
 import com.internship.jobportal.model.contanst.InterviewType;
 import com.internship.jobportal.model.contanst.MeetingStatus;
 import com.internship.jobportal.validator.ValidEnum;
@@ -18,18 +20,8 @@ public abstract class MeetingBase {
     @Schema(
             example = "12-03-2023"
     )
-    @JsonFormat(pattern = "dd-MM-yyyy")
-    private LocalDate date;
-    @Schema(
-            example = "11:00"
-    )
-    @JsonFormat(pattern = "hh:mm")
-    private LocalTime startHour;
-    @Schema(
-            example = "12:00"
-    )
-    @JsonFormat(pattern = "hh:mm")
-    private LocalTime endHour;
+    @JsonUnwrapped
+    private MeetingTime meetingTime;
     private String position;
     @ValidEnum(
             enumClass = InterviewType.class,

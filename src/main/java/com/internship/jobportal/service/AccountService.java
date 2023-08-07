@@ -1,13 +1,18 @@
 package com.internship.jobportal.service;
 
+import com.internship.jobportal.dto.MeetingTime;
 import com.internship.jobportal.dto.profile.ProfileDto;
 import com.internship.jobportal.dto.AccountDto;
 
+import com.internship.jobportal.dto.profile.ProfileEmail;
 import com.internship.jobportal.dto.template.PaginatedResponseTemplate;
+
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Map;
 
 import com.internship.jobportal.exception.ResourceNotFoundException;
+import com.internship.jobportal.model.User;
 import org.springframework.data.domain.Pageable;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.web.multipart.MultipartFile;
@@ -32,7 +37,7 @@ public interface AccountService {
 	 * @param pageable page format to follow in the response
 	 * @return a list of ProfileDto
 	 */
-	List<ProfileDto> getAccountsByType(final String type, Pageable pageable);
+	List<ProfileEmail> getAccountsByType(final String type, Pageable pageable);
 
 	/**
 	 * Update profile of an authenticated user
@@ -61,4 +66,8 @@ public interface AccountService {
 	 * @throws ResourceNotFoundException
 	 */
 	void deleteAccount(Long id);
+
+    List<ProfileEmail> getAvailableInterviewer(MeetingTime meetingTime);
+
+	boolean isInterviewerAvailable(Long interviewerId, MeetingTime meetingTime);
 }

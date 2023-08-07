@@ -113,7 +113,6 @@ public class JobPostController {
 	public ResponseEntity<List<JobPostResponse>> filterPost(
 			@RequestParam(value = "minSalary", required = false) Integer minSalary,
 			@RequestParam(value = "maxSalary", required = false) Integer maxSalary
-//			@RequestParam(value = "createdDate", required = false) String createdDate
 			) {
 		if (minSalary != null && maxSalary != null) {
 			List<JobPostResponse> jobPostResponseList = jobPostService.getPostBySalaryRange(minSalary, maxSalary);

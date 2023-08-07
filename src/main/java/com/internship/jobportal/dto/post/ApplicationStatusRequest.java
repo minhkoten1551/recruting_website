@@ -1,5 +1,6 @@
 package com.internship.jobportal.dto.post;
 
+import com.internship.jobportal.model.contanst.ApplicationStatus;
 import com.internship.jobportal.validator.ValidEnum;
 import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Pattern.Flag;
@@ -13,6 +14,10 @@ import lombok.Setter;
 @NoArgsConstructor
 @AllArgsConstructor
 public class ApplicationStatusRequest {
-	@Pattern(regexp = "NEW|REVIEWED|IN_PROGRESS|REJECTED|HIRED", flags = Flag.CASE_INSENSITIVE, message = "Invalid status value. Status must be one of 'NEW', 'REVIEWED', 'IN_PROGRESS', 'REJECTED', or 'HIRED'")
-	private String status;
+    @ValidEnum(enumClass = ApplicationStatus.class,
+            message = """
+                    Invalid status value.
+                    Status must be one of 'NEW', 'REVIEWED', 'IN_PROGRESS', 'REJECTED', or 'HIRED'
+                    """)
+    private String status;
 }

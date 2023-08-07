@@ -15,7 +15,7 @@ import java.util.Set;
 @Setter
 @NoArgsConstructor
 @AllArgsConstructor
-@Table(name = "_roles")
+@Table(name = "_role")
 @Builder
 public class Role {
     @Id
@@ -28,9 +28,9 @@ public class Role {
     @ManyToMany(fetch = FetchType.EAGER,
             cascade = CascadeType.ALL)
     @JoinTable(
-            name = "roles_permissions",
-            joinColumns = @JoinColumn(name = "role_id", referencedColumnName = "id"),
-            inverseJoinColumns = @JoinColumn(name = "permission_id", referencedColumnName = "id")
+            name = "role_permission",
+            joinColumns = @JoinColumn(name = "role", referencedColumnName = "id"),
+            inverseJoinColumns = @JoinColumn(name = "permission", referencedColumnName = "id")
     )
     private List<Permission> permissions;
 

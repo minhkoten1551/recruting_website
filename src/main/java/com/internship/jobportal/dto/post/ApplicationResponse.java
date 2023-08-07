@@ -1,6 +1,7 @@
 package com.internship.jobportal.dto.post;
 
 import com.internship.jobportal.dto.profile.ProfileDto;
+import com.internship.jobportal.dto.profile.ProfileEmail;
 import com.internship.jobportal.dto.resume.ResumeDto;
 import com.internship.jobportal.model.contanst.ApplicationStatus;
 
@@ -20,7 +21,7 @@ public class ApplicationResponse {
     private ApplicationStatus status;
     private String introduction;
     private ResumeDto resume;
-    private ProfileDto candidate;
+    private ProfileEmail candidate;
     private LocalDateTime createdAt;
     private LocalDateTime updatedAt;
 }

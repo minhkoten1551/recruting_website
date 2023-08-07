@@ -1,6 +1,7 @@
 package com.internship.jobportal.controller;
 
 
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.internship.jobportal.dto.template.ResponseTemplate;
 import com.internship.jobportal.dto.meeting.*;
 import com.internship.jobportal.dto.question.MeetingQuestionDto;
@@ -16,9 +17,9 @@ import lombok.RequiredArgsConstructor;
 import org.hibernate.validator.constraints.Range;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.HttpStatusCode;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
-import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.validation.annotation.Validated;
@@ -26,6 +27,7 @@ import org.springframework.web.bind.annotation.*;
 
 import java.time.LocalDate;
 import java.util.List;
+import java.util.Set;
 
 @Tag(
         name = "Meeting API",
@@ -72,14 +74,15 @@ public class MeetingController {
             description = "Use this endpoint to find an existing meeting"
     )
     @ApiResponse(
-            responseCode = "201",
+            responseCode = "200",
             description = "Successfully found"
     )
     @ApiResponse(
             responseCode = "404",
             description = "Unknown id"
     )
-    @GetMapping("/{id}")
+    @GetMapping("/{id:[\\d]+}")
+    @JsonIgnoreProperties("data.application.jobPost")
     public ResponseEntity<ResponseTemplate<MeetingResponse>> getMeetings(@PathVariable long id){
         return ResponseEntity.ok(meetingService.find(id));
     }
@@ -89,21 +92,20 @@ public class MeetingController {
             description = "Use this endpoint to update an existing meeting"
     )
     @ApiResponse(
-            responseCode = "201",
+            responseCode = "200",
             description = "Successfully updated"
     )
     @ApiResponse(
             responseCode = "404",
-            description = "Unknown id"
+            description = "Unknown meeting id"
     )
-    @RequestMapping(value = "/update/{id}", method = RequestMethod.PATCH,
-            consumes = MediaType.APPLICATION_JSON_VALUE)
+    @PatchMapping("/{id:[\\d]+}")
     public ResponseEntity<ResponseTemplate<MeetingResponse>> updateMeeting(
             @PathVariable Long id,
             @RequestBody MeetingRequest request
     ) {
         var meeting = meetingService.update(id, dtoUtil.filterNullValue(request));
-        return ResponseEntity.status(HttpStatus.CREATED)
+            return ResponseEntity.status(HttpStatus.CREATED)
                 .body(meeting);
     }
 
@@ -112,85 +114,93 @@ public class MeetingController {
             description = "Use this endpoint to delete an existing meeting"
     )
     @ApiResponse(
-            responseCode = "201",
+            responseCode = "200",
             description = "Successfully deleted"
     )
     @ApiResponse(
             responseCode = "404",
-            description = "Unknown id"
+            description = "Unknown meeting id"
     )
-    @DeleteMapping(path = "/{id}")
-    public ResponseEntity<String> cancelMeeting(@PathVariable long id) {
+    @DeleteMapping(path = "/{id:[\\d]+}")
+    public ResponseEntity<ResponseTemplate<String>> cancelMeeting(@PathVariable long id) {
         boolean isDeleted = meetingService.delete(id);
-        if (isDeleted) {
-            String successMessage = "Meeting deleted successfully";
-            return ResponseEntity.ok(successMessage);
-        } else {
-            String errorMessage = "Meeting could not be deleted with id: %s".formatted(id);
-            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(errorMessage);
+        String message = "Meeting deleted successfully";
+        if (!isDeleted) {
+            message = String.format("Meeting with id= %d already deleted before or not exist", id);
         }
+        return ResponseEntity.ok(ResponseTemplate.<String>builder()
+                .code(HttpStatus.OK.value())
+                .messages(message)
+                .build());
     }
+
 
     @Operation(
             summary = "Find meeting by date",
             description = "Use this endpoint to find an existing meeting using date"
     )
     @ApiResponse(
-            responseCode = "201",
+            responseCode = "200",
             description = "Successfully found"
     )
-    @ApiResponse(
-            responseCode = "404",
-            description = "There is no meeting scheduled for this date"
-    )
     @GetMapping("/date")
-    public ResponseEntity<List<MeetingResponse>> getMeetingByDate(@RequestParam(value = "date") String date) {
+    public ResponseEntity<Set<MeetingResponse>> getMeetingByDate(@RequestParam(value = "date") String date) {
         LocalDate meetingDate = null;
         if (date != null) {
             meetingDate = LocalDate.parse(date);
         }
-        List<MeetingResponse> meetingDtoList = meetingService.getMeetingByDate(meetingDate);
+        Set<MeetingResponse> meetingDtoList = meetingService.getMeetingByDate(meetingDate);
         return ResponseEntity.ok(meetingDtoList);
     }
 
     @Operation(
-            summary = "Find all meetings assigned for an interviewer",
-            description = "Use this endpoint for interviewer to find their assigned meetings"
+            summary = "Find all meetings assigned for an interviewer by explicitly specifying his/her id",
+            description = "Admin or recruiter will request to this endpoints for inspecting planned meeting for an interviewer account"
     )
     @ApiResponse(
-            responseCode = "201",
-            description = "Successfully found"
+            responseCode = "200",
+            description = """
+                    1. Successfully found
+                    2. Empty list if no meeting arranged
+                    """
     )
     @ApiResponse(
             responseCode = "404",
-            description = "There is no meeting scheduled for this interviewer"
+            description = "There is no existing interviewer account with the given id"
     )
     @GetMapping("/interviewer/{id}")
-    public ResponseEntity<ResponseTemplate<List<MeetingResponse>>> getMeetingByInterviewerId(
+    public ResponseEntity<ResponseTemplate<Set<MeetingResponse>>> getMeetingsByInterviewerId(
             @PathVariable Long id
     ) {
         return ResponseEntity.ok(meetingService.getMeetingByInterviewerId(id));
     }
 
     @Operation(
-            summary = "Find all meetings assigned for an user",
-            description = "Use this endpoint for interviewer to find their assigned meetings"
+            summary = "Find all meetings related to an account",
+            description = """
+                    - Use this endpoint for interviewer to find their assigned meetings
+                    - The resulting data is meetings assigned to an account type. Therefore, it depends on the role
+                    of the account made request
+                    - The response is paginated with default value of page = 1, page size = 10
+                    """
     )
     @ApiResponse(
-            responseCode = "201",
-            description = "Successfully get all meetings"
+            responseCode = "200",
+            description = """
+                    1. Interviewer account makes the request -> meetings assigned to the interviewer
+                    2. Recruiter account makes the request -> meetings created by the recruiter
+                    3. Candidate account makes the request -> meetings they will attend for interview
+                    """
     )
     @GetMapping
-    @PreAuthorize("hasRole('INTERVIEWER')")
-    public ResponseEntity<List<MeetingResponse>> getAllMeetings(
+    public ResponseEntity<ResponseTemplate<Set<MeetingResponse>>> getRelatedMeetings(
             @AuthenticationPrincipal UserDetails userDetails,
             @RequestParam(defaultValue = "1") @Range(min = 1, max = 10) int page,
             @RequestParam(defaultValue = "10") @Range(min = 1, max = 50) int size
     ) {
         PageRequest pageFormat = PageRequest.of(page, size);
-        return ResponseEntity.ok(meetingService.getAllMeetings(userDetails, pageFormat));
+        return ResponseEntity.ok(meetingService.getRelatedMeetings(userDetails, pageFormat));
     }
-
     @Operation(
             summary = "Add questions into a meeting",
             description = "Use this endpoint for interviewer to add questions into their assigned meetings"
@@ -208,16 +218,17 @@ public class MeetingController {
                 .body(meetingService.addMeetingQuestion(meetingId, req.getQuestionID(), req.getNote(), req.getMark()));
     }
 
+
     @Operation(
-            summary = "Find all questions used in a meeting",
-            description = "Use this endpoint for interviewer to find questions in meetings"
+            summary = "Get questionsheet prepared for a meeting",
+            description = "Use this endpoint for interviewer to find questions he/she prepared"
     )
     @ApiResponse(
-            responseCode = "201",
-            description = "Successfully get questions"
+            responseCode = "200",
+            description = "Retrieved Successfully"
     )
-    @GetMapping("/{meetingId}/questions")
-    public ResponseEntity<ResponseTemplate<QuestionSheet>> getQuestionByMeetingId(@PathVariable Long meetingId) {
+    @GetMapping("/{meetingId:[\\d]+}/questions")
+    public ResponseEntity<ResponseTemplate<QuestionSheet>> getQuestionByMeeting(@PathVariable Long meetingId) {
         return ResponseEntity.ok(questionService.getQuestionSheetForMeeting(meetingId));
     }
 }

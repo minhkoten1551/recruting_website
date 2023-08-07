@@ -1,5 +1,6 @@
 package com.internship.jobportal.service.impl;
 
+import com.internship.jobportal.dto.question.MeetingQuestionDto;
 import com.internship.jobportal.dto.template.PaginatedResponseTemplate;
 import com.internship.jobportal.dto.template.ResponseTemplate;
 import com.internship.jobportal.dto.question.QuestionDto;
@@ -110,9 +111,9 @@ public class QuestionServiceImpl implements QuestionService {
         if(!meetingRepository.existsById(id)){
             throw new ResourceNotFoundException("Meeting not found with id=" + id);
         }
-        List<QuestionDto> questions = meetingQuestionRepository.findAllByMeetingId(id)
+        List<MeetingQuestionDto> questions = meetingQuestionRepository.findAllByMeetingId(id)
                 .stream()
-                .map(questionMeeting -> questionMapper.toQuestionDto(questionMeeting.getQuestion()))
+                .map(questionMapper::toMeetingQuestion)
                 .toList();
         return ResponseTemplate.<QuestionSheet>builder()
                 .data(new QuestionSheet(id, questions))

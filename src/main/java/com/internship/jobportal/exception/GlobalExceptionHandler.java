@@ -3,7 +3,9 @@ package com.internship.jobportal.exception;
 import io.jsonwebtoken.JwtException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.ConstraintViolationException;
-import java.util.ArrayList;
+
+import java.util.*;
+
 import org.apache.tomcat.util.http.fileupload.impl.FileSizeLimitExceededException;
 import org.jetbrains.annotations.NotNull;
 import org.springframework.http.HttpHeaders;
@@ -25,20 +27,10 @@ import org.springframework.web.servlet.mvc.method.annotation.ResponseEntityExcep
 
 import java.nio.file.AccessDeniedException;
 import java.time.LocalDateTime;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
 
 
 @ControllerAdvice
 public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
-    /**
-     * Handler for an existing account exception when registering for a new one
-     *
-     * Use-cases:
-     * Existing email and Existing username
-     * @author Le Thanh
-     */
 
     @ExceptionHandler(ExistingException.class)
     public ResponseEntity<ErrorDetail<String>> handleExistingException(Exception exception, WebRequest request) {

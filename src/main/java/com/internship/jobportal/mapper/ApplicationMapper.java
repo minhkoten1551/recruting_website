@@ -19,7 +19,7 @@ public interface ApplicationMapper {
     ApplicationRequest applicationToRequest(Application application);
 
     @Mapping(target = "jobPostId", ignore = true)
-    @Mapping(target = "candidate", qualifiedByName = "toProfileDto")
+    @Mapping(target = "candidate", qualifiedByName = "toProfileEmail")
     ApplicationResponse applicationToResponse(Application application);
 
     @Mapping(target = "jobPostId", ignore = true)

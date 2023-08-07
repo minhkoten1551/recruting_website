@@ -21,7 +21,7 @@ import org.jetbrains.annotations.NotNull;
 @Builder
 @Setter
 public class QuestionDto {
-    @JsonProperty(access = JsonProperty.Access.READ_ONLY)
+//    @JsonProperty(access = JsonProperty.Access.READ_ONLY)
     private Long id;
 
     @NotBlank

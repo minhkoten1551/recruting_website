@@ -41,7 +41,7 @@ JobPost implements Serializable {
 	@Column(name = "job_description", nullable = false, columnDefinition = "TEXT")
 	private String jobDescription;
 
-	@ManyToOne(fetch = FetchType.LAZY)
+	@ManyToOne(fetch = FetchType.EAGER)
 	@JoinColumn(name = "location_id", referencedColumnName = "id")
 	private OfficeLocation officeLocation;
 
@@ -65,7 +65,7 @@ JobPost implements Serializable {
 	@Column(name = "icon_image")
 	private String iconImage;
 
-	@ManyToOne(fetch = FetchType.LAZY)
+	@ManyToOne(fetch = FetchType.EAGER)
 	@JoinColumn(name = "posted_by_recruiter_id", referencedColumnName = "id")
 	private User postedBy;
 
@@ -77,7 +77,7 @@ JobPost implements Serializable {
 	@UpdateTimestamp
 	private LocalDateTime updatedDate;
 
-	@ManyToMany(fetch = FetchType.LAZY, targetEntity = Tag.class, cascade = {CascadeType.MERGE, CascadeType.DETACH})
+	@ManyToMany(fetch = FetchType.EAGER, targetEntity = Tag.class, cascade = {CascadeType.MERGE, CascadeType.DETACH})
 	@JoinTable(
 		name = "job_post_tag",
 		joinColumns = @JoinColumn(name = "job_post_id"),
