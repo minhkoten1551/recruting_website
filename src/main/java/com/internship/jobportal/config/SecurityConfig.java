@@ -12,6 +12,7 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpStatus;
 
+import org.springframework.http.converter.json.Jackson2ObjectMapperBuilder;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.authentication.AuthenticationProvider;
 import org.springframework.security.config.Customizer;
@@ -45,6 +46,7 @@ public class SecurityConfig {
     private final JwtAuthFilter jwtAuthFilter;
     private final AuthenticationProvider authenticationProvider;
     private final LogoutHandler logoutHandler;
+    private final Jackson2ObjectMapperBuilder jsonBuilder;
     @Bean
     public SecurityFilterChain securityFilter(HttpSecurity http) throws Exception {
         http.csrf(AbstractHttpConfigurer::disable)
@@ -55,12 +57,14 @@ public class SecurityConfig {
                         .requestMatchers("/api/v1/auth/refresh").permitAll()
                             .requestMatchers("/api/v1/auth/**").permitAll()
                         // User account and Profile
+                        .requestMatchers("/api/v1/accounts/recruiters/**","/api/v1/accounts/admins/**" ).hasAnyRole("ADMIN")
                         .requestMatchers("/api/v1/accounts/**").hasAnyRole("ADMIN", "RECRUITER")
                         // profiles
                         .requestMatchers("/api/v1/profile/**").authenticated()
                         // Security management
                         .requestMatchers("api/v1/permissions/**", "api/v1/roles/**").hasRole("ADMIN")
                         // Meetings
+                        .requestMatchers("/api/v1/meetings/*/questions/**").hasAnyRole("INTERVIEWER", "RECRUITER")
                         .requestMatchers(GET,"/api/v1/meetings/**").hasAuthority("meeting::read")
                             .requestMatchers(PATCH,"/api/v1/meetings/**").hasAuthority("meeting::update")
                             .requestMatchers(PUT, "/api/v1/meetings/**").hasAuthority("meeting::update")
@@ -90,7 +94,7 @@ public class SecurityConfig {
                 )
                 .authenticationProvider(authenticationProvider)
                 .addFilterBefore(jwtAuthFilter, UsernamePasswordAuthenticationFilter.class)
-//                .exceptionHandling(exception -> exception.accessDeniedHandler(customAccessDeniedHandler()))
+                .exceptionHandling(exception -> exception.accessDeniedHandler(customAccessDeniedHandler()))
                 .logout(logout -> logout
                         .logoutRequestMatcher(new AntPathRequestMatcher("/api/v1/logout", GET.name()))
                         .addLogoutHandler(logoutHandler)
@@ -136,9 +140,9 @@ public class SecurityConfig {
                         .path(request.getRequestURI())
                         .timestamp(LocalDateTime.now())
                         .status(HttpStatus.FORBIDDEN)
-                        .errors(request.getRemoteUser() + "is unauthorized to access this API")
+                        .errors(request.getRemoteUser() + " is unauthorized to access this API")
                         .build();
-                new ObjectMapper().writeValue(response.getWriter(), errorDetail);
+                jsonBuilder.build().writeValue(response.getWriter(), errorDetail);
             }
         };
     }

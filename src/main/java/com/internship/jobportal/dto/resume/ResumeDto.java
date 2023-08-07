@@ -15,7 +15,6 @@ import lombok.Setter;
 @NoArgsConstructor
 @AllArgsConstructor
 public class ResumeDto {
-
 	@JsonProperty(access = JsonProperty.Access.READ_ONLY)
 	private Long id;
 	private String resumeName;

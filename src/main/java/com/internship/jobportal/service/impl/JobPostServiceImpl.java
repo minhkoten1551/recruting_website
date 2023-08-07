@@ -3,6 +3,7 @@ package com.internship.jobportal.service.impl;
 import static com.internship.jobportal.utils.FileFormatValidator.isSupportedImageFormat;
 import static com.internship.jobportal.utils.UniqueFileNameGenerator.getFileExtension;
 
+import com.fasterxml.jackson.databind.ObjectMapper;
 import com.internship.jobportal.dto.template.ResponseTemplate;
 import com.internship.jobportal.dto.post.JobPostRequest;
 import com.internship.jobportal.dto.post.JobPostResponse;
@@ -32,7 +33,7 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 
 
-
+import org.springframework.data.domain.Sort.Direction;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.core.Authentication;
@@ -54,10 +55,10 @@ public class JobPostServiceImpl implements JobPostService {
 
 	@Autowired
 	public JobPostServiceImpl(
-			@Qualifier("jpaJobPostRepository") JobPostRepository jobPostRepository,
-			TagRepository tagRepository,
-			OfficeLocationRepository officeLocationRepository,
-			CloudinaryService cloudinaryService, JobPostMapper jobPostMapper
+		@Qualifier("jpaJobPostRepository") JobPostRepository jobPostRepository,
+		TagRepository tagRepository,
+		OfficeLocationRepository officeLocationRepository,
+		CloudinaryService cloudinaryService, JobPostMapper jobPostMapper
 	) {
 		this.jobPostRepository = jobPostRepository;
 		this.tagRepository = tagRepository;
@@ -66,11 +67,6 @@ public class JobPostServiceImpl implements JobPostService {
 		this.jobPostMapper = jobPostMapper;
 	}
 
-	/**
-	 * @param page: The page number for pagination
-	 * @param size: The number of job posts for each page
-	 * @return The list of job posts and metadata of the pagination
-	 */
 	public PaginatedResponseTemplate<List<JobPostResponse>> getJobPosts(int page, int size) {
 		Sort sortByCreatedDate = Sort.by(Sort.Direction.DESC, "createdDate");
 		if (page < 1) {
@@ -81,29 +77,29 @@ public class JobPostServiceImpl implements JobPostService {
 		Page<JobPost> jobPostPage = jobPostRepository.findAll(pageable);
 
 		List<JobPostResponse> jobPostResponseList = jobPostPage.getContent()
-				.stream()
-				.map(
-						jobPost -> {
-							JobPostResponse jobPostResponse = jobPostMapper.toJobPostToResponse(jobPost);
-							if (jobPost.getIconImage() != null) {
-								String iconImageUrl = cloudinaryService.getTransformedImageUrl(
-										jobPost.getIconImage(), 200, 200);
-								jobPostResponse.setIconImageUrl(iconImageUrl);
-							}
-							return jobPostResponse;
-						}
-				)
-				.toList();
+			.stream()
+			.map(
+				jobPost -> {
+					JobPostResponse jobPostResponse = jobPostMapper.toJobPostToResponse(jobPost);
+					if (jobPost.getIconImage() != null) {
+						String iconImageUrl = cloudinaryService.getTransformedImageUrl(
+							jobPost.getIconImage(), 200, 200);
+						jobPostResponse.setIconImageUrl(iconImageUrl);
+					}
+					return jobPostResponse;
+				}
+			)
+			.toList();
 
 		return PaginatedResponseTemplate.<List<JobPostResponse>>builder()
-				.code(HttpStatus.OK.value())
-				.message("Get Job Posts Successfully")
-				.totalElements(jobPostPage.getTotalElements())
-				.pageNumber(page)
-				.pageSize(size)
-				.totalPages(jobPostPage.getTotalPages())
-				.data(jobPostResponseList)
-				.build();
+			.code(HttpStatus.OK.value())
+			.message("Get Job Posts Successfully")
+			.totalElements(jobPostPage.getTotalElements())
+			.pageNumber(page)
+			.pageSize(size)
+			.totalPages(jobPostPage.getTotalPages())
+			.data(jobPostResponseList)
+			.build();
 	}
 
 	/**
@@ -114,23 +110,23 @@ public class JobPostServiceImpl implements JobPostService {
 	@Override
 	public ResponseTemplate<JobPostResponse> getJobPostById(Long id) {
 		JobPost jobPost = jobPostRepository.findById(id)
-				.orElseThrow(() -> new ResourceNotFoundException(
-						"Job Post not found with id: %s".formatted(id)
-				));
+			.orElseThrow(() -> new ResourceNotFoundException(
+				"Job Post not found with id: %s".formatted(id)
+			));
 
 		JobPostResponse jobPostToResponse = jobPostMapper.toJobPostToResponse(jobPost);
 
 		if (jobPost.getIconImage() != null) {
 			String iconImageUrl = cloudinaryService.getTransformedImageUrl(
-					jobPost.getIconImage(), 200, 200);
+				jobPost.getIconImage(), 200, 200);
 			jobPostToResponse.setIconImageUrl(iconImageUrl);
 		}
 
 		return ResponseTemplate.<JobPostResponse>builder()
-				.code(HttpStatus.OK.value())
-				.messages("Get Job Post Successfully")
-				.data(jobPostToResponse)
-				.build();
+			.code(HttpStatus.OK.value())
+			.messages("Get Job Post Successfully")
+			.data(jobPostToResponse)
+			.build();
 	}
 
 	@Override
@@ -145,7 +141,8 @@ public class JobPostServiceImpl implements JobPostService {
 	@Override
 	public List<JobPostResponse> getPostBySalaryRange(Integer minSalary, Integer maxSalary) {
 		if (minSalary > maxSalary) {
-			throw new IllegalArgumentException("Minimum Salary Cannot be Higher than Maximum Salary!");
+			throw new IllegalArgumentException(
+				"Minimum Salary Cannot be Higher than Maximum Salary!");
 		}
 		List<JobPost> jobPostList = jobPostRepository.getPostBySalaryRange(minSalary, maxSalary);
 		if (jobPostList.isEmpty()) {
@@ -171,7 +168,7 @@ public class JobPostServiceImpl implements JobPostService {
 		List<JobPost> jobPostList = jobPostRepository.getPostByLocationName(officeName);
 		if (jobPostList.isEmpty()) {
 			throw new ResourceNotFoundException(
-					"No Job Post Found with Location of: " + officeName);
+				"No Job Post Found with Location of: " + officeName);
 		}
 		return jobPostMapper.toJobPostToResponseList(jobPostList);
 	}
@@ -190,23 +187,17 @@ public class JobPostServiceImpl implements JobPostService {
 		}
 	}
 
-	/**
-	 * @param data:      The job post data contains the information of the job post
-	 * @param imageFile: The icon image of the job post
-	 * @return The created job post
-	 * @throws FileFormatException if the icon image is not supported
-	 */
 	@Override
 	public ResponseTemplate<JobPostResponse> createJobPost(JobPostRequest data,
-														   MultipartFile imageFile
+		MultipartFile imageFile
 	) {
 
 		String fileFormat = getFileExtension(
-				Objects.requireNonNull(imageFile.getOriginalFilename()));
+			Objects.requireNonNull(imageFile.getOriginalFilename()));
 
 		if (!isSupportedImageFormat(fileFormat)) {
 			throw new FileFormatException(
-					"Unsupported file format: %s.".formatted(fileFormat)
+				"Unsupported file format: %s.".formatted(fileFormat)
 			);
 		}
 
@@ -221,8 +212,9 @@ public class JobPostServiceImpl implements JobPostService {
 		jobPost.setIconImage(publicId);
 		jobPost.setPostedBy(user);
 		jobPost.setOfficeLocation(officeLocationRepository.findById(
-				data.getOfficeLocationId()).get()
-		);
+			data.getOfficeLocationId()).orElseThrow(() -> new ResourceNotFoundException(
+			"Office Location not found with id: %s".formatted(data.getOfficeLocationId())
+		)));
 		LocalDateTime now = LocalDateTime.now();
 		jobPost.setCreatedDate(now);
 		jobPost.setUpdatedDate(now);
@@ -235,27 +227,19 @@ public class JobPostServiceImpl implements JobPostService {
 		String iconImageUrl = cloudinaryService.getTransformedImageUrl(publicId, 200, 200);
 		jobPostToResponse.setIconImageUrl(iconImageUrl);
 		return ResponseTemplate.<JobPostResponse>builder()
-				.code(HttpStatus.CREATED.value())
-				.messages("Create Job Post Successfully")
-				.data(jobPostToResponse)
-				.build();
+			.code(HttpStatus.CREATED.value())
+			.messages("Request Job Post Successfully")
+			.data(jobPostToResponse)
+			.build();
 	}
 
-	/**
-	 * @param id:             The id of the job post
-	 * @param jobPostRequest: The job post data contains the information of the job post
-	 * @param iconImage:      The icon image of the job post
-	 * @return The job post with updated information
-	 * @throws ResourceNotFoundException if the job post with the given id is not found
-	 * @throws FileFormatException       if the icon image is not supported
-	 */
 	@Override
 	public ResponseTemplate<JobPostResponse> updateJobPost(Long id, JobPostRequest jobPostRequest,
-														   MultipartFile iconImage) {
+		MultipartFile iconImage) {
 		JobPost jobPost = jobPostRepository.findById(id)
-				.orElseThrow(() -> new ResourceNotFoundException(
-						"Job Post not found with id: %s".formatted(id)
-				));
+			.orElseThrow(() -> new ResourceNotFoundException(
+				"Job Post not found with id: %s".formatted(id)
+			));
 
 		// Update the iconImage if a new one is provided
 		if (iconImage != null && !iconImage.isEmpty()) {
@@ -277,7 +261,11 @@ public class JobPostServiceImpl implements JobPostService {
 		}
 		if (jobPostRequest.getOfficeLocationId() != null) {
 			jobPost.setOfficeLocation(
-					officeLocationRepository.findById(jobPostRequest.getOfficeLocationId()).get()
+				officeLocationRepository.findById(jobPostRequest.getOfficeLocationId())
+					.orElseThrow(() -> new ResourceNotFoundException(
+						"Office Location not found with id: %s".formatted(
+							jobPostRequest.getOfficeLocationId())
+					))
 			);
 		}
 		if (jobPostRequest.getStartDate() != null) {
@@ -307,24 +295,16 @@ public class JobPostServiceImpl implements JobPostService {
 		JobPost updatedJobPost = jobPostRepository.save(jobPost);
 
 		return ResponseTemplate.<JobPostResponse>builder()
-				.code(HttpStatus.OK.value())
-				.messages("Update Job Post Successfully")
-				.data(jobPostMapper.toJobPostToResponse(updatedJobPost))
-				.build();
+			.code(HttpStatus.OK.value())
+			.messages("Update Job Post Successfully")
+			.data(jobPostMapper.toJobPostToResponse(updatedJobPost))
+			.build();
 	}
 
-	/**
-	 * This method is used to delete a job post by id, and delete the icon image from Cloudinary,
-	 * and delete the job post from Elasticsearch
-	 *
-	 * @param id: The id of the job post
-	 * @return The response template with the message of the result
-	 * @throws ResourceNotFoundException if the job post with the given id is not found
-	 */
 	@Override
 	public ResponseTemplate<JobPostResponse> deleteJobPost(Long id) {
 		JobPost jobPost = jobPostRepository.findById(id)
-				.orElseThrow(() -> new ResourceNotFoundException("Job Post not found with id: " + id));
+			.orElseThrow(() -> new ResourceNotFoundException("Job Post not found with id: " + id));
 
 		if (jobPost.getIconImage() != null) {
 			cloudinaryService.deleteImage(jobPost.getIconImage());
@@ -333,30 +313,14 @@ public class JobPostServiceImpl implements JobPostService {
 		jobPostRepository.delete(jobPost);
 
 		return ResponseTemplate.<JobPostResponse>builder()
-				.code(HttpStatus.OK.value())
-				.messages("Delete Job Post Successfully")
-				.build();
+			.code(HttpStatus.OK.value())
+			.messages("Delete Job Post Successfully")
+			.build();
 	}
 
-	/**
-	 * This method is used to search for job posts by keyword, location, employment type, salary,
-	 * tags, and sort the results by createdDate or expectedSalary with pagination. It uses the Spring
-	 * Data JPA Specification to build the query.
-	 *
-	 * @param keyword:        The search keyword on job title (case-insensitive)
-	 * @param location:       The location of the job (City)
-	 * @param employmentType: The employment type of the job
-	 * @param salary:         The minimum salary
-	 * @param sortBy:         The field need to sorted (createdDate, expectedSalary)
-	 * @param sortDirection:  Descending by default (asc, desc)
-	 * @param tags:           The list of tag names to filter
-	 * @param page:           The page number for pagination
-	 * @param size:           The number of job posts for each page
-	 * @return: The list of job posts and metadata of the search result
-	 */
 	public PaginatedResponseTemplate<List<JobPostResponse>> searchJobPosts(
-			String keyword, String location, String employmentType, Integer salary,
-			String sortBy, String sortDirection, List<String> tags, int page, int size) {
+		String keyword, String location, String employmentType, Integer salary,
+		String sortBy, String sortDirection, List<String> tags, int page, int size) {
 
 		// Request a specification
 		Specification<JobPost> specification = Specification.where(null);
@@ -364,38 +328,38 @@ public class JobPostServiceImpl implements JobPostService {
 		// filters if given
 		if (keyword != null && !keyword.isEmpty()) {
 			specification = specification.and((root, query, builder) ->
-					builder.like(builder.lower(root.get("jobTitle")),
-							"%" + keyword.toLowerCase() + "%"));
+				builder.like(builder.lower(root.get("jobTitle")),
+					"%" + keyword.toLowerCase() + "%"));
 		}
 
 		if (location != null && !location.isEmpty()) {
 			specification = specification.and((root, query, builder) ->
-					builder.like(root.get("officeLocation").get("city"),
-							"%" + location + "%"));
+				builder.like(root.get("officeLocation").get("city"),
+					"%" + location + "%"));
 		}
 
 		if (employmentType != null && !employmentType.isEmpty()) {
 			specification = specification.and((root, query, builder) ->
-					builder.equal(root.get("employmentType"), employmentType));
+				builder.equal(root.get("employmentType"), employmentType));
 		}
 
 		if (salary != null && salary > 0) {
 			specification = specification.and((root, query, builder) ->
-					builder.greaterThanOrEqualTo(root.get("expectedSalary"), salary));
+				builder.greaterThanOrEqualTo(root.get("expectedSalary"), salary));
 		}
 
 		if (tags != null && !tags.isEmpty()) {
 			specification = specification.and((root, query, builder) ->
-					root.join("tags").get("name").in(tags));
+				root.join("tags").get("name").in(tags));
 		}
 
 		// Sorting
 		Sort sort = null;
 		if (sortBy != null && !sortBy.isEmpty()) {
-			// Convert the sort direction to an enum (default to ascending)
+			// Convert the sort direction to an enum (default to descending)
 			Sort.Direction direction =
-					sortDirection != null && sortDirection.equalsIgnoreCase("desc")
-							? Sort.Direction.DESC : Sort.Direction.ASC;
+				sortDirection != null && sortDirection.equalsIgnoreCase("asc")
+					? Direction.ASC : Sort.Direction.DESC;
 			String[] sortByProperties = sortBy.split(",");
 			sort = Sort.by(direction, sortByProperties);
 		}
@@ -410,34 +374,34 @@ public class JobPostServiceImpl implements JobPostService {
 
 		// Map the search results to a response object
 		List<JobPostResponse> jobPostResponseList = jobPosts.getContent().stream()
-				.map(
-						jobPost -> {
-							JobPostResponse jobPostResponse = jobPostMapper.toJobPostToResponse(jobPost);
-							if (jobPost.getIconImage() != null) {
-								String iconImageUrl = cloudinaryService.getTransformedImageUrl(
-										jobPost.getIconImage(), 200, 200);
-								jobPostResponse.setIconImageUrl(iconImageUrl);
-							}
-							return jobPostResponse;
-						}
-				)
-				.toList();
+			.map(
+				jobPost -> {
+					JobPostResponse jobPostResponse = jobPostMapper.toJobPostToResponse(jobPost);
+					if (jobPost.getIconImage() != null) {
+						String iconImageUrl = cloudinaryService.getTransformedImageUrl(
+							jobPost.getIconImage(), 200, 200);
+						jobPostResponse.setIconImageUrl(iconImageUrl);
+					}
+					return jobPostResponse;
+				}
+			)
+			.toList();
 
 		return PaginatedResponseTemplate.<List<JobPostResponse>>builder()
-				.code(HttpStatus.OK.value())
-				.message("Search Job Posts Successfully")
-				.totalElements(jobPosts.getTotalElements())
-				.pageNumber(page)
-				.pageSize(size)
-				.totalPages(jobPosts.getTotalPages())
-				.data(jobPostResponseList)
-				.build();
+			.code(HttpStatus.OK.value())
+			.message("Search Job Posts Successfully")
+			.totalElements(jobPosts.getTotalElements())
+			.pageNumber(page)
+			.pageSize(size)
+			.totalPages(jobPosts.getTotalPages())
+			.data(jobPostResponseList)
+			.build();
 	}
 
 	@Override
 	public PaginatedResponseTemplate<List<JobPostResponse>> advancedSearchJobPosts(
-			String keyword, String location, String employmentType, Integer salary,
-			String sortBy, String sortDirection, List<String> tags, int page, int size) {
+		String keyword, String location, String employmentType, Integer salary,
+		String sortBy, String sortDirection, List<String> tags, int page, int size) {
 
 		return null;
 	}
