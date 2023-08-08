@@ -12,6 +12,7 @@ import com.internship.jobportal.utils.DtoUtil;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.validation.ConstraintViolationException;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.hibernate.validator.constraints.Range;
@@ -65,6 +66,9 @@ public class MeetingController {
             @Valid @RequestBody MeetingRequest request,
             @AuthenticationPrincipal UserDetails userDetails
             ) {
+        if (!request.getMeetingTime().getEndHour().isAfter(request.getMeetingTime().getStartHour())) {
+            throw new ConstraintViolationException("EndHour must be after startHour", null);
+        }
         return ResponseEntity.status(HttpStatus.CREATED)
                 .body(meetingService.create(request, userDetails));
     }
