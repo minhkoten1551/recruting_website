@@ -86,7 +86,7 @@ public class OfficeLocationController {
 				content = @Content(mediaType = "application/json", schema = @Schema(implementation = ErrorDetail.class)))
 		}
 	)
-	@GetMapping("/{id}")
+	@GetMapping("/{id:[\\d]+}")
 	public ResponseEntity<ResponseTemplate<OfficeLocationDto>> getOfficeLocationById(
 		@PathVariable Long id) {
 		ResponseTemplate<OfficeLocationDto> response = officeLocationService.getOfficeLocationById(id);
@@ -126,7 +126,7 @@ public class OfficeLocationController {
 				content = @Content(mediaType = "application/json", schema = @Schema(implementation = ErrorDetail.class)))
 		}
 	)
-	@PutMapping("/{id}")
+	@PutMapping("/{id:[\\d]+}")
 	public ResponseEntity<ResponseTemplate<OfficeLocationDto>> updateOfficeLocation(
 		@PathVariable Long id,
 		@RequestBody @Valid OfficeLocationDto officeLocationDto) {
@@ -149,7 +149,7 @@ public class OfficeLocationController {
 				content = @Content(mediaType = "application/json", schema = @Schema(implementation = ErrorDetail.class)))
 		}
 	)
-	@DeleteMapping("/{id}")
+	@DeleteMapping("/{id:[\\d]+}")
 	public ResponseEntity<ResponseTemplate<OfficeLocationDto>> deleteOfficeLocation(
 		@PathVariable Long id) {
 		ResponseTemplate<OfficeLocationDto> response = officeLocationService.deleteOfficeLocation(id);

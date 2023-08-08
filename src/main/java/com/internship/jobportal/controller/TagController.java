@@ -75,7 +75,7 @@ public class TagController {
 		return ResponseEntity.ok(response);
 	}
 
-	@Operation(summary = "Get tags by IDs", description = "Retrieve a list of tags by their IDs, the data field of the response contains a list of TagDto objects",
+	@Operation(summary = "Get tags with keyword", description = "Retrieve a list of tags contain keyword, the data field of the response contains a list of TagDto objects",
 		parameters = {
 			@Parameter(name = "keyword", description = "Keyword to search for tags", required = false),
 			@Parameter(name = "page", description = "Page number", required = false),
@@ -125,7 +125,7 @@ public class TagController {
 				content = @Content(mediaType = "application/json", schema = @Schema(implementation = ErrorDetail.class)))
 		}
 	)
-	@PutMapping("/{id}")
+	@PutMapping("/{id:[\\d]+}")
 	public ResponseEntity<ResponseTemplate<TagDto>> updateTag(@PathVariable Long id,
 		@RequestBody @Valid TagDto tag) {
 		ResponseTemplate<TagDto> updatedTag = tagService.updateTag(id, tag);
@@ -141,7 +141,7 @@ public class TagController {
 				content = @Content(mediaType = "application/json", schema = @Schema(implementation = ErrorDetail.class)))
 		}
 	)
-	@DeleteMapping("/{id}")
+	@DeleteMapping("/{id:[\\d]+}")
 	public ResponseEntity<ResponseTemplate<TagDto>> deleteTag(@PathVariable Long id) {
 		ResponseTemplate<TagDto> response = tagService.deleteTag(id);
 		return ResponseEntity.ok(response);

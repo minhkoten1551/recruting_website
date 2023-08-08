@@ -63,7 +63,7 @@ public class ResumeController {
 				content = @Content(mediaType = "application/json", schema = @Schema(implementation = ErrorDetail.class)))
 		}
 	)
-	@GetMapping("/{id}")
+	@GetMapping("/{id:[\\d]+}")
 	public ResponseEntity<ResponseTemplate<ResumeDto>> getResumeById(@PathVariable Long id) {
 		ResponseTemplate<ResumeDto> resumeDto = resumeService.getResumeById(id);
 		return ResponseEntity.ok(resumeDto);
@@ -192,7 +192,7 @@ public class ResumeController {
 				content = @Content(mediaType = "application/json", schema = @Schema(implementation = ErrorDetail.class)))
 		}
 	)
-	@GetMapping("/{id}/view")
+	@GetMapping("/{id:[\\d]+}/view")
 	public ResponseEntity<Resource> viewResume(@PathVariable Long id) {
 		Resource resource = resumeService.getResumeAsResource(id);
 
@@ -220,7 +220,7 @@ public class ResumeController {
 				content = @Content(mediaType = "application/json", schema = @Schema(implementation = ErrorDetail.class)))
 		}
 	)
-	@GetMapping("/{id}/download")
+	@GetMapping("/{id:[\\d]+}/download")
 	public ResponseEntity<Resource> downloadResume(@PathVariable Long id) {
 		Resource resource = resumeService.getResumeAsResource(id);
 
@@ -245,7 +245,7 @@ public class ResumeController {
 			@ApiResponse(responseCode = "404", description = "Resume not found",
 				content = @Content(mediaType = "application/json", schema = @Schema(implementation = ErrorDetail.class)))}
 	)
-	@DeleteMapping("/{id}")
+	@DeleteMapping("/{id:[\\d]+}")
 	public ResponseEntity<ResponseTemplate<ResumeDto>> deleteResumeById(@PathVariable Long id) {
 		ResponseTemplate<ResumeDto> response = resumeService.softDeleteResumeById(id);
 		return ResponseEntity.ok(response);

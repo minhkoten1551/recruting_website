@@ -86,7 +86,7 @@ public class JobPostController {
 				content = @Content(mediaType = "application/json", schema = @Schema(implementation = ErrorDetail.class)))
 		}
 	)
-	@GetMapping("/{id}")
+	@GetMapping("/{id:[\\d]+}")
 	public ResponseEntity<ResponseTemplate<JobPostResponse>> getJobPostById(@PathVariable Long id) {
 		ResponseTemplate<JobPostResponse> jobPostResponse = jobPostService.getJobPostById(id);
 		if (jobPostResponse != null) {
@@ -231,7 +231,7 @@ public class JobPostController {
 			})
 		}
 	)
-	@PutMapping(value = "/{id}", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+	@PutMapping(value = "/{id:[\\d]+}", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
 	public ResponseEntity<ResponseTemplate<JobPostResponse>> updateJobPost(
 		@PathVariable(name = "id") Long id,
 		@RequestPart(name = "data") @Valid JobPostRequest request,
@@ -258,7 +258,7 @@ public class JobPostController {
 			})
 		}
 	)
-	@DeleteMapping("/{id}")
+	@DeleteMapping("/{id:[\\d]+}")
 	public ResponseEntity<ResponseTemplate<JobPostResponse>> deleteJobPost(@PathVariable Long id) {
 		ResponseTemplate<JobPostResponse> response = jobPostService.deleteJobPost(id);
 		return ResponseEntity.ok(response);

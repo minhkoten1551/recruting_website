@@ -87,7 +87,7 @@ public class ApplicationController {
 			@ApiResponse(responseCode = "404", description = "Application not found",
 				content = @Content(mediaType = "application/json", schema = @Schema(implementation = ErrorDetail.class)))
 		})
-	@GetMapping("/{id}")
+	@GetMapping("/{id:[\\d]+}")
 	public ResponseEntity<ResponseTemplate<ApplicationResponse>> getApplicationById(
 		@Parameter(description = "Id of the application to be obtained.", required = true)
 		@PathVariable("id") Long id
@@ -137,7 +137,7 @@ public class ApplicationController {
 					@Content(mediaType = "application/json", schema = @Schema(implementation = ResponseTemplate.class)),
 				})
 		})
-	@DeleteMapping("/{id}")
+	@DeleteMapping("/{id:[\\d]+}")
 	public ResponseEntity<ResponseTemplate<ApplicationResponse>> deleteApplication(
 		@PathVariable Long id
 	) {
@@ -192,7 +192,7 @@ public class ApplicationController {
 					@Content(mediaType = "application/json", schema = @Schema(implementation = PaginatedResponseTemplate.class)),
 				})
 		})
-	@GetMapping("/job-posts/{jobPostId}")
+	@GetMapping("/job-posts/{jobPostId:[\\d]+}")
 	public ResponseEntity<PaginatedResponseTemplate<List<ApplicationResponse>>> getApplicationsByJobPostId(
 		@PathVariable Long jobPostId,
 		// Job post title

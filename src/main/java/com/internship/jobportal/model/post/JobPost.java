@@ -19,7 +19,6 @@ import java.util.Objects;
 
 @Getter
 @Setter
-@Builder
 @NoArgsConstructor
 @AllArgsConstructor
 @Entity
@@ -134,5 +133,4 @@ JobPost implements Serializable {
 			", tags=" + tags +
 			'}';
 	}
-
 }
