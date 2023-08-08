@@ -1,5 +1,6 @@
 package com.internship.jobportal.controller;
 
+import com.cloudinary.provisioning.Account;
 import com.fasterxml.jackson.annotation.JsonView;
 import com.internship.jobportal.dto.AccountDto;
 import com.internship.jobportal.dto.MeetingTime;
@@ -114,17 +115,31 @@ public class AccountController {
     public ResponseEntity<List<?>> getAccountsByType(
 			@PathVariable String accountType,
 			@RequestParam(defaultValue = "1") @Range(min=1, max=10) int page,
-			@RequestParam(defaultValue = "10")@Range(min=1, max=50) int size,
-			@RequestBody(required = false) MeetingTime meetingTime
+			@RequestParam(defaultValue = "10")@Range(min=1, max=50) int size
 			){
         accountType = (String) accountType.subSequence(0, accountType.length()-1);
-		PageRequest pageFormat = PageRequest.of(page - 1, size, Sort.by("username"));
-		if (accountType.equals("interviewer") && !Objects.isNull(meetingTime)) {
-			return ResponseEntity.ok(accountService.getAvailableInterviewer(meetingTime));
-		}
+		PageRequest pageFormat = PageRequest.of(page - 1, size, Sort.by("id"));
         var users = accountService.getAccountsByType(accountType.toUpperCase(), pageFormat);
         return ResponseEntity.ok(users);
     }
+	@Operation(
+			summary = "Retrieve available interviewers given a meeting time"
+	)
+	@ApiResponse(
+			responseCode = "200",
+			description = "Retrieved Successfully"
+	)
+	@JsonView(View.Summary.class)
+	@GetMapping("/interviewers/available")
+	public ResponseEntity<List<AccountDto>> getAvailableInterviewers(
+			@RequestBody MeetingTime meetingTime,
+			@RequestParam(defaultValue = "1") @Range(min=1, max=10) int page,
+			@RequestParam(defaultValue = "10")@Range(min=1, max=50) int size
+	){
+		PageRequest pageFormat = PageRequest.of(page - 1, size, Sort.by("id"));
+		return ResponseEntity.ok(accountService.getAvailableInterviewer(meetingTime, pageFormat));
+	}
+
 	@Operation(
 			summary = "Retrieve applications of a candidate by explicitly specifying the his/her account id",
 			description = """

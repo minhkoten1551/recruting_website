@@ -15,4 +15,5 @@ import lombok.Setter;
 public class ProfileEmail extends ProfileDto {
     @Email
     private String email;
+    private String username;
 }

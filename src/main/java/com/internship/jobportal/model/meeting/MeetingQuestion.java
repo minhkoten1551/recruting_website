@@ -18,7 +18,7 @@ public class MeetingQuestion {
     @EmbeddedId
     private MeetingQuestionId id;
 
-    @ManyToOne
+    @ManyToOne(cascade = CascadeType.ALL)
     @MapsId("questionId") // in embeddable id
     @JoinColumn(
             name = "question_id",
@@ -26,7 +26,7 @@ public class MeetingQuestion {
     )
     private Question question;
 
-    @ManyToOne
+    @ManyToOne(cascade = CascadeType.ALL)
     @MapsId("meetingId") // in embeddable id
     @JoinColumn(
             name = "meeting_id",
