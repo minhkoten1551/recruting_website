@@ -67,7 +67,7 @@ public interface AccountService {
 	 */
 	void deleteAccount(Long id);
 
-    List<ProfileEmail> getAvailableInterviewer(MeetingTime meetingTime);
+    List<AccountDto> getAvailableInterviewer(MeetingTime meetingTime, Pageable pageable);
 
-	boolean isInterviewerAvailable(Long interviewerId, MeetingTime meetingTime);
+	boolean isInterviewerAvailable(Long id, MeetingTime meetingTime);
 }

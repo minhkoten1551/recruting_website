@@ -180,8 +180,7 @@ public class MeetingServiceImpl implements MeetingService {
 
     @Override
     public ResponseTemplate<MeetingResponse> update(Long id, Map<String, Object> fields) {
-        Meeting meeting = meetingRepository
-                .findById(id)
+        Meeting meeting = meetingRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException(String.format("Meeting cannot found with id=%s", id)));
         fields.forEach((key, value) -> {
             Field field = ReflectionUtils.findField(Meeting.class, key);
@@ -208,10 +207,12 @@ public class MeetingServiceImpl implements MeetingService {
                     .orElseThrow(() -> new ResourceNotFoundException("Interviewer not found with id=" + interviewerId));
             meeting.setInterviewer(interviewer);
         }
-        MeetingTime meetingTime = new MeetingTime(meeting.getDate(), meeting.getStartHour(), meeting.getEndHour());
-        if(!accountService.isInterviewerAvailable(meeting.getInterviewer().getId(), meetingTime)){
+        // Check Conflict in interviewer id after update
+        Long interviewerId = meeting.getInterviewer().getId();
+        var meetingTime = new MeetingTime(meeting.getDate(), meeting.getStartHour(), meeting.getEndHour());
+        if(!accountService.isInterviewerAvailable(interviewerId, meetingTime)){
             throw new DuplicateResourceException(
-                    String.format("Interviewer with id=%s is not available at that time", meeting.getInterviewer().getId())
+                    String.format("Interviewer with id=%s is not available at that time", interviewerId)
             );
         }
         // Update to database
@@ -231,11 +232,13 @@ public class MeetingServiceImpl implements MeetingService {
 
     @Override
     public boolean delete(final Long id) {
-        Meeting meeting = meetingRepository
-                .findById(id)
-                .orElseThrow(() -> new ResourceNotFoundException("Meeting not found with id=" + id));
-        meetingRepository.delete(meeting);
-        return true;
+        // Pre-check for the id
+        if(!meetingRepository.existsById(id)){
+            throw new ResourceNotFoundException("Meeting not found with id=" + id);
+        }
+        meetingRepository.deleteById(id);
+        // Post-check for the existence of the deleted object because jpa.delete does not check the condition
+        return !meetingRepository.existsById(id);
     }
 
     @Override

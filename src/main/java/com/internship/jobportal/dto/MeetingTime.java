@@ -2,6 +2,7 @@ package com.internship.jobportal.dto;
 
 import com.fasterxml.jackson.annotation.JsonFormat;
 import io.swagger.v3.oas.annotations.media.Schema;
+import jakarta.validation.constraints.Future;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -19,6 +20,7 @@ public class MeetingTime {
     @Schema(
         example = "03-12-2023"
     )
+    @Future
     private LocalDate date;
     @Schema(
             example = "12:00"

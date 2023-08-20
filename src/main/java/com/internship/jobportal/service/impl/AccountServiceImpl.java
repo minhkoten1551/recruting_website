@@ -13,24 +13,18 @@ import com.internship.jobportal.exception.ResourceNotFoundException;
 import com.internship.jobportal.mapper.UserMapper;
 import com.internship.jobportal.model.User;
 import com.internship.jobportal.model.contanst.Gender;
-import com.internship.jobportal.model.meeting.Meeting;
 import com.internship.jobportal.model.meeting.view.MeetingView;
 import com.internship.jobportal.repository.MeetingRepository;
 import com.internship.jobportal.repository.auth.UserRepository;
 import com.internship.jobportal.service.AccountService;
 import com.internship.jobportal.service.CloudinaryService;
 
-import java.time.LocalDateTime;
-import java.time.LocalTime;
 import java.time.format.DateTimeFormatter;
 
 import com.internship.jobportal.service.RoleService;
 import lombok.RequiredArgsConstructor;
-import org.elasticsearch.index.engine.Engine;
-import org.springframework.context.annotation.Profile;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
-import org.springframework.data.domain.Slice;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.core.userdetails.UserDetails;
@@ -167,34 +161,25 @@ public class AccountServiceImpl implements AccountService {
 	}
 
     @Override
-    public List<ProfileEmail> getAvailableInterviewer(MeetingTime meetingTime) {
-		Set<Long> exclusionSet = getBusyInterviewerIn(meetingTime);
-		Set<User> availableInterviewers;
+    public List<AccountDto> getAvailableInterviewer(MeetingTime meetingTime, Pageable pageable) {
+		Set<Long> exclusionSet = meetingRepository.findBusyInterviewer(
+				meetingTime.getDate(), meetingTime.getStartHour(), meetingTime.getEndHour());
+		List<User> availableInterviewers;
 		if (exclusionSet.isEmpty()) {
-			availableInterviewers = userRepository.findByRolesName("INTERVIEWER");
+			return userRepository.findByRolesName("INTERVIEWER", pageable).stream().map(userMapper::toUserDto).toList();
 		}
 		else{
-			availableInterviewers = userRepository.findByRolesNameAndIdNotIn("INTERVIEWER", exclusionSet);
+			availableInterviewers = userRepository.findByRolesNameAndIdNotIn("INTERVIEWER", exclusionSet, pageable);
 		}
 		return availableInterviewers
 				.stream()
-				.map(userMapper::toProfileEmail)
+				.map(userMapper::toUserDto)
 				.toList();
     }
 
 	@Override
-	public boolean isInterviewerAvailable(Long interviewerId, MeetingTime meetingTime) {
-		return !(getBusyInterviewerIn(meetingTime).contains(interviewerId));
-	}
-
-	private Set<Long> getBusyInterviewerIn(MeetingTime meetingTime) {
-		Set<MeetingView> meetings = meetingRepository.findDistinctByDateAndStartHourGreaterThanEqualAndEndHourLessThanEqual(
-				meetingTime.getDate(),
-				meetingTime.getStartHour(),
-				meetingTime.getEndHour()
-		);
-		return meetings.stream()
-				.map(MeetingView::getInterviewerId)
-				.collect(Collectors.toSet());
+	public boolean isInterviewerAvailable(Long id, MeetingTime meetingTime) {
+		var exclusionSet = meetingRepository.findBusyInterviewer(meetingTime.getDate(), meetingTime.getStartHour(), meetingTime.getEndHour());
+		return !exclusionSet.contains(id);
 	}
 }

@@ -43,10 +43,10 @@ public class Meeting implements Serializable {
     @Column(name = "meeting_title")
     private String title;
 
-    @Column(name = "date")
+    @Column(name = "date", nullable = false)
     private LocalDate date;
 
-    @Column(name = "position")
+    @Column(name = "position", nullable = false)
     private String position;
 
     @ManyToOne
@@ -76,10 +76,10 @@ public class Meeting implements Serializable {
     @OneToMany(cascade = CascadeType.ALL, mappedBy = "meeting")
     private List<MeetingQuestion> questions = new ArrayList<>();
 
-    @Column(name = "start_hour")
+    @Column(name = "start_hour", nullable = false)
     private LocalTime startHour;
 
-    @Column(name = "end_hour")
+    @Column(name = "end_hour", nullable = false)
     private LocalTime endHour;
 
     @ManyToOne(fetch = FetchType.EAGER)
@@ -113,7 +113,7 @@ public class Meeting implements Serializable {
         if (this == o) return true;
         if (o == null || getClass() != o.getClass()) return false;
         Meeting meeting = (Meeting) o;
-        return Objects.equals(id, meeting.id) && Objects.equals(officeLocation, meeting.officeLocation) && Objects.equals(title, meeting.title) && Objects.equals(date, meeting.date) && Objects.equals(position, meeting.position) && Objects.equals(interviewer, meeting.interviewer) && Objects.equals(recruiter, meeting.recruiter) && Objects.equals(candidate, meeting.candidate) && Objects.equals(questions, meeting.questions) && Objects.equals(startHour, meeting.startHour) && Objects.equals(endHour, meeting.endHour) && Objects.equals(application, meeting.application) && type == meeting.type && Objects.equals(meetingLink, meeting.meetingLink) && status == meeting.status;
+        return Objects.equals(id, meeting.id);
     }
 
     @Override
