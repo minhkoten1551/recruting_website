@@ -2,10 +2,6 @@ package com.internship.jobportal.dto.profile;
 
 import com.fasterxml.jackson.annotation.JsonFormat;
 import com.fasterxml.jackson.annotation.JsonProperty;
-import com.internship.jobportal.dto.candidate.CandidateSkillDto;
-import com.internship.jobportal.dto.candidate.EducationDetailDto;
-import com.internship.jobportal.dto.candidate.ExperienceDetailDto;
-import com.internship.jobportal.dto.candidate.ResumeDto;
 import com.internship.jobportal.model.contanst.Gender;
 import com.internship.jobportal.validator.ValidEnum;
 import io.swagger.v3.oas.annotations.media.Schema;
@@ -61,10 +57,5 @@ public class ProfileResponse implements Serializable {
     @Email
 //    @JsonView(ProfileView.ProfileEmail.class)
     private String email;
-
-    private CandidateSkillDto candidateSkill;
-    private EducationDetailDto educationDetail;
-    private ExperienceDetailDto experienceDetail;
-    private ResumeDto resume;
 
 }

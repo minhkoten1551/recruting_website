@@ -98,15 +98,23 @@ public class JobPostController {
 
 	@Operation(
 		summary = "Filter job posts",
-		description = "Filter job posts based on salary range"
-	)
-	@ApiResponse(
-		responseCode = "200",
-		description = "Filtered job posts returned",
-		content = {
-			@Content(
-				mediaType = "application/json"
-			)
+		description = "Filter job posts based on salary range",
+		parameters = {
+			@Parameter(name = "minSalary", description = "Minimum salary of the post"),
+			@Parameter(name = "maxSalary", description = "Maximum salary of the post")
+		},
+		responses = {
+			@ApiResponse(
+				responseCode = "200",
+				description = "Filtered job posts returned",
+				content = {
+					@Content(mediaType = "application/json", schema = @Schema(implementation = ResponseTemplate.class))
+				}
+			),
+			@ApiResponse(
+				responseCode = "404",
+				description = "The resource you were trying to reach is not found",
+				content = @Content(mediaType = "application/json", schema = @Schema(implementation = ErrorDetail.class)))
 		}
 	)
 	@GetMapping("/filter")

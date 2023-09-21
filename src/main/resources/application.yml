@@ -39,7 +39,7 @@ spring:
       ACCEPT_CASE_INSENSITIVE_PROPERTIES: true
       ACCEPT_CASE_INSENSITIVE_ENUMS: true
     default-property-inclusion: non_null
-    joda-date-time-format: "HH:mm:ss"
+    jda-date-time-format: "HH:mm:ss"
 
 log4j:
   rootLogger: DEBUG, console
